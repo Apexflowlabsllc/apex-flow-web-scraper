@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%2319d9ee%27/%3E%3Cstop offset=%271%27 stop-color=%27%2338a9ff%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2732%27 height=%2732%27 rx=%279%27 fill=%27url(%23g)%27/%3E%3C/svg%3E"><script>document.documentElement.className="js"</script><link rel="canonical" href="https://webscraper.apexflowlabs.com/"><meta property="og:url" content="https://webscraper.apexflowlabs.com/"><meta name="theme-color" content="#050d13"><meta property="og:title" content="Apex Flow Web Scraper"><meta property="og:description" content="Web scraper API that turns any page, PDF or DOCX into clean Markdown. Measured benchmark, cheaper than Firecrawl."><meta property="og:type" content="website"><meta property="og:image" content="https://webscraper.apexflowlabs.com/assets/og-scraper-2026-11-22.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Crawler robots walking across a web page and filling a structured dataset"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Apex Flow Web Scraper","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","description":"Web scraper that converts web pages, PDFs and DOCX files to clean Markdown.","publisher":{"@type":"Organization","name":"Apex Flow Labs"}}</script>
 <style>
 :root{--bg:#050d13;--bg2:#08161f;--card:#0a1a24;--line:#16323e;--ink:#f2fbff;--mute:#9eb9c5;--v:#19d9ee;--p:#38a9ff;--o:#d7f75d;color-scheme:dark}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
+*{box-sizing:border-box}html{scroll-behavior:auto}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60vw 50vh at 85% -5%,rgba(25,217,238,.32),transparent 70%),radial-gradient(50vw 45vh at 0% 30%,rgba(56,169,255,.16),transparent 70%),radial-gradient(40vw 40vh at 100% 90%,rgba(215,247,93,.07),transparent 70%)}
@@ -156,7 +156,7 @@ pre .c{color:#6b8d9a}pre .k{color:var(--p)}pre .s{color:var(--o)}
 .track{height:14px;border-radius:99px;background:#0f2530;overflow:hidden;margin-bottom:6px}
 .fill{height:100%;width:var(--w);border-radius:99px;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
 .fill.old{background:#3d5a66}.fill.new{background:linear-gradient(90deg,var(--v),var(--p))}
-.js .fill{width:0}.js .in .fill{width:var(--w)}
+
 .note{color:var(--mute);font-size:14px;max-width:72ch}
 .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;margin-top:18px}
 table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px}
@@ -175,7 +175,6 @@ tr:last-child td{border-bottom:0}td.win{color:var(--p);font-weight:700}
 .versus b{color:var(--ink)}
 .honest{border-left:3px solid var(--o);padding:6px 0 6px 20px;color:var(--mute);max-width:78ch}
 footer{margin-top:80px;padding:40px 0 64px;color:var(--mute);font-size:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
-.js .rv{opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s}.js .rv.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none}.js .fill{width:var(--w)}}
 
 #prog{position:fixed;left:0;top:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--v),var(--p),var(--o));z-index:60}
@@ -200,9 +199,24 @@ h1 em{background-size:220% 100%;animation:shine 6s linear infinite}
 @media (hover:none){#glow{display:none}}
 @media (prefers-reduced-motion:reduce){#glow{display:none}.demo,.logo i,.marquee .tr,h1 em,.plan.hot::after{animation:none!important}}
 button{font:inherit;cursor:pointer}.plan .btn{margin-top:22px;text-align:center;justify-content:center}.btn:disabled{opacity:.65;cursor:wait}.checkout-feedback{color:#d7f75d;font-size:15px}.checkout-feedback:empty{display:none}details{border-bottom:1px solid var(--line);padding:22px 0;max-width:850px}summary{cursor:pointer;font-size:19px;font-weight:600}details p{color:var(--mute);max-width:70ch}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #d7f75d;outline-offset:5px}
+
+/* Primary navigation disclosure stays usable before scripts run. */
+nav[aria-label="Primary"]{position:relative;z-index:5;gap:12px}
+nav[aria-label="Primary"]>a:first-child{min-height:44px;display:flex;align-items:center}
+nav[aria-label="Primary"]>a:first-child i{flex:none}
+.mobile-nav{display:none}
+.mobile-nav summary{display:list-item;min-height:44px;white-space:nowrap;cursor:pointer;padding:9px 13px;font-size:15px;border:1px solid #3d6373;border-radius:9px;color:#f2fbff;background:#06131b}
+.mobile-nav-links{position:absolute;z-index:1;right:0;top:calc(100% - 12px);min-width:190px;max-width:calc(100vw - 40px);padding:6px;border:1px solid #3d6373;border-radius:12px;background:#06131b;box-shadow:0 12px 30px #0008}
+.mobile-nav-links a{display:flex;align-items:center;min-height:44px;padding:8px 12px;color:#f2fbff;text-decoration:none;border-radius:6px}
+.mobile-nav-links a:hover{background:#12303d}
+@media(max-width:900px){
+  nav[aria-label="Primary"]>.desktop-nav{display:none}
+  .mobile-nav{display:block;flex:none;margin:0;padding:0;border:0}
+}
 </style>
 <link rel="modulepreload" href="/assets/hero/scene.js">
 <link rel="service-desc" type="application/vnd.oai.openapi+json" href="/openapi.json"><link rel="stylesheet" href="/network-footer.css">
+<script src="/navigation.js" defer></script>
 </head>
 <body>
 <div id="prog" aria-hidden="true"></div><div id="glow" aria-hidden="true"></div>
@@ -212,7 +226,18 @@ button{font:inherit;cursor:pointer}.plan .btn{margin-top:22px;text-align:center;
 <canvas id="crawl-scene" aria-hidden="true"></canvas><div class="hero-scrim" aria-hidden="true"></div>
 <div class="wrap">
 <nav aria-label="Primary"><a class="logo" href="#"><i></i>APEX FLOW WEB SCRAPER</a>
-<div class="links"><a class="hide" href="#features">Features</a><a class="hide" href="/integrations/">Integrations</a><a class="hide" href="/compare.html">Compare</a><a class="hide" href="#pricing">Pricing</a><a class="hide" href="https://github.com/Apexflowlabsllc/apex-flow-web-scraper" rel="noopener">GitHub</a><a class="btn ghost" href="/dashboard.html" style="padding:9px 16px">Dashboard</a></div></nav>
+<div class="links desktop-nav"><a class="hide" href="#features">Features</a><a href="/docs.html">Docs</a><a class="hide" href="/integrations/">Integrations</a><a class="hide" href="/compare.html">Compare</a><a class="hide" href="#pricing">Pricing</a><a class="hide" href="https://github.com/Apexflowlabsllc/apex-flow-web-scraper" rel="noopener">GitHub</a><a class="btn ghost" href="/dashboard.html" style="padding:9px 16px">Dashboard</a></div><details class="mobile-nav">
+  <summary>Menu</summary>
+  <div class="mobile-nav-links">
+    <a href="/#features">Features</a>
+    <a href="/docs.html">Docs</a>
+    <a href="/integrations/">Integrations</a>
+    <a href="/compare.html">Compare</a>
+    <a href="/#pricing">Pricing</a>
+    <a href="/dashboard.html">Dashboard</a>
+    <a href="https://github.com/Apexflowlabsllc/apex-flow-web-scraper" rel="noopener">GitHub</a>
+  </div>
+</details></nav>
 <div class="chapters">
 <div class="chapter on" data-chapter>
 <p class="eyebrow">PUBLIC WEB DATA · BUILT FOR DEVELOPERS AND AI AGENTS</p>
@@ -308,7 +333,7 @@ urls = map_site(<span class="s">"https://example.com"</span>)[<span class="s">"u
 rainbo-scrape fetch https://example.com
 rainbo-scrape index https://example.com/ &amp;&amp; rainbo-scrape search <span class="s">"pricing"</span></pre></section>
 
-<section id="features" class="rv"><p class="eyebrow">One engine. Two ways to use it.</p><h2>Clean structure, from messy sources.</h2><p class="note">Hosted API: single-page and parallel batch scraping, whole-site crawling, change tracking with diffs, reads sized to a token budget, a labelled archive fallback for pages that refuse automated readers, sitemap discovery, CSS extraction, saved-page search, rendering, screenshots and RAG chunks. The full self-hosted toolkit also includes the crawl, search and model tools below.</p>
+<section id="features" class="rv"><p class="eyebrow">One engine. Two ways to use it.</p><h2 tabindex="-1" data-anchor-heading>Clean structure, from messy sources.</h2><p class="note">Hosted API: single-page and parallel batch scraping, whole-site crawling, change tracking with diffs, reads sized to a token budget, a labelled archive fallback for pages that refuse automated readers, sitemap discovery, CSS extraction, saved-page search, rendering, screenshots and RAG chunks. The full self-hosted toolkit also includes the crawl, search and model tools below.</p>
 <div class="bento">
 <div class="cell w"><span class="n">1</span><h3>Markdown that keeps its shape</h3><p>Headings stay headings, tables become real tables, code keeps its language. Cookie banners and navigation are removed.</p></div>
 <div class="cell w"><span class="n">2</span><h3>JS pages, rendered safely</h3><p>A warm isolated browser with every request routed through our guarded fetcher. Hidden elements stripped, screenshots on request.</p></div>
@@ -329,7 +354,7 @@ rainbo-scrape index https://example.com/ &amp;&amp; rainbo-scrape search <span c
 <div class="cell w"><span class="n">17</span><h3>Open-web crawl</h3><p>Start from one URL. Crawl up to 1,000 linked public pages per job, with robots.txt, Crawl-delay and per-host pacing respected.</p></div>
 </div></section>
 
-<section id="bench" class="rv"><p class="eyebrow">Benchmark · 5 Nov 2026</p><h2>Measured, not claimed.</h2>
+<section id="bench" class="rv"><p class="eyebrow">Benchmark · 5 Nov 2026</p><h2 tabindex="-1" data-anchor-heading>Measured, not claimed.</h2>
 <p class="note">30 public URLs, 94 hand-chosen reference checks, fresh process per URL, cache off. Re-run it: <code>python tests/benchmark/run_benchmark.py</code></p>
 <div class="bars" id="bars">
 <div class="row"><div class="lab"><strong>Fidelity checks passed</strong><span>of 94</span></div>
@@ -355,7 +380,7 @@ rainbo-scrape index https://example.com/ &amp;&amp; rainbo-scrape search <span c
 </tbody></table></div>
 <p class="note" style="margin-top:12px">Firecrawl returns content for all 30, including two pages we skip because robots.txt disallows us. Its Zillow and Glassdoor output was front-page navigation, not listings or reviews. Hand-scored, one run each, speed not measured.</p></section>
 
-<section id="pricing" class="rv"><p class="eyebrow">Simple pricing. No overage surprises.</p><h2>Choose credits for your workload.</h2><p class="lede">One credit for a plain page. Three for a rendered page. Failed requests return their reserved credits.</p><div class="versus" style="margin:24px 0"><h3>Project Pass</h3><p><b>$5 once · 35,000 credits · 30 days</b></p><p>Enough for 35,000 successful plain pages or 11,666 fully rendered pages. Each pass includes its own API key.</p><button class="btn" data-plan="pass" hidden>Buy a $5 pass →</button></div><div class="plans"><div class="plan "><h3>Free trial</h3><div class="pr">$0<small></small></div><small class="note">Try the real API</small><ul><li>1,000 credits, once</li><li>Markdown, documents &amp; chunks</li><li>Rendering &amp; screenshots</li><li>Batch, map &amp; saved-page search</li><li>No payment details required</li></ul><div class="per">No credit card required</div><a class="btn" href="/trial.html">Start free →</a></div><div class="plan "><h3>Starter</h3><div class="pr"><data value="15">$15</data><small> /mo</small></div><small class="note">Your first production pipeline</small><ul><li><data class="plan-credits" value="110000">110,000</data> credits, per month</li><li>Markdown, documents &amp; chunks</li><li>Rendering &amp; screenshots</li><li>Batch, map &amp; saved-page search</li><li>Cancel online anytime</li></ul><div class="per">$0.14 per 1,000 credits</div><button class="btn" data-plan="starter" hidden>Choose Starter →</button></div><div class="plan hot"><h3>Growth</h3><div class="pr"><data value="79">$79</data><small> /mo</small></div><small class="note">Room for your data workflows</small><ul><li><data class="plan-credits" value="850000">850,000</data> credits, per month</li><li>Markdown, documents &amp; chunks</li><li>Rendering &amp; screenshots</li><li>Batch, map &amp; saved-page search</li><li>Cancel online anytime</li></ul><div class="per">$0.09 per 1,000 credits</div><button class="btn" data-plan="growth" hidden>Choose Growth →</button></div><div class="plan "><h3>Scale</h3><div class="pr"><data value="299">$299</data><small> /mo</small></div><small class="note">Larger recurring workloads</small><ul><li><data class="plan-credits" value="3750000">3,750,000</data> credits, per month</li><li>Markdown, documents &amp; chunks</li><li>Rendering &amp; screenshots</li><li>Batch, map &amp; saved-page search</li><li>Cancel online anytime</li></ul><div class="per">$0.08 per 1,000 credits</div><button class="btn" data-plan="scale" hidden>Choose Scale →</button></div></div><div class="calc" id="cost">
+<section id="pricing" class="rv"><p class="eyebrow">Simple pricing. No overage surprises.</p><h2 tabindex="-1" data-anchor-heading>Choose credits for your workload.</h2><p class="lede">One credit for a plain page. Three for a rendered page. Failed requests return their reserved credits.</p><div class="versus" style="margin:24px 0"><h3>Project Pass</h3><p><b>$5 once · 35,000 credits · 30 days</b></p><p>Enough for 35,000 successful plain pages or 11,666 fully rendered pages. Each pass includes its own API key.</p><button class="btn" data-plan="pass" hidden>Buy a $5 pass →</button></div><div class="plans"><div class="plan "><h3>Free trial</h3><div class="pr">$0<small></small></div><small class="note">Try the real API</small><ul><li>1,000 credits, once</li><li>Markdown, documents &amp; chunks</li><li>Rendering &amp; screenshots</li><li>Batch, map &amp; saved-page search</li><li>No payment details required</li></ul><div class="per">No credit card required</div><a class="btn" href="/trial.html">Start free →</a></div><div class="plan "><h3>Starter</h3><div class="pr"><data value="15">$15</data><small> /mo</small></div><small class="note">Your first production pipeline</small><ul><li><data class="plan-credits" value="110000">110,000</data> credits, per month</li><li>Markdown, documents &amp; chunks</li><li>Rendering &amp; screenshots</li><li>Batch, map &amp; saved-page search</li><li>Cancel online anytime</li></ul><div class="per">$0.14 per 1,000 credits</div><button class="btn" data-plan="starter" hidden>Choose Starter →</button></div><div class="plan hot"><h3>Growth</h3><div class="pr"><data value="79">$79</data><small> /mo</small></div><small class="note">Room for your data workflows</small><ul><li><data class="plan-credits" value="850000">850,000</data> credits, per month</li><li>Markdown, documents &amp; chunks</li><li>Rendering &amp; screenshots</li><li>Batch, map &amp; saved-page search</li><li>Cancel online anytime</li></ul><div class="per">$0.09 per 1,000 credits</div><button class="btn" data-plan="growth" hidden>Choose Growth →</button></div><div class="plan "><h3>Scale</h3><div class="pr"><data value="299">$299</data><small> /mo</small></div><small class="note">Larger recurring workloads</small><ul><li><data class="plan-credits" value="3750000">3,750,000</data> credits, per month</li><li>Markdown, documents &amp; chunks</li><li>Rendering &amp; screenshots</li><li>Batch, map &amp; saved-page search</li><li>Cancel online anytime</li></ul><div class="per">$0.08 per 1,000 credits</div><button class="btn" data-plan="scale" hidden>Choose Scale →</button></div></div><div class="calc" id="cost">
 <div class="calc-head"><h3>What would your workload cost?</h3><p class="note">Published monthly prices. Apex also offers 1,000 one-time trial credits. Firecrawl’s free allowance renews monthly.</p></div>
 <div class="calc-controls" hidden><label for="calc-pages">Monthly page volume</label><label for="calc-exact">Pages a month <input id="calc-exact" type="number" min="1000" max="3750000" step="1" value="50000" inputmode="numeric"></label>
 <input type="range" id="calc-pages" min="0" max="1000" step="1" aria-describedby="calc-conversion">

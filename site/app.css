@@ -3,3 +3,17 @@
 #agents details{margin:.75rem 0}#agents summary{cursor:pointer;font-weight:600;padding:.4rem 0}#agents pre{white-space:pre-wrap;overflow-wrap:anywhere}
 
 .trial-consent{display:block;min-height:44px;padding:9px 0;cursor:pointer}.trial-consent input{width:auto;margin:0 .55rem 0 0;accent-color:var(--accent)}
+
+/* Primary navigation disclosure stays usable before scripts run. */
+nav[aria-label="Primary"]{position:relative;z-index:5;gap:12px}
+nav[aria-label="Primary"]>a:first-child{min-height:44px;display:flex;align-items:center}
+nav[aria-label="Primary"]>a:first-child i{flex:none}
+.mobile-nav{display:none}
+.mobile-nav summary{display:list-item;min-height:44px;white-space:nowrap;cursor:pointer;padding:9px 13px;font-size:15px;border:1px solid #3d6373;border-radius:9px;color:#f2fbff;background:#06131b}
+.mobile-nav-links{position:absolute;z-index:1;right:0;top:calc(100% - 12px);min-width:190px;max-width:calc(100vw - 40px);padding:6px;border:1px solid #3d6373;border-radius:12px;background:#06131b;box-shadow:0 12px 30px #0008}
+.mobile-nav-links a{display:flex;align-items:center;min-height:44px;padding:8px 12px;color:#f2fbff;text-decoration:none;border-radius:6px}
+.mobile-nav-links a:hover{background:#12303d}
+@media(max-width:900px){
+  nav[aria-label="Primary"]>.desktop-nav{display:none}
+  .mobile-nav{display:block;flex:none;margin:0;padding:0;border:0}
+}

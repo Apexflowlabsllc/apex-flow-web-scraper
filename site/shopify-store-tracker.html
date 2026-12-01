@@ -3,7 +3,19 @@
 {"@type":"Question","name":"How do I track a competitor's Shopify store?","acceptedAnswer":{"@type":"Answer","text":"Send the store's address to POST /v1/stores/track on the Apex Flow Web Scraper API. It saves a snapshot of the store's public catalog. Send it again later and the reply lists what changed: new products, price drops and rises, products that sold out or came back, and variants that changed. POST /v1/stores/rising then ranks the products with the most changes."}},
 {"@type":"Question","name":"Does it show a store's revenue or sales?","acceptedAnswer":{"@type":"Answer","text":"No. A store's revenue and order count are not public, and we do not publish guesses as facts. The ranking is built only from changes we can see in the store's own public catalog file, and every reply says so."}},
 {"@type":"Question","name":"What does it cost?","acceptedAnswer":{"@type":"Answer","text":"One credit per catalog page read, and a page holds 250 products. A 20-product store costs 1 credit a snapshot; a 1,000-product store costs 4. Reading the ranking and listing your stores is free. The free trial tracks 3 stores; paid plans track 50."}},
-{"@type":"Question","name":"Which stores does it work on?","acceptedAnswer":{"@type":"Answer","text":"Shopify stores that publish their catalog file, which is the default. If a store has closed that file or its robots.txt disallows it, the request returns a clear error and nothing is charged."}}]}</script></head><body><nav><a href="/">APEX FLOW WEB SCRAPER</a><a href="/dashboard.html">Dashboard →</a></nav><main>
+{"@type":"Question","name":"Which stores does it work on?","acceptedAnswer":{"@type":"Answer","text":"Shopify stores that publish their catalog file, which is the default. If a store has closed that file or its robots.txt disallows it, the request returns a clear error and nothing is charged."}}]}</script><script src="/navigation.js" defer></script>
+</head><body><nav aria-label="Primary"><a href="/">APEX FLOW WEB SCRAPER</a><span class="desktop-nav"><a href="/dashboard.html">Dashboard →</a></span><details class="mobile-nav">
+  <summary>Menu</summary>
+  <div class="mobile-nav-links">
+    <a href="/#features">Features</a>
+    <a href="/docs.html">Docs</a>
+    <a href="/integrations/">Integrations</a>
+    <a href="/compare.html">Compare</a>
+    <a href="/#pricing">Pricing</a>
+    <a href="/dashboard.html">Dashboard</a>
+    <a href="https://github.com/Apexflowlabsllc/apex-flow-web-scraper" rel="noopener">GitHub</a>
+  </div>
+</details></nav><main>
 <p class="eyebrow">Store watch</p><h1>Track any Shopify store. See what moves.</h1>
 <p class="lede">Name a store. We save a snapshot of its public catalog. Ask again later and you get exactly what changed: new products, price changes, sell-outs, restocks. Then ask which products are moving.</p>
 <h2>1. Take a snapshot</h2>
