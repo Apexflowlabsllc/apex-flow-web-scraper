@@ -179,8 +179,13 @@ nav[aria-label="Primary"]>a:first-child i{flex:none}
 .sample{max-width:none}.sample summary{padding-inline:8px}
 .pan-cue{display:none;font-size:13px;color:var(--mute);margin:12px 0 3px}
 @media(max-width:590px){.pan-cue{display:block}}
+
+.afl-network-footer{background:#252525;color:#f5f4f1}
+.pulse-preview{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 18px;padding:14px 18px;margin:0 0 28px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.pulse-preview h2{font-size:18px;margin:0}
+.pulse-preview a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)}
 </style>
-<link rel="service-desc" type="application/vnd.oai.openapi+json" href="/openapi.json"><link rel="stylesheet" href="/network-footer.css">
+<link rel="service-desc" type="application/vnd.oai.openapi+json" href="/openapi.json"><link rel="stylesheet" href="/network-footer.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/network-footer.css"></noscript>
 <script src="/navigation.js" defer></script>
 </head>
 <body>
@@ -446,10 +451,12 @@ rainbo-scrape index https://example.com/ &amp;&amp; rainbo-scrape search <span c
 <div class="cta" style="justify-content:center"><a class="btn" href="/trial.html">Get started free →</a><a class="btn ghost" href="/docs.html">Explore the docs</a></div></section>
 </main>
 <footer><div>Apex Flow Web Scraper · by Apex Flow Labs · Owned infrastructure, no hosted scraping calls.</div><div><a href="https://github.com/Apexflowlabsllc/apex-flow-web-scraper" rel="noopener">GitHub</a> · <a href="/docs.html">Docs</a> · <a href="/integrations/">Integrations</a> · <a href="/openapi.json">OpenAPI</a> · <a href="/compare.html">Compare</a> · <a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="mailto:apexflowlabs@gmail.com">Support</a> · <a href="https://pulse.apexflowlabs.com">Apex Flow Pulse</a> · <a href="https://www.apexflowlabs.com">Apex Flow Labs</a></div></footer>
+<aside class="pulse-preview" aria-labelledby="pulse-preview-title">
+  <h2 id="pulse-preview-title">Apex Flow Pulse</h2>
+  <a href="https://www.apexflowlabs.com/pulse/apex-flow-web-scraper/live">View live activity →</a>
+</aside>
 </div>
 <script defer src="/samples.js"></script>
-<p data-apex-pulse-account="auto" hidden style="max-width:1180px;margin:0 auto;padding:1rem 20px;color:#9aa4b2;font-size:12px;display:none">Apex Flow Pulse</p>
-<script defer src="/pulse-status.js"></script>
 <script type="module" src="/assets/hero/scene.js"></script>
 <script src="/checkout.js" defer></script><script src="/calculator.js" defer></script><section class="afl-network-footer" data-afl-site="webscraper" data-afl-roster="2026-11-24.1" aria-label="Apex Flow Labs network">
   <div data-afl-part="inner">
@@ -458,7 +465,7 @@ rainbo-scrape index https://example.com/ &amp;&amp; rainbo-scrape search <span c
       <div data-afl-part="group"><h3>Software &amp; AI</h3><ul>
         <li><a href="https://apexflowaivideogenerator.com">Apex Flow AI</a></li>
         <li><a href="https://3d.apexflowlabs.com">Apex Flow 3D Studio</a></li>
-        <li><a href="https://shield.apexflowlabs.com">Apex Flow Shield</a></li>
+        <li><a href="https://shield.apexflowlabs.com"><img width="36" height="36" loading="lazy" decoding="async" alt="" src="https://shield.apexflowlabs.com/api/badge?host=webscraper.apexflowlabs.com">Apex Flow Shield</a></li>
         <li><a href="https://rainbo.apexflowlabs.com">RAINBO</a></li>
         <li><a href="https://pulse.apexflowlabs.com">Apex Flow Pulse</a></li>
         <li><a href="https://scheduler.apexflowlabs.com">Apex Flow Scheduler</a></li>

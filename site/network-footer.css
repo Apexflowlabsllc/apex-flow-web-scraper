@@ -137,4 +137,4 @@
 
 /* Apex Flow Shield badge: the skull marks the link to the network's security site. */
 .afl-network-footer a[href="https://shield.apexflowlabs.com"]{display:inline-flex;align-items:center;gap:8px}
-.afl-network-footer a[href="https://shield.apexflowlabs.com"]::before{content:"";flex:none;width:36px;height:36px;background:url("https://shield.apexflowlabs.com/api/badge?host=webscraper.apexflowlabs.com") 0 0/auto 100% no-repeat;}
+.afl-network-footer a[href="https://shield.apexflowlabs.com"] img{width:36px;height:36px;flex:none;object-fit:cover;object-position:left}
