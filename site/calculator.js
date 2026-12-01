@@ -1,4 +1,4 @@
-﻿const calculator = document.querySelector('#cost');
+const calculator = document.querySelector('#cost');
 const slider = calculator.querySelector('#calc-pages');
 const exact = calculator.querySelector('#calc-exact');
 const pageTypes = calculator.querySelectorAll('input[name="page-kind"]');
@@ -15,8 +15,8 @@ const firecrawl = [
   { name: 'Growth', price: 399, credits: 500000, topUp: 2500 },
   { name: 'Scale', price: 749, credits: 1000000, topUp: 5000 }
 ];
-const format = new Intl.NumberFormat('en-US');
-const n = value => format.format(value);
+let format;
+const n = value => (format ??= new Intl.NumberFormat('en-US')).format(value);
 const money = value => '$' + n(value);
 const min = Number(exact.min);
 const sliderMax = Number(slider.max);
@@ -88,5 +88,4 @@ pageTypes.forEach(input => input.addEventListener('change', () => {
   exact.value = volume;
   syncSlider();
 }));
-syncSlider();
 calculator.querySelector('.calc-controls').hidden = false;
