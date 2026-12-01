@@ -17,3 +17,5 @@ nav[aria-label="Primary"]>a:first-child i{flex:none}
   nav[aria-label="Primary"]>.desktop-nav{display:none}
   .mobile-nav{display:block;flex:none;margin:0;padding:0;border:0}
 }
+
+@media(max-width:590px){main table{font-size:14px}main th,main td{padding:8px;overflow-wrap:anywhere}}
