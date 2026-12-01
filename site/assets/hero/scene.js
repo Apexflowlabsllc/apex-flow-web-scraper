@@ -144,7 +144,7 @@ function start() {
   }
 }
 
-motion.addEventListener('click', () => {
+export function toggleMotion() {
   if (reducedMotion.matches || motion.hasAttribute('aria-disabled')) return;
   if (!worker) { start(); return; }
   if (!ready) return;
@@ -152,7 +152,8 @@ motion.addEventListener('click', () => {
   motion.textContent = paused ? 'Resume motion' : 'Pause motion';
   if (paused) pointer = null;
   syncMotion();
-});
+}
+motion.addEventListener('click', toggleMotion);
 
 chapterLinks.forEach((link, index) => link.addEventListener('click', event => {
   if (!ready || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
