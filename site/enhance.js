@@ -1,6 +1,7 @@
 // The no-script disclosures, cost example and footer are usable before enhancement.
 const resources = new Map([
   [document.querySelector('#sample-output'), () => loadScript('/samples.js')],
+  [document.querySelector('#pricing'), () => loadScript('/checkout.js')],
   [document.querySelector('#cost'), () => loadScript('/calculator.js')],
   [document.querySelector('.afl-network-footer'), loadFooterStyles]
 ]);
@@ -30,3 +31,19 @@ if ('IntersectionObserver' in window) {
 } else {
   resources.forEach(load => load());
 }
+
+
+// Keep the page-view event independent of checkout and outside the first paint.
+let pageViewSent = false;
+function sendPageView() {
+  if (pageViewSent) return;
+  pageViewSent = true;
+  const body = JSON.stringify({ event: 'page_view' });
+  if (navigator.sendBeacon?.('/api/event', new Blob([body], { type: 'application/json' }))) return;
+  fetch('/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {});
+}
+window.addEventListener('pagehide', sendPageView, { once: true });
+window.addEventListener('load', () => {
+  if ('requestIdleCallback' in window) requestIdleCallback(sendPageView, { timeout: 1000 });
+  else setTimeout(sendPageView, 0);
+}, { once: true });

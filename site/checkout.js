@@ -1,4 +1,6 @@
-﻿fetch('/api/event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'page_view'}),keepalive:true}).catch(()=>{});
+if (!document.getElementById('pricing')) {
+  fetch('/api/event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'page_view'}),keepalive:true}).catch(()=>{});
+}
 document.querySelectorAll('[data-plan]').forEach(button => {
   button.hidden = false;
   button.addEventListener('click', openCheckout);
