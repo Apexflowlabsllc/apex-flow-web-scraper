@@ -18,7 +18,7 @@ a{color:inherit}.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
 nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
 .logo{font-weight:800;letter-spacing:.04em;text-decoration:none;display:flex;align-items:center;gap:10px}
 .logo i{width:22px;height:22px;border-radius:7px;background:conic-gradient(from 200deg,var(--v),var(--p),var(--o),var(--v));display:block}
-nav .links{display:flex;gap:22px;align-items:center;font-size:14px;color:var(--mute)}nav .links a{text-decoration:none}nav .links a:hover{color:var(--ink)}
+nav .links{display:flex;gap:22px;align-items:center;font-size:14px;color:var(--mute)}nav .links a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}nav .links a:hover{color:var(--ink)}
 .btn{display:inline-block;background:linear-gradient(100deg,#19d9ee,#38a9ff);color:#03161d;font-weight:800;padding:13px 22px;border-radius:999px;text-decoration:none;box-shadow:0 8px 32px -8px rgba(25,217,238,.7);transition:transform .15s,box-shadow .15s}
 .btn:hover{transform:translateY(-2px);box-shadow:0 14px 40px -8px rgba(56,169,255,.55)}
 .btn.ghost{background:rgba(255,255,255,.04);border:1px solid var(--line);box-shadow:none;color:var(--ink)}
@@ -38,13 +38,13 @@ h1 em,.chapter h2 em{font-style:normal;background:linear-gradient(100deg,var(--v
 .hero-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:62% center}
 #crawl-scene{opacity:0}
 #crawl-scene.on{opacity:1}
-.hero-scrim{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#03090d 0%,#03090df0 28%,#03090d55 58%,transparent 80%),linear-gradient(0deg,#03090d 0%,transparent 25%);height:min(100%,100svh)}
+.hero-scrim{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#03090d 0%,#03090df5 9%,transparent 21%),linear-gradient(90deg,#03090d 0%,#03090df4 36%,#03090d55 65%,transparent 84%),linear-gradient(0deg,#03090d 0%,transparent 25%);height:min(100%,100svh)}
 .chapters{position:relative;flex:1}
 .chapter{max-width:580px;padding:10px 0 24px}
 .chapter:first-child{min-height:max(480px,calc(100svh - 88px));padding-top:clamp(24px,8vh,72px);padding-bottom:100px}
-.chapter .note{color:#c4dbe5}
+.chapter .note{display:table;padding:3px 8px;margin-left:-8px;border-radius:6px;background:#08161f;color:#c4dbe5}
 .chapter .eyebrow b{color:var(--ink);margin-right:10px}
-.chapter .btn.ghost{background:#08161f;border-color:#3d6373}
+.chapter .btn.ghost,.stage nav .btn.ghost{background:#08161f;border-color:#3d6373}
 .hero-tools{position:absolute;z-index:2;right:20px;top:min(calc(100svh - 86px),660px);display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .hero-tools button,.stages a{min-height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #3d6373;border-radius:999px;background:#08161f;color:var(--ink);padding:7px 14px;text-decoration:none}
 .hero-tools button[aria-pressed=true],.stages a[aria-current=step]{background:var(--v);border-color:var(--v);color:#03161d}
@@ -59,7 +59,7 @@ h1 em,.chapter h2 em{font-style:normal;background:linear-gradient(100deg,var(--v
 .hero .chapter h2:focus{outline-offset:6px}
 @media(max-width:900px){
   .hero-art img{object-position:50% 42%}
-  .hero-scrim{background:linear-gradient(180deg,#03090df5 0%,#03090df5 45%,#03090d70 70%,#03090d 100%)}
+  .hero-scrim{background:linear-gradient(180deg,#03090df5 0%,#03090df5 53%,#03090d70 73%,#03090d 100%)}
   .chapter:first-child{padding-top:12px;min-height:max(540px,calc(100svh - 88px))}
   .hero.immersive .stage[data-ch] .chapter{padding-top:10px}
   .stages{left:20px;right:20px;gap:4px;font-size:10px;top:max(550px,calc(100svh - 64px));flex-wrap:wrap}
@@ -74,7 +74,7 @@ h1 em,.chapter h2 em{font-style:normal;background:linear-gradient(100deg,var(--v
   .hero.immersive .chapter .lede{font-size:16px}
   .hero.immersive .chapter .cta{margin-top:12px}
   .hero:not(.immersive) .stages{position:static;padding:0 20px 20px}
-  .hero:not(.immersive) .hero-tools{top:480px}
+  .hero:not(.immersive) .hero-tools{position:static;margin:0 0 12px}
 }
 @media(prefers-reduced-motion:reduce){.hero-tools{display:none}}
 
@@ -211,7 +211,7 @@ nav[aria-label="Primary"]>a:first-child i{flex:none}
   <img src="/assets/hero-poster-desktop.webp" width="1440" height="810" alt="" fetchpriority="high">
 </picture><canvas id="crawl-scene" aria-hidden="true"></canvas><div class="hero-scrim" aria-hidden="true"></div>
 <div class="wrap">
-<nav aria-label="Primary"><a class="logo" href="#"><i></i>APEX FLOW WEB SCRAPER</a>
+<nav aria-label="Primary"><a class="logo" href="#"><i aria-hidden="true"></i>APEX FLOW WEB SCRAPER</a>
 <div class="links desktop-nav"><a class="hide" href="#features">Features</a><a href="/docs.html">Docs</a><a class="hide" href="/integrations/">Integrations</a><a class="hide" href="/compare.html">Compare</a><a class="hide" href="#pricing">Pricing</a><a class="hide" href="https://github.com/Apexflowlabsllc/apex-flow-web-scraper" rel="noopener">GitHub</a><a class="btn ghost" href="/dashboard.html" style="padding:9px 16px">Dashboard</a></div><details class="mobile-nav">
   <summary>Menu</summary>
   <div class="mobile-nav-links">
@@ -263,7 +263,7 @@ nav[aria-label="Primary"]>a:first-child i{flex:none}
 
 <div class="wrap">
 <div class="marquee" aria-hidden="true"><div class="tr"><span>Web pages</span><span>PDF</span><span>DOCX</span><span>Sitemaps</span><span>Tables</span><span>Code blocks</span><span>JS rendering</span><span>Screenshots</span><span>Change tracking</span><span>Owned search</span><span>MCP tools</span><span>robots.txt</span></div></div>
-<main id="main">
+<main id="main" tabindex="-1">
 <div class="stats rv">
 <div class="stat"><b>97.9%</b><span>Markdown fidelity checks passed (92 of 94) · <a href="https://github.com/Apexflowlabsllc/apex-flow-web-scraper/blob/main/BENCHMARK-2026-11-05.md">5 Nov benchmark</a></span></div>
 <div class="stat"><b>1.45 s</b><span>Median per URL, 30-URL benchmark · <a href="https://github.com/Apexflowlabsllc/apex-flow-web-scraper/blob/main/BENCHMARK-2026-11-05.md">5 Nov benchmark</a></span></div>

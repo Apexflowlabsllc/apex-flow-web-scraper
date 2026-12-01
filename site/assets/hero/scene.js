@@ -1,4 +1,4 @@
-﻿/* The poster and every chapter are already in the page. Load WebGL only on request. */
+/* The poster and every chapter are already in the page. Load WebGL only on request. */
 const hero = document.querySelector('.hero');
 const stage = hero.querySelector('.stage');
 const tools = hero.querySelector('.hero-tools');
@@ -56,7 +56,10 @@ function update() {
   const progress = Math.max(0, Math.min(1, (scrollY - heroTop) / span));
   const index = Math.round(progress * (chapters.length - 1));
   const active = chapters[Number(stage.dataset.ch)];
-  if (index !== Number(stage.dataset.ch) && !active.contains(document.activeElement)) setChapter(index);
+  if (index !== Number(stage.dataset.ch)) {
+    if (active.contains(document.activeElement)) chapterLinks[index].focus({ preventScroll: true });
+    setChapter(index);
+  }
   if (progress !== lastProgress && !paused) {
     worker.postMessage({ t: 'scroll', v: progress });
     lastProgress = progress;
@@ -209,4 +212,3 @@ reducedMotion.addEventListener('change', () => {
 if (window.Worker && window.OffscreenCanvas && canvas.transferControlToOffscreen) {
   tools.hidden = reducedMotion.matches;
 }
-
