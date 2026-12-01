@@ -1,8 +1,7 @@
 /* Robot cursor: a small crawler that walks wherever the pointer goes. Its glowing lens is the exact click point.
    Mouse and pen only (touch screens keep their normal behaviour), off for reduced motion, and the normal text
    cursor comes back inside fields so typing is never harder. */
-(function () {
-  if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+export function installRobotCursor(stage, enabled) {
   var NS = 'http://www.w3.org/2000/svg', legs = [];
   var el = document.createElement('div');
   el.setAttribute('aria-hidden', 'true');
@@ -28,7 +27,7 @@
   svg.style.filter = 'drop-shadow(0 3px 4px rgba(0,0,0,.55)) drop-shadow(0 0 6px rgba(25,217,238,.35))';
 
   var style = document.createElement('style');
-  style.textContent = 'html.robot-cursor,html.robot-cursor *{cursor:none!important}html.robot-cursor input,html.robot-cursor textarea,html.robot-cursor select,html.robot-cursor [contenteditable]{cursor:text!important}';
+  style.textContent = '.stage.robot-cursor,.stage.robot-cursor *{cursor:none!important}.stage.robot-cursor input,.stage.robot-cursor textarea,.stage.robot-cursor select,.stage.robot-cursor [contenteditable]{cursor:text!important}';
   document.head.appendChild(style);
 
   var x = -100, y = -100, px = x, py = y, ang = 0, phase = 0, over = 0, overT = 0, shown = false, raf = 0, still = 0;
@@ -52,21 +51,27 @@
     pupil.setAttribute('r', (1.4 + over * 0.9 + 0.25 * Math.sin(performance.now() / 260)).toFixed(2));
     beam.setAttribute('opacity', (over * 0.9).toFixed(2));
     el.style.transform = 'translate(' + x + 'px,' + y + 'px) rotate(' + ang + 'rad) scale(' + (1 + over * 0.12).toFixed(3) + ')';
-    if (still < 30 || Math.abs(overT - over) > 0.01) raf = requestAnimationFrame(frame);
+    if (enabled() && (still < 30 || Math.abs(overT - over) > 0.01)) raf = requestAnimationFrame(frame);
   }
-  var wake = function () { if (!raf) raf = requestAnimationFrame(frame); };
-  addEventListener('pointermove', function (e) {
-    if (e.pointerType === 'touch') return;
+  var wake = function () { if (!raf && enabled()) raf = requestAnimationFrame(frame); };
+  stage.addEventListener('pointermove', function (e) {
+    if (!enabled() || e.pointerType === 'touch') return;
     x = e.clientX; y = e.clientY;
-    if (!shown) { shown = true; px = x; py = y; document.documentElement.classList.add('robot-cursor'); el.style.opacity = '1'; }
+    if (!shown) { shown = true; px = x; py = y; stage.classList.add('robot-cursor'); el.style.opacity = '1'; }
     var t = e.target.closest ? e.target.closest('a,button,summary,label,[role=tab],[role=radio],input[type=range]') : null;
     overT = t ? 1 : 0;
     var field = e.target.closest && e.target.closest('input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable]');
     el.style.opacity = field ? '0' : '1';
     wake();
   }, { passive: true });
-  document.addEventListener('pointerleave', function () { el.style.opacity = '0'; });
-  document.addEventListener('pointerenter', function () { if (shown) el.style.opacity = '1'; });
-  addEventListener('pointerdown', function () { overT = 1.6; wake(); setTimeout(function () { overT = 0; wake(); }, 160); }, { passive: true });
-  (document.body ? Promise.resolve() : new Promise(function (r) { addEventListener('DOMContentLoaded', r); })).then(function () { document.body.appendChild(el); });
-})();
+  function reset() {
+    shown = false;
+    el.style.opacity = '0';
+    stage.classList.remove('robot-cursor');
+    cancelAnimationFrame(raf);
+    raf = 0;
+  }
+  stage.addEventListener('pointerleave', reset);
+  document.body.appendChild(el);
+  return reset;
+}

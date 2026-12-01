@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Apex Flow Web Scraper — web scraper API, URL to clean Markdown</title>
 <meta name="description" content="Apex Flow Web Scraper turns any web page, PDF or DOCX into clean Markdown for AI and data teams. A hosted API from $15/month, a free 1,000-credit trial, and an open-source edition you can run yourself.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%2319d9ee%27/%3E%3Cstop offset=%271%27 stop-color=%27%2338a9ff%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2732%27 height=%2732%27 rx=%279%27 fill=%27url(%23g)%27/%3E%3C/svg%3E"><script>document.documentElement.className="js"</script><link rel="canonical" href="https://webscraper.apexflowlabs.com/"><meta property="og:url" content="https://webscraper.apexflowlabs.com/"><meta name="theme-color" content="#050d13"><meta property="og:title" content="Apex Flow Web Scraper"><meta property="og:description" content="Web scraper API that turns any page, PDF or DOCX into clean Markdown. Measured benchmark, cheaper than Firecrawl."><meta property="og:type" content="website"><meta property="og:image" content="https://webscraper.apexflowlabs.com/assets/og-scraper-2026-11-22.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Crawler robots walking across a web page and filling a structured dataset"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Apex Flow Web Scraper","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","description":"Web scraper that converts web pages, PDFs and DOCX files to clean Markdown.","publisher":{"@type":"Organization","name":"Apex Flow Labs"}}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%2319d9ee%27/%3E%3Cstop offset=%271%27 stop-color=%27%2338a9ff%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2732%27 height=%2732%27 rx=%279%27 fill=%27url(%23g)%27/%3E%3C/svg%3E"><link rel="canonical" href="https://webscraper.apexflowlabs.com/"><meta property="og:url" content="https://webscraper.apexflowlabs.com/"><meta name="theme-color" content="#050d13"><meta property="og:title" content="Apex Flow Web Scraper"><meta property="og:description" content="Web scraper API that turns any page, PDF or DOCX into clean Markdown. Measured benchmark, cheaper than Firecrawl."><meta property="og:type" content="website"><meta property="og:image" content="https://webscraper.apexflowlabs.com/assets/og-scraper-2026-11-22.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Crawler robots walking across a web page and filling a structured dataset"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Apex Flow Web Scraper","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","description":"Web scraper that converts web pages, PDFs and DOCX files to clean Markdown.","publisher":{"@type":"Organization","name":"Apex Flow Labs"}}</script>
 <style>
 :root{--bg:#050d13;--bg2:#08161f;--card:#0a1a24;--line:#16323e;--ink:#f2fbff;--mute:#9eb9c5;--v:#19d9ee;--p:#38a9ff;--o:#d7f75d;color-scheme:dark}
 *{box-sizing:border-box}html{scroll-behavior:auto}
@@ -29,80 +29,55 @@ h1 em,.chapter h2 em{font-style:normal;background:linear-gradient(100deg,var(--v
 .lede{font-size:clamp(17px,1.5vw,20px);color:#c4dbe5;max-width:44ch}
 .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-/* Hero: a pinned stage over a live WebGL scene. Scrolling moves the camera through four chapters of a crawl.
-   The scene is illustrative and labelled so. */
-.hero{position:relative;height:440vh}
-.stage{position:sticky;top:0;height:100vh;height:100svh;min-height:540px;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;background:#03090d radial-gradient(110% 80% at 68% 45%,#0a2531 0%,rgba(3,9,13,0) 65%)}
-.hero.flat{height:auto}.hero.flat .stage{position:relative;height:auto;min-height:min(100svh,1040px)}
-.hero.flat #crawl-scene{height:min(100%,100svh);-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
-.hero.no-gl .stage{background:#03090d url(/assets/hero-poster.webp) 62% 50%/cover no-repeat}
-#crawl-scene{position:absolute;inset:0;width:100%;height:100%;z-index:-2;opacity:0;transition:opacity 1.1s ease}
+/* Poster-first hero. The worker scene pins only after the visitor starts it. */
+.hero{position:relative;background:#03090d}
+.stage{position:relative;isolation:isolate;background:#03090d}
+.stage>.wrap{width:100%;display:flex;flex-direction:column}
+.hero-art,#crawl-scene{position:absolute;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none}
+.hero-art{height:min(100%,100svh);overflow:hidden}
+.hero-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:62% center}
+#crawl-scene{opacity:0}
 #crawl-scene.on{opacity:1}
-.hero-scrim{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(54% 66% at 19% 46%,rgba(2,8,12,.9) 0%,rgba(2,8,12,.74) 46%,rgba(2,8,12,0) 100%)}
-/* While the scene sits in its screen frame the top and bottom shades stay off, so the frame and what comes out of it stay crisp.
-   They come in as the frame opens (--open runs 0 to 1 with the first scroll). */
-.hero-scrim::before,.hero-scrim::after{content:"";position:absolute;left:0;right:0;opacity:var(--open,0)}
-.hero-scrim::before{top:0;height:21%;background:linear-gradient(180deg,rgba(2,8,12,.92) 0,rgba(2,8,12,.6) 43%,rgba(2,8,12,0) 100%)}
-.hero-scrim::after{bottom:0;height:14%;background:linear-gradient(180deg,rgba(3,9,13,0),#03090d)}
-.hero.flat .hero-scrim::before,.hero.flat .hero-scrim::after{opacity:1}
-.stage>.wrap{width:100%;flex:1;display:flex;flex-direction:column}
+.hero-scrim{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#03090d 0%,#03090df0 28%,#03090d55 58%,transparent 80%),linear-gradient(0deg,#03090d 0%,transparent 25%);height:min(100%,100svh)}
 .chapters{position:relative;flex:1}
-.chapter{position:absolute;left:0;top:38%;max-width:580px;opacity:0;pointer-events:none;transform:translateY(-50%) translateY(26px);transition:opacity .55s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
-.chapter.on{opacity:1;pointer-events:auto;transform:translateY(-50%)}
-.chapter .note{color:#a9c6d2}
+.chapter{max-width:580px;padding:10px 0 24px}
+.chapter:first-child{min-height:max(480px,calc(100svh - 88px));padding-top:clamp(24px,8vh,72px);padding-bottom:100px}
+.chapter .note{color:#c4dbe5}
 .chapter .eyebrow b{color:var(--ink);margin-right:10px}
-.scroll-hint{position:absolute;left:0;bottom:104px;margin:0;font:600 11px ui-monospace,Consolas,monospace;letter-spacing:.18em;text-transform:uppercase;color:#8fb9c6;transition:opacity .4s}
-.scroll-hint::after{content:"";display:inline-block;width:1px;height:26px;margin-left:12px;vertical-align:middle;background:linear-gradient(var(--v),transparent);animation:hint 1.8s ease-in-out infinite}
-@keyframes hint{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
-.stage:not([data-ch="0"]) .scroll-hint{opacity:0}
-.dataset{position:absolute;right:max(20px,3vw);bottom:112px;width:min(372px,30vw);margin:0;padding:13px 15px 11px;border:1px solid rgba(25,217,238,.5);border-radius:14px;background:rgba(3,14,20,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 22px 60px -22px rgba(25,217,238,.5);font:500 12.5px/1.25 ui-monospace,Consolas,monospace;color:#cfeaf3;opacity:0;transform:translateY(16px);transition:opacity .6s,transform .7s}
-.stage[data-ch="2"] .dataset,.stage[data-ch="3"] .dataset,.hero.flat .dataset{opacity:1;transform:none}
-.ds-top,.ds-foot{display:flex;justify-content:space-between;gap:10px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#7fb6c6}
-.ds-top b{color:var(--ink);letter-spacing:.14em}.ds-top{padding-bottom:8px}.ds-foot{padding-top:9px}
-.ds-foot i{display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:var(--o);box-shadow:0 0 10px var(--o);animation:apex-pulse 1.4s infinite}
-.ds-head,.ds-row{display:grid;grid-template-columns:1.25fr .95fr .55fr 1.5fr;gap:8px;padding:6px 3px;border-top:1px solid rgba(25,217,238,.16)}
-.ds-head{color:#7fb6c6;font-size:11px}
-.ds-row{opacity:.14;transform:translateX(12px);transition:opacity .45s,transform .45s}
-.ds-row.on{opacity:1;transform:none;animation:ds-flash 1.1s ease-out}
-.ds-row span:nth-child(3){color:var(--o)}.ds-row span:nth-child(4){color:#8fd8ea;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@keyframes ds-flash{0%{background:rgba(215,247,93,.38)}100%{background:rgba(215,247,93,0)}}
-@keyframes apex-pulse{50%{opacity:.35}}
-.stages{position:absolute;left:max(20px,calc(50% - 570px));bottom:34px;display:flex;align-items:center;gap:10px;margin:0;padding:0;list-style:none;font:700 12px ui-monospace,Consolas,monospace;letter-spacing:.2em;text-transform:uppercase;white-space:nowrap}
-.stages li{display:flex;align-items:center;gap:10px}
-.stages li+li::before{content:"\00bb";color:var(--v);font-size:18px;letter-spacing:0;opacity:.8}
-.stages span{padding:10px 20px;border:1px solid rgba(25,217,238,.38);border-radius:999px;background:rgba(3,14,20,.76);color:#9cc4d0;transition:color .4s,background .4s,box-shadow .4s,border-color .4s}
-.stages .on span{color:#03161d;background:var(--v);border-color:var(--v);box-shadow:0 0 30px rgba(25,217,238,.75)}
-.hero.flat .chapters{display:grid;gap:34px;padding:10px 0 150px}
-.hero.flat .chapter{position:static;opacity:1;pointer-events:auto;transform:none;transition:none}
-.hero.flat .chapter h2{font-size:clamp(26px,2.6vw,38px)}.hero.flat .scroll-hint{display:none}
-@media (max-width:1100px){.dataset{width:300px;font-size:11.5px}}
-/* short desktop windows: the opening copy hangs from the top of the screen frame instead of centring past it */
-@media (max-height:820px) and (min-width:901px){.chapter{top:6px;transform:translateY(22px)}.chapter.on{transform:none}h1{font-size:clamp(32px,3.7vw,52px);margin:10px 0 12px}.chapter .lede{font-size:16px}.chapter .cta{margin-top:16px}.chapter .note{margin:8px 0 0}.scroll-hint{display:none}.stages{bottom:20px}}
-@media (max-width:900px){nav .links a.hide{display:none}.hero{height:400vh}
-.chapter{top:6px;max-width:none;transform:translateY(22px)}.chapter.on{transform:none}
-.dataset,.scroll-hint{display:none}
-/* phones: the shade behind the copy sits inside the screen frame, and widens to the whole stage as the frame opens */
-.hero-scrim{clip-path:inset(calc((var(--ft,84px) + 4px)*(1 - var(--open,0))) calc(12px*(1 - var(--open,0))) 0 round calc(15px*(1 - var(--open,0))) calc(15px*(1 - var(--open,0))) 0 0);background:linear-gradient(180deg,rgba(2,8,12,.96) 0,rgba(2,8,12,.93) 55%,rgba(2,8,12,0) 70%)}.hero-scrim::before{display:none}.hero-scrim::after{height:10%}
-.hero.flat .hero-scrim{clip-path:none}.stages{opacity:var(--open,0)}.hero.flat .stages{opacity:1}.chapter .note{text-shadow:0 1px 5px #02080c,0 0 12px #02080c,0 0 20px #02080c}
-.stages{left:50%;transform:translateX(-50%);bottom:18px;gap:5px;font-size:9px;letter-spacing:.1em}.stages li{gap:5px}.stages span{padding:7px 9px}.stages li+li::before{font-size:13px}}
-@media (prefers-reduced-motion:reduce){.ds-row.on,.ds-foot i,.scroll-hint::after{animation:none}.chapter,.dataset{transition:none}}
-/* live transform demo */
-.demo{position:relative;border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01));padding:14px;box-shadow:0 40px 80px -30px rgba(25,217,238,.5)}
-.demo .bar{display:flex;gap:7px;padding:2px 4px 12px}.demo .bar b{width:10px;height:10px;border-radius:50%;background:var(--line)}
-.panes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media (max-width:520px){.panes{grid-template-columns:1fr}}
-.pane{position:relative;background:#040b10;border:1px solid var(--line);border-radius:12px;padding:12px 12px 14px;font:12.5px/1.7 ui-monospace,Consolas,monospace;min-height:262px;overflow:hidden}
-.pane .ph{display:block;margin:0 0 8px;font:600 10.5px/1 ui-monospace,Consolas,monospace;letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
-.pane .l{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#8fa9b5}
-.raw .junk{animation:kill 9s infinite both}
-.raw .keep{color:#bfe3ee}
-.beam{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--p),var(--v),transparent);box-shadow:0 0 18px 3px rgba(56,169,255,.65);top:34px;animation:sweep 9s infinite both}
-.out .l{color:var(--ink);animation:show 9s infinite both;animation-delay:calc(var(--i)*.35s)}
-.out .h{color:var(--p);font-weight:700}.out .t{color:var(--o)}
-@keyframes sweep{0%{top:34px;opacity:0}5%{opacity:1}62%{top:92%;opacity:1}68%,100%{top:92%;opacity:0}}
-@keyframes kill{0%,12%{text-decoration:none}30%,92%{text-decoration:line-through;text-decoration-color:#38a9ff;text-decoration-thickness:2px}100%{text-decoration:none}}
-@keyframes show{0%,14%{clip-path:inset(0 100% 0 0)}24%,90%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 100% 0 0)}}
-.caption{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;padding:10px 4px 0}
+.chapter .btn.ghost{background:#08161f;border-color:#3d6373}
+.hero-tools{position:absolute;z-index:2;right:20px;top:min(calc(100svh - 86px),660px);display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.hero-tools button,.stages a{min-height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #3d6373;border-radius:999px;background:#08161f;color:var(--ink);padding:7px 14px;text-decoration:none}
+.hero-tools button[aria-pressed=true],.stages a[aria-current=step]{background:var(--v);border-color:var(--v);color:#03161d}
+.stages{position:absolute;left:max(20px,calc(50% - 570px));top:min(calc(100svh - 66px),680px);display:flex;gap:8px;margin:0;padding:0;list-style:none;font:700 12px ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase}
+.hero.immersive{height:380vh}
+.hero.immersive .stage{position:sticky;top:0;height:100svh;min-height:540px}
+.hero.immersive .stage>.wrap{height:100%}
+.hero.immersive .stage[data-ch] .chapter{display:none;min-height:0;padding-top:clamp(12px,7vh,64px);padding-bottom:0}
+.hero.immersive .stage[data-ch="0"] .chapter:nth-child(1),.hero.immersive .stage[data-ch="1"] .chapter:nth-child(2),.hero.immersive .stage[data-ch="2"] .chapter:nth-child(3),.hero.immersive .stage[data-ch="3"] .chapter:nth-child(4){display:block}
+.hero.immersive .stages{top:auto;bottom:26px}
+.hero.immersive .hero-tools{top:auto;right:20px;bottom:26px}
+.hero .chapter h2:focus{outline-offset:6px}
+@media(max-width:900px){
+  .hero-art img{object-position:50% 42%}
+  .hero-scrim{background:linear-gradient(180deg,#03090df5 0%,#03090df5 45%,#03090d70 70%,#03090d 100%)}
+  .chapter:first-child{padding-top:12px;min-height:max(540px,calc(100svh - 88px))}
+  .hero.immersive .stage[data-ch] .chapter{padding-top:10px}
+  .stages{left:20px;right:20px;gap:4px;font-size:10px;top:max(550px,calc(100svh - 64px));flex-wrap:wrap}
+  .stages a{padding-inline:9px;letter-spacing:.03em}
+  .hero.immersive .stages{bottom:12px}
+  .hero-tools{top:max(486px,calc(100svh - 132px));left:20px;right:auto}
+  .hero.immersive .hero-tools{top:auto;right:auto;left:20px;bottom:62px}
+}
+@media(max-height:680px){
+  .hero.immersive .stage[data-ch] .chapter{padding-top:0}
+  .hero.immersive .chapter h1,.hero.immersive .chapter h2{font-size:clamp(30px,4vw,46px)}
+  .hero.immersive .chapter .lede{font-size:16px}
+  .hero.immersive .chapter .cta{margin-top:12px}
+  .hero:not(.immersive) .stages{position:static;padding:0 20px 20px}
+  .hero:not(.immersive) .hero-tools{top:480px}
+}
+@media(prefers-reduced-motion:reduce){.hero-tools{display:none}}
+
 /* stats */
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:36px 0 10px}
 .stat{padding:26px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(25,217,238,.12),rgba(8,22,31,.4) 60%)}
@@ -177,27 +152,14 @@ tr:last-child td{border-bottom:0}td.win{color:var(--p);font-weight:700}
 footer{margin-top:80px;padding:40px 0 64px;color:var(--mute);font-size:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 @media (prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none}.js .fill{width:var(--w)}}
 
-#prog{position:fixed;left:0;top:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--v),var(--p),var(--o));z-index:60}
-#glow{position:fixed;left:0;top:0;width:360px;height:360px;margin:-180px 0 0 -180px;border-radius:50%;background:radial-gradient(circle,rgba(25,217,238,.22),transparent 65%);pointer-events:none;z-index:0;will-change:transform;opacity:0;transition:opacity .4s}
+
 .wrap{position:relative;z-index:1}
-h1 em{background-size:220% 100%;animation:shine 6s linear infinite}
-@keyframes shine{to{background-position:220% 0}}
-.btn{will-change:transform}
-.tilt{transform-style:preserve-3d;transition:transform .2s ease-out;will-change:transform}
-.marquee{overflow:hidden;border-block:1px solid var(--line);margin:0;padding:16px 0;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
-.marquee .tr{display:flex;gap:44px;width:max-content;animation:run 38s linear infinite;font:600 14px ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
-.marquee .tr span::before{content:"◆";color:var(--p);margin-right:44px}
-.marquee:hover .tr{animation-play-state:paused}
-@keyframes run{to{transform:translateX(-50%)}}
-.demo{animation:float 7s ease-in-out infinite}
-@keyframes float{50%{transform:translateY(-10px)}}
-.logo i{animation:spin 9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-.plan.hot{position:relative;overflow:hidden}
-.plan.hot::after{content:"";position:absolute;inset:-60%;background:conic-gradient(from 0deg,transparent 0 70%,rgba(56,169,255,.35) 85%,transparent);animation:spin 6s linear infinite;pointer-events:none}
-.plan.hot>*{position:relative;z-index:1}
-.stat{transition:border-color .3s,transform .2s ease-out}.stat:hover{border-color:rgba(56,169,255,.55)}
-@media (hover:none){#glow{display:none}}
-@media (prefers-reduced-motion:reduce){#glow{display:none}.demo,.logo i,.marquee .tr,h1 em,.plan.hot::after{animation:none!important}}
+.marquee{overflow:hidden;border-block:1px solid var(--line);padding:16px 0}
+.marquee .tr{display:flex;justify-content:center;flex-wrap:wrap;gap:12px 24px;font:600 13px ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.marquee .tr span::before{content:"◆";color:var(--p);margin-right:8px}
+.plan.hot{position:relative}
+.stat:hover{border-color:rgba(25,217,238,.55)}
+.btn:hover,.btn:focus-visible{transform:none}
 button{font:inherit;cursor:pointer}.plan .btn{margin-top:22px;text-align:center;justify-content:center}.btn:disabled{opacity:.65;cursor:wait}.checkout-feedback{color:#d7f75d;font-size:15px}.checkout-feedback:empty{display:none}details{border-bottom:1px solid var(--line);padding:22px 0;max-width:850px}summary{cursor:pointer;font-size:19px;font-weight:600}details p{color:var(--mute);max-width:70ch}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #d7f75d;outline-offset:5px}
 
 /* Primary navigation disclosure stays usable before scripts run. */
@@ -214,16 +176,17 @@ nav[aria-label="Primary"]>a:first-child i{flex:none}
   .mobile-nav{display:block;flex:none;margin:0;padding:0;border:0}
 }
 </style>
-<link rel="modulepreload" href="/assets/hero/scene.js">
 <link rel="service-desc" type="application/vnd.oai.openapi+json" href="/openapi.json"><link rel="stylesheet" href="/network-footer.css">
 <script src="/navigation.js" defer></script>
 </head>
 <body>
-<div id="prog" aria-hidden="true"></div><div id="glow" aria-hidden="true"></div>
 <a class="skip" href="#main">Skip to content</a>
 <header class="hero">
 <div class="stage" data-ch="0">
-<canvas id="crawl-scene" aria-hidden="true"></canvas><div class="hero-scrim" aria-hidden="true"></div>
+<picture class="hero-art" aria-hidden="true">
+  <source media="(max-width: 900px)" srcset="/assets/hero-poster-mobile.webp" width="600" height="712">
+  <img src="/assets/hero-poster-desktop.webp" width="1440" height="810" alt="" fetchpriority="high">
+</picture><canvas id="crawl-scene" aria-hidden="true"></canvas><div class="hero-scrim" aria-hidden="true"></div>
 <div class="wrap">
 <nav aria-label="Primary"><a class="logo" href="#"><i></i>APEX FLOW WEB SCRAPER</a>
 <div class="links desktop-nav"><a class="hide" href="#features">Features</a><a href="/docs.html">Docs</a><a class="hide" href="/integrations/">Integrations</a><a class="hide" href="/compare.html">Compare</a><a class="hide" href="#pricing">Pricing</a><a class="hide" href="https://github.com/Apexflowlabsllc/apex-flow-web-scraper" rel="noopener">GitHub</a><a class="btn ghost" href="/dashboard.html" style="padding:9px 16px">Dashboard</a></div><details class="mobile-nav">
@@ -238,39 +201,45 @@ nav[aria-label="Primary"]>a:first-child i{flex:none}
     <a href="https://github.com/Apexflowlabsllc/apex-flow-web-scraper" rel="noopener">GitHub</a>
   </div>
 </details></nav>
+<div class="hero-tools" hidden>
+  <button type="button" id="crawl-motion">Play crawl</button>
+  <button type="button" id="robot-opt-in" aria-pressed="false" hidden>Robot cursor</button>
+  <span class="sr-only" id="motion-status" role="status"></span>
+</div>
 <div class="chapters">
-<div class="chapter on" data-chapter>
+<div class="chapter" id="deploy" data-chapter>
 <p class="eyebrow">PUBLIC WEB DATA · BUILT FOR DEVELOPERS AND AI AGENTS</p>
-<h1>Turn the public web into <em>clean, structured data.</em></h1>
+<h1 tabindex="-1" data-anchor-heading>Turn the public web into <em>clean, structured data.</em></h1>
 <p class="lede">Crawl public pages, PDFs and Word files into clean Markdown and structured fields for your AI pipeline. Try the hosted API with 1,000 free credits. Pay $5 once for 35,000 credits, or $15 a month for 110,000.</p>
 <div class="cta"><a class="btn" href="/trial.html">Start free →</a><a class="btn ghost" href="#pricing">See pricing</a></div><p class="note">Start in your browser. No email or card required.</p><p class="checkout-feedback" role="status" aria-live="polite"></p>
 <p class="sr-only">Animation: thousands of small crawler robots leave the scraper engine, walk across a sample web page, follow its links to other pages, scan the content and send six extracted records into a structured dataset. The animation is an illustration, not a live crawl.</p>
 </div>
-<div class="chapter" data-chapter>
+<div class="chapter" id="discover" data-chapter>
 <p class="eyebrow"><b>01</b>Discover</p>
-<h2>It finds the pages <em>for you.</em></h2>
+<h2 tabindex="-1" data-anchor-heading>It finds the pages <em>for you.</em></h2>
 <p class="lede">Point it at a site. It reads the sitemaps, follows the links and maps what is there. Crawls obey robots.txt and pace themselves host by host.</p>
 </div>
-<div class="chapter" data-chapter>
+<div class="chapter" id="extract" data-chapter>
 <p class="eyebrow"><b>02</b>Extract</p>
-<h2>Clean Markdown, and <em>the fields you name.</em></h2>
+<h2 tabindex="-1" data-anchor-heading>Clean Markdown, and <em>the fields you name.</em></h2>
 <p class="lede">Headings stay headings, tables become real tables, cookie banners and navigation are removed. Name the CSS fields you want and they come back as data, with no AI-model charge.</p>
 </div>
-<div class="chapter" data-chapter>
+<div class="chapter" id="structure" data-chapter>
 <p class="eyebrow"><b>03</b>Structure</p>
-<h2>Records your pipeline <em>can use.</em></h2>
+<h2 tabindex="-1" data-anchor-heading>Records your pipeline <em>can use.</em></h2>
 <p class="lede">Every result carries a retrieval receipt and chunks sized for retrieval. Try it on your own URLs with 1,000 free credits.</p>
 <div class="cta"><a class="btn" href="/trial.html">Start free →</a><a class="btn ghost" href="/docs.html">Read the API docs</a></div>
 </div>
-<p class="scroll-hint" aria-hidden="true">Scroll to follow a crawl</p>
+
 </div>
+
 </div>
-<ol class="stages" aria-hidden="true"><li data-stage class="on"><span>Deploy</span></li><li data-stage><span>Discover</span></li><li data-stage><span>Extract</span></li><li data-stage><span>Structure</span></li></ol>
+<ol class="stages" aria-label="Crawl chapters"><li><a href="#deploy">Deploy</a></li><li><a href="#discover">Discover</a></li><li><a href="#extract">Extract</a></li><li><a href="#structure">Structure</a></li></ol>
 </div>
 </header>
 
 <div class="wrap">
-<div class="marquee" aria-hidden="true"><div class="tr"><span>Web pages</span><span>PDF</span><span>DOCX</span><span>Sitemaps</span><span>Tables</span><span>Code blocks</span><span>JS rendering</span><span>Screenshots</span><span>Change tracking</span><span>Owned search</span><span>MCP tools</span><span>robots.txt</span><span>Web pages</span><span>PDF</span><span>DOCX</span><span>Sitemaps</span><span>Tables</span><span>Code blocks</span><span>JS rendering</span><span>Screenshots</span><span>Change tracking</span><span>Owned search</span><span>MCP tools</span><span>robots.txt</span></div></div>
+<div class="marquee" aria-hidden="true"><div class="tr"><span>Web pages</span><span>PDF</span><span>DOCX</span><span>Sitemaps</span><span>Tables</span><span>Code blocks</span><span>JS rendering</span><span>Screenshots</span><span>Change tracking</span><span>Owned search</span><span>MCP tools</span><span>robots.txt</span></div></div>
 <main id="main">
 <div class="stats rv">
 <div class="stat tilt"><b data-to="97.9" data-dec="1" data-suf="%">97.9%</b><span>Markdown fidelity checks passed (92 of 94)</span></div>
@@ -405,10 +374,6 @@ rainbo-scrape index https://example.com/ &amp;&amp; rainbo-scrape search <span c
 </div>
 <script>
 (function(){
-  var calm=matchMedia('(prefers-reduced-motion:reduce)').matches,touch=matchMedia('(hover:none)').matches;
-  var prog=document.getElementById('prog');
-  function onscroll(){var h=document.documentElement.scrollHeight-innerHeight;prog.style.transform='scaleX('+(h>0?scrollY/h:0)+')'}
-  addEventListener('scroll',onscroll,{passive:true});onscroll();
   /* before/after demo tabs */
   (function(){var data=document.getElementById('diff-data');if(!data)return;var S=JSON.parse(data.textContent),root=document.getElementById('difference');
     var q=function(a){return root.querySelector(a)},kb=function(n){return Math.round(n/1024).toLocaleString('en-US')+' KB'},tk=function(n){return Math.ceil(n/4).toLocaleString('en-US')};
@@ -418,41 +383,13 @@ rainbo-scrape index https://example.com/ &amp;&amp; rainbo-scrape search <span c
       q('[data-raw-size]').textContent=kb(x.rawChars)+' · '+tk(x.rawChars)+' tokens';q('[data-md-size]').textContent=kb(x.mdChars)+' · '+tk(x.mdChars)+' tokens';
       q('[data-pct]').textContent=Math.round(100-100*x.mdChars/x.rawChars)+'%';
       var src=q('[data-src] a');src.href=x.url;src.textContent=x.url;src.nextSibling.textContent=' ('+x.licence+'). Whole page measured; the panes show its opening. Tokens estimated at four characters each, the rule the API reports.'})})})();
-  if(calm)return legacy();
-  var glow=document.getElementById('glow'),mx=innerWidth/2,my=innerHeight/3;
-  addEventListener('pointermove',function(e){mx=e.clientX;my=e.clientY;glow.style.opacity=1;glow.style.transform='translate('+mx+'px,'+my+'px)'},{passive:true});
-  /* count-up stats */
-  var cn=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;cn.unobserve(e.target);var el=e.target,to=+el.dataset.to,dec=+el.dataset.dec,s=performance.now();
-    (function up(n){var k=Math.min(1,(n-s)/1300),v=to*(1-Math.pow(1-k,3));el.textContent=v.toFixed(dec)+(el.dataset.suf||'');if(k<1)requestAnimationFrame(up)})(s)})},{threshold:.6});
-  document.querySelectorAll('[data-to]').forEach(function(n){cn.observe(n)});
-  if(!touch){
-    /* 3D tilt and magnetic buttons */
-    document.querySelectorAll('.tilt,.plan').forEach(function(c){
-      c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform='perspective(900px) rotateY('+x*8+'deg) rotateX('+-y*8+'deg) translateZ(0)'});
-      c.addEventListener('pointerleave',function(){c.style.transform=''})});
-    document.querySelectorAll('.btn').forEach(function(b){
-      b.addEventListener('pointermove',function(e){var r=b.getBoundingClientRect();b.style.transform='translate('+(e.clientX-r.left-r.width/2)*.18+'px,'+(e.clientY-r.top-r.height/2)*.28+'px)'});
-      b.addEventListener('pointerleave',function(){b.style.transform=''})});
-  }
-  legacy();
-  function legacy(){
-  var io=null;
-  if('IntersectionObserver' in window){
-    io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:0,rootMargin:'0px 0px -8% 0px'});
-    document.querySelectorAll('.rv').forEach(function(n){io.observe(n)});
-    // Never leave a section hidden: tall sections, background tabs and in-app browsers can miss the observer.
-    setTimeout(function(){document.querySelectorAll('.rv:not(.in)').forEach(function(n){n.classList.add('in')})},2500);
-  }else{document.querySelectorAll('.rv').forEach(function(n){n.classList.add('in')})}
-  document.querySelectorAll('.cell').forEach(function(c){
-    c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect();c.style.setProperty('--x',(e.clientX-r.left)+'px');c.style.setProperty('--y',(e.clientY-r.top)+'px')});
-  });
-  }
+
 })();
 </script>
 <p data-apex-pulse-account="auto" hidden style="max-width:1180px;margin:0 auto;padding:1rem 20px;color:#9aa4b2;font-size:12px;display:none">Apex Flow Pulse</p>
 <script defer src="/pulse-status.js"></script>
 <script type="module" src="/assets/hero/scene.js"></script>
-<script src="/checkout.js" defer></script><script src="/calculator.js" defer></script><script src="/assets/cursor.js" defer></script><section class="afl-network-footer" data-afl-site="webscraper" data-afl-roster="2026-11-24.1" aria-label="Apex Flow Labs network">
+<script src="/checkout.js" defer></script><script src="/calculator.js" defer></script><section class="afl-network-footer" data-afl-site="webscraper" data-afl-roster="2026-11-24.1" aria-label="Apex Flow Labs network">
   <div data-afl-part="inner">
     <div data-afl-part="intro"><h2>Explore the Apex Flow network</h2><p>Find your next store, studio, or tool from Apex Flow Labs.</p></div>
     <nav aria-label="Apex Flow businesses" data-afl-part="directory">

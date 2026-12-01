@@ -43,7 +43,7 @@ export async function run(canvas, cfg, post) {
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   if (info && /swiftshader|llvmpipe|software|basic render/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))) throw new Error('no graphics hardware, showing the still picture');
   if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) throw new Error('no high-range colour buffers, showing the still picture');
-  const dprCap = compact ? 2 : 3, pixelCap = compact ? 2.0e6 : 8.4e6, mirror = !compact;
+  const dprCap = compact ? 1.5 : 3, pixelCap = compact ? 1.05e6 : 8.4e6, mirror = !compact;
   let quality = 1, W = 2, H = 2, scene = null, half = null, soft = null, refl = null, b1 = null, b1b = null, b2 = null, b2b = null, pop = null, popB = null;
 
   /* Shaders build in the browser's compiler threads while the art and meshes are made here. */
@@ -100,7 +100,7 @@ export async function run(canvas, cfg, post) {
 
   /* World, swarm and geometry. */
   const world = makeWorld(elements, compact);
-  const count = compact ? 520 : weak ? 1000 : 1700, heroes = compact ? 4 : 7;
+  const count = compact ? 340 : weak ? 1000 : 1700, heroes = compact ? 4 : 7;
   const swarm = new Swarm(world, count, heroes);
   const packets = new Packets();
   const recordEl = []; elements.forEach((e, i) => { if (e.record >= 0) recordEl[e.record] = i; });
@@ -132,7 +132,7 @@ export async function run(canvas, cfg, post) {
   const ribbon = ribbonMesh(world), ribbonVao = vao([[G.staticBuffer(gl, ribbon), [[0, 3], [1, 3]]]]);
   const fibres = streamMesh(world), fibreVao = vao([[G.staticBuffer(gl, fibres), [[0, 3], [1, 3]]]]);
   const litRows = new Float32Array(8), pulse = new Float32Array(6); litRows[0] = litRows[7] = 1;
-  const MOTES = compact ? 40 : 110, motes = Array.from({ length: MOTES }, (_, i) => { const h = (k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); }; return [h(1) * 46 - 23, h(2) * 9, h(3) * 34 - 20, 0.05 + h(4) * 0.1, 0.15 + h(5) * 0.45]; });
+  const MOTES = compact ? 24 : 110, motes = Array.from({ length: MOTES }, (_, i) => { const h = (k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); }; return [h(1) * 46 - 23, h(2) * 9, h(3) * 34 - 20, 0.05 + h(4) * 0.1, 0.15 + h(5) * 0.45]; });
   const glowBuf = new Float32Array((packets.max * 6 + 40 + MOTES) * 8), glowInst = dyn(glowBuf.length);
   const glowVao = vao([[corners, [[0, 2]]], [glowInst, [[3, 4, 1], [4, 4, 1]]]]);
   const trailBuf = dyn(count * 2), trailVao = vao([[trailBuf, [[0, 2]]]]);
@@ -427,7 +427,11 @@ export async function run(canvas, cfg, post) {
       const hit = pick(m.x, -m.y, 0);
       swarm.pointer = hit && Math.abs(hit[0]) < PAGE_W / 2 && Math.abs(hit[2]) < PAGE_D / 2 ? [hit[0], hit[2]] : null;
     } else if (m.t === 'scroll') { scroll = m.v; if (calm) still(); }
-    else if (m.t === 'show') { visible = m.on; wake(); }
+    else if (m.t === 'show') {
+      visible = m.on;
+      if (!visible && raf) { cancelAnimationFrame(raf); raf = 0; }
+      wake();
+    }
     else if (m.t === 'size') { cssW = m.cssW; cssH = m.cssH; dpr = m.dpr; anchor = m.anchor; sillPx = m.sill || sillPx; topPx = m.top || topPx; resize(); if (calm) still(); }
   }
 
@@ -436,7 +440,7 @@ export async function run(canvas, cfg, post) {
     if (!weak) { fit(0, robotMesh(0)); if (calm) still(); }
     setTimeout(() => {
       const sharpen = (w) => { texFrom(paint(w).bmp, pageTex); pagePx = w; if (calm) still(); };
-      sharpen(compact ? 1536 : 2048);
+      sharpen(compact ? 1024 : 2048);
       if (!weak && W >= 2300 && gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 4096) setTimeout(() => sharpen(4096), 1500);
     }, 500);
   }, 350);
