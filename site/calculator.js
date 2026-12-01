@@ -93,14 +93,4 @@ function mountCalculator() {
   calculator.querySelector('.calc-controls').hidden = false;
 }
 
-// The static example remains usable before the calculator enters the viewport.
-if ('IntersectionObserver' in window) {
-  const observer = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    observer.disconnect();
-    mountCalculator();
-  }, { rootMargin: '600px' });
-  observer.observe(calculator);
-} else {
-  mountCalculator();
-}
+mountCalculator();

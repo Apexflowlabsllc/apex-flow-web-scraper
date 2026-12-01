@@ -2,7 +2,9 @@ const sampleOutput = document.querySelector('#sample-output');
 
 function mountTabs() {
   const samples = [...sampleOutput.querySelectorAll('.sample')];
-  const focusedIndex = samples.findIndex(sample => sample.querySelector('summary') === document.activeElement);
+  const focused = document.activeElement;
+  const focusedIndex = samples.findIndex(sample => sample.contains(focused));
+  const focusedSummary = focused === samples[focusedIndex]?.querySelector('summary');
   const openIndex = samples.findIndex(sample => sample.open);
   const tabList = document.createElement('div');
   tabList.className = 'diff-tabs';
@@ -48,17 +50,8 @@ function mountTabs() {
     });
   });
   sampleOutput.prepend(tabList);
-  select(focusedIndex >= 0 ? focusedIndex : Math.max(0, openIndex), focusedIndex >= 0);
+  select(focusedIndex >= 0 ? focusedIndex : Math.max(0, openIndex), focusedSummary);
+  if (focusedIndex >= 0 && !focusedSummary) focused.focus({ preventScroll: true });
 }
 
-// Native disclosures work immediately. Upgrade when the examples approach the viewport.
-if ('IntersectionObserver' in window) {
-  const observer = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    observer.disconnect();
-    mountTabs();
-  }, { rootMargin: '500px' });
-  observer.observe(sampleOutput);
-} else {
-  mountTabs();
-}
+mountTabs();
