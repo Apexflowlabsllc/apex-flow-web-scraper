@@ -35,3 +35,5 @@ async function connectCheckout() {
   }
 }
 connectCheckout();
+
+if (document.getElementById('account').hidden) document.getElementById('login').hidden = false;

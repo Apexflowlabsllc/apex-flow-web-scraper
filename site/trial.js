@@ -33,3 +33,5 @@ trialForm.addEventListener('submit', async event => {
     button.disabled = false;
   }
 });
+
+trialForm.hidden = false;

@@ -1,5 +1,10 @@
-fetch('/api/event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'page_view'}),keepalive:true}).catch(()=>{});
-document.querySelectorAll('[data-plan]').forEach(button => button.addEventListener('click', async () => {
+﻿fetch('/api/event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'page_view'}),keepalive:true}).catch(()=>{});
+document.querySelectorAll('[data-plan]').forEach(button => {
+  button.hidden = false;
+  button.addEventListener('click', openCheckout);
+});
+async function openCheckout(event) {
+  const button = event.currentTarget;
   const buttons = document.querySelectorAll('[data-plan]');
   buttons.forEach(b => b.disabled = true);
   document.querySelectorAll('.checkout-feedback').forEach(e => e.textContent = 'Opening secure checkout…');
@@ -14,4 +19,4 @@ document.querySelectorAll('[data-plan]').forEach(button => button.addEventListen
     document.querySelectorAll('.checkout-feedback').forEach(e => e.textContent = error.message);
     buttons.forEach(b => b.disabled = false);
   }
-}));
+}
