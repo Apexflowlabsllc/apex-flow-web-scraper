@@ -47,3 +47,10 @@ window.addEventListener('load', () => {
   if ('requestIdleCallback' in window) requestIdleCallback(sendPageView, { timeout: 1000 });
   else setTimeout(sendPageView, 0);
 }, { once: true });
+
+// Pulse status loads lazily after the page is idle so it never competes with first paint.
+window.addEventListener('load', () => {
+  const start = () => loadScript('/pulse-status.js');
+  if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 3000 });
+  else setTimeout(start, 1500);
+}, { once: true });
