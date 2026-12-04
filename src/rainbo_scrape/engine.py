@@ -16,7 +16,7 @@ def validate_request(request, settings):
         raise ValueError("Job must be a JSON object")
     allowed = {"urls", "max_pages", "max_depth", "max_seconds", "max_bytes", "concurrency",
                "render", "recipe", "wait_selector", "scrolls", "include_paths", "exclude_paths", "cache",
-               "max_age", "screenshot", "extract", "change_tracking", "follow_external", "chunks", "robots"}
+               "max_age", "screenshot", "extract", "change_tracking", "follow_external", "chunks", "robots", "actions"}
     if set(request)-allowed:
         raise ValueError("Unknown job options: "+", ".join(set(request)-allowed))
     urls = request.get("urls")
@@ -36,6 +36,11 @@ def validate_request(request, settings):
     result.setdefault("render", "auto")
     if result["render"] not in {"auto", "never", "always"}:
         raise ValueError("render must be auto, never or always")
+    if result.get("actions"):
+        from .browser import validate_actions
+        result["actions"] = validate_actions(result["actions"])
+        if result["render"] == "never":
+            result["render"] = "always"
     if result.setdefault("robots", "obey") not in {"obey", "requested"}:
         raise ValueError("robots must be obey or requested")
     result.setdefault("cache", True)
@@ -79,12 +84,19 @@ async def scrape(fetcher, url, options):
     mode = options.get("render", "auto")
     rendered = False
     shot = None
-    if result["kind"] == "html" and (mode == "always" or options.get("screenshot") or (mode == "auto" and result.get("quality", {}).get("needs_render"))):
+    if result["kind"] == "html" and (mode == "always" or options.get("screenshot") or options.get("actions") or (mode == "auto" and result.get("quality", {}).get("needs_render"))):
         response = await render(fetcher, response["url"], options.get("wait_selector"), options.get("scrolls", 0),
-                                screenshot=bool(options.get("screenshot")))
+                                screenshot=bool(options.get("screenshot") or any(a.get("type") == "screenshot" for a in options.get("actions") or [])),
+                                actions=options.get("actions") or [])
         shot = response.pop("screenshot", None)
+        if response.get("action_log"):
+            result_actions = response["action_log"]
+        else:
+            result_actions = None
         result = await parse(response["body"], response["url"], "text/html", options.get("recipe"))
         result["browser"] = response["browser"]
+        if result_actions:
+            result["actions"] = result_actions
         rendered = True
     result.update(url=response["url"], status=response["status"], cache=response["cache"], rendered=rendered,
                   elapsed_ms=round((time.monotonic()-started)*1000, 2), engine="Apex Flow Web Scraper 0.2",
@@ -103,10 +115,7 @@ async def scrape(fetcher, url, options):
         result["screenshot_png_base64"] = base64.b64encode(shot).decode()
     if options.get("extract") and result["kind"] in {"html", "pdf", "docx", "text"}:
         from .llm import extract_json
-        try:
-            result["extracted"] = await extract_json(result.get("markdown") or result["text"], options["extract"])
-        except ScrapeError as exc:
-            result["extracted"] = {"data": None, "valid": False, "errors": [str(exc)], "error_code": exc.code}
+        result["extracted"] = await extract_json(result.get("markdown") or result["text"], options["extract"])
     return result
 
 

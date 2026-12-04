@@ -64,7 +64,8 @@ UNSUPPORTED_FORMATS = {
 COMPATIBLE = (
     "POST /v2/scrape and POST /v1/scrape return {success, data} with markdown, links, screenshot, and json. JSON needs a schema and costs the hosted extraction price.",
     "maxAge, timeout up to 90 seconds, onlyMainContent true, and storeInCache.",
-    "Actions wait (with a CSS selector), scroll, and screenshot.",
+    "Actions click, scroll, wait (selector or up to 10 seconds), type, and screenshot.",
+    "Crawl and batch webhooks (a public URL, events started, page, completed, failed) and scheduled monitors at /v1/monitor and /v2/monitor.",
     "Crawl start, status, cancel, and errors: limit, maxDepth, includePaths, excludePaths, scrapeOptions, sitemap include/skip/only, delay, and allowSubdomains.",
     "Map from robots.txt, sitemaps, and links on the start page.",
     f"Batch scrape of up to {BATCH_URLS} URLs, with status and cancel.",
@@ -75,10 +76,10 @@ NOT_YET = (
     "Formats html, rawHtml, summary, branding, images, audio, and video.",
     "includeTags and excludeTags.",
     "onlyMainContent set to false.",
-    "waitFor in milliseconds, and actions click, write, press, executeJavascript, pdf, and scrape.",
+    "Actions press, executeJavascript, pdf, and scrape, and any script execution.",
     "Full-page screenshots.",
     "Mobile emulation, custom request headers, country or language location, stealth or enhanced proxy, and skipping TLS verification.",
-    "ignoreRobotsTxt, webhooks, and zeroDataRetention.",
+    "ignoreRobotsTxt and zeroDataRetention.",
     "News and image search sources, and a natural-language crawl prompt.",
     "CAPTCHA solving and bot-wall evasion, which this service does not offer.",
 )
@@ -246,9 +247,7 @@ def translate_scrape(body, *, hosted):
             raise Unsupported("parsers other than pdf are not supported. PDF text is extracted either way.")
     if _bool(body, "parsePDF") is False:
         raise Unsupported("PDF text extraction cannot be turned off.")
-    wait_for = _int(body, "waitFor", 0, 60000, "milliseconds")
-    if wait_for:
-        raise Unsupported('waitFor in milliseconds is not supported. Use an action {"type":"wait","selector":"css"} to wait for an element.')
+    wait_for = _int(body, "waitFor", 0, 10000, "milliseconds")
     timeout = _int(body, "timeout", 1000, SCRAPE_TIMEOUT_MS, "milliseconds")
     max_age = _int(body, "maxAge", 0, 31536000000, "milliseconds")
     cache = _bool(body, "storeInCache")
@@ -276,27 +275,28 @@ def translate_scrape(body, *, hosted):
         warnings.append("Ad blocking is best-effort: the renderer drops images, media, and fonts.")
     elif _bool(body, "blockAds") is False:
         warnings.append("blockAds false does not load image, media, or font subresources in the renderer.")
-    wait_selector = None
-    scrolls = 0
+    kept = []
+    if wait_for:
+        kept.append({"type": "wait", "milliseconds": wait_for})
     screenshot = "screenshot" in formats
     for action in body.get("actions") or []:
         if not isinstance(action, dict) or not isinstance(action.get("type"), str):
             raise Unsupported("Each action needs a type.", "invalid_request")
         kind = action["type"]
-        if kind == "wait" and isinstance(action.get("selector"), str) and action["selector"]:
-            wait_selector = action["selector"]
-        elif kind == "wait":
-            raise Unsupported("A wait action needs a CSS selector. A millisecond wait is not supported.")
-        elif kind == "scroll":
-            scrolls += 1
-            if scrolls > 10:
-                raise Unsupported("At most 10 scroll actions are supported.")
-        elif kind == "screenshot":
+        if kind in {"press", "executeJavascript", "pdf", "scrape"}:
+            raise Unsupported(f"Action {kind!r} is not supported. Supported actions are click, scroll, wait, type, and screenshot.")
+        if kind not in {"wait", "scroll", "click", "type", "write", "screenshot"}:
+            raise Unsupported(f"Action {kind!r} is not supported. Supported actions are click, scroll, wait, type, and screenshot.")
+        if kind == "screenshot":
             screenshot = True
             if "screenshot" not in formats:
                 formats.append("screenshot")
-        else:
-            raise Unsupported(f"Action {kind!r} is not supported. Supported actions are wait with a CSS selector, scroll, and screenshot.")
+        kept.append(action)
+    from .browser import validate_actions
+    try:
+        kept = validate_actions(kept) if kept else []
+    except ValueError as exc:
+        raise Unsupported(str(exc), "invalid_request") from exc
     if "changeTracking" in formats and not hosted:
         raise Unsupported("changeTracking is available on the hosted API, which keeps the previous copy for the account.")
     options = body.get("changeTrackingOptions")
@@ -308,13 +308,11 @@ def translate_scrape(body, *, hosted):
             raise Unsupported("changeTracking json mode is not supported. git-diff text is returned when the hosted copy changed.")
         if isinstance(options, dict) and (options.get("schema") or options.get("prompt") or options.get("tag")):
             raise Unsupported("changeTracking schema, prompt, and tag are not supported.")
-    apex = {"url": url, "render": "always" if screenshot or wait_selector or scrolls else "auto", "screenshot": screenshot}
+    apex = {"url": url, "render": "always" if screenshot or kept else "auto", "screenshot": screenshot}
     if max_age is not None:
         apex["max_age"] = max_age
-    if wait_selector:
-        apex["wait_selector"] = wait_selector
-    if scrolls:
-        apex["scrolls"] = scrolls
+    if kept:
+        apex["actions"] = kept
     if json_spec:
         apex["extract"] = json_spec
     if "changeTracking" in formats:
@@ -566,8 +564,11 @@ def translate_crawl(body, cap):
         raise Unsupported("maxDepth and maxDiscoveryDepth differ. Pass one depth.")
     if body.get("prompt"):
         raise Unsupported("A natural-language crawl prompt is not supported. Pass limit, maxDepth, includePaths, and scrapeOptions.")
-    if body.get("webhook") not in (None, {}):
-        raise Unsupported("Webhooks are not supported. Poll the status URL instead.")
+    try:
+        from .notify import parse_webhook
+        webhook = parse_webhook(body.get("webhook"))
+    except (ScrapeError, ValueError) as exc:
+        raise Unsupported(str(exc), getattr(exc, "code", None) or "invalid_request") from exc
     if body.get("timeout") is not None:
         raise Unsupported("timeout on crawl is not supported. A crawl stops at 30 minutes or at its page limit.")
     _flag(body, "ignoreRobotsTxt", "Crawls obey robots.txt. ignoreRobotsTxt is not supported.")
@@ -601,7 +602,7 @@ def translate_crawl(body, cap):
             "concurrency": _int(body, "maxConcurrency", 1, 20),
             "drop_query": bool(_bool(body, "ignoreQueryParameters")),
             "similar": _bool(body, "deduplicateSimilarURLs") is not False,
-            "scrape_body": scrape_body}
+            "scrape_body": scrape_body, "webhook": webhook}
 
 
 def _prepare_crawl(body, cap, hosted):
@@ -701,6 +702,8 @@ async def _crawl(app, job, account, spec):
             job["completed"] += 1
             job["credits"] += int(payload.get("credits_used") or 0)
             job["data"].append(document_from_result(result, spec["formats"], spec["warnings"], payload.get("change"), payload.get("credits_used"), url))
+            if job.get("webhook") and "page" in job["webhook"].get("events", []):
+                await _notify(job, "page", url)
             if follow:
                 for link in _links(result):
                     offer(link, depth + 1)
@@ -708,26 +711,37 @@ async def _crawl(app, job, account, spec):
     await asyncio.gather(*(worker() for _ in range(slots)))
 
 
+async def _notify(job, event, url=None):
+    if not job.get("webhook"):
+        return
+    from .notify import deliver
+    await deliver(job["webhook"], event, {"id": job["id"], "status": job.get("status"), "url": url or job.get("url"),
+                                          "completed": job.get("completed", 0), "failed": job.get("failed", 0),
+                                          "warning": job.get("warning")})
+
+
 async def _finish(job, runner):
     try:
         await runner
     except asyncio.CancelledError:
         job["status"] = "cancelled"
+        await _notify(job, "failed")
         raise
     except Exception:
         logging.exception("firecrawl job %s", job["id"])
         job["status"] = "failed"
         job["warning"] = job["warning"] or "The job stopped unexpectedly. Pages already collected are kept."
+        await _notify(job, "failed")
         return
-    if job["status"] != "scraping":
-        return
-    if job["cancel"]:
-        job["status"] = "cancelled"
-    elif job["completed"] == 0 and job["failed"]:
-        job["status"] = "failed"
-        job["warning"] = job["warning"] or "No page could be read."
-    else:
-        job["status"] = "completed"
+    if job["status"] == "scraping":
+        if job["cancel"]:
+            job["status"] = "cancelled"
+        elif job["completed"] == 0 and job["failed"]:
+            job["status"] = "failed"
+            job["warning"] = job["warning"] or "No page could be read."
+        else:
+            job["status"] = "completed"
+    await _notify(job, "completed" if job["status"] == "completed" else "failed")
 
 
 async def handle_crawl_start(request, body, version):
@@ -742,6 +756,8 @@ async def handle_crawl_start(request, body, version):
     if _box(app)["billing"].remaining(account) < 1:
         return fc_error(402, "Not enough credits.", "insufficient_credits")
     job = _new_job(app, account, "crawl", spec["url"], spec["limit"], version)
+    job["webhook"] = spec.get("webhook")
+    await _notify(job, "started")
     job["task"] = asyncio.create_task(_finish(job, _crawl(app, job, account, spec)))
     return web.json_response({"success": True, "id": job["id"], "url": _job_url(request, app, version, "crawl", job["id"])})
 
@@ -809,8 +825,11 @@ async def handle_batch_start(request, version):
         if not isinstance(body, dict):
             raise Unsupported("Expected a JSON object.", "invalid_request")
         _unknown(body, SCRAPE_FIELDS | {"urls", "ignoreInvalidURLs", "maxConcurrency", "appendToId", "webhook", "auditMetadata"})
-        if body.get("webhook") not in (None, {}):
-            raise Unsupported("Webhooks are not supported. Poll the batch status URL instead.")
+        from .notify import parse_webhook
+        try:
+            webhook = parse_webhook(body.get("webhook"))
+        except (ScrapeError, ValueError) as exc:
+            raise Unsupported(str(exc), getattr(exc, "code", None) or "invalid_request") from exc
         if body.get("appendToId"):
             raise Unsupported("appendToId is not supported. Start a new batch.")
         if body.get("auditMetadata") not in (None, {}):
@@ -827,6 +846,7 @@ async def handle_batch_start(request, version):
         return fc_error(400, str(exc), exc.code)
     spec = {"apex": apex, "formats": formats, "warnings": warnings, "timeout": timeout, "concurrency": concurrency}
     job = _new_job(app, account, "batch", urls[0], len(urls), version)
+    job["webhook"] = webhook
     if concurrency and concurrency > _plan_cap(app, account, "concurrency", 2):
         job["warning"] = "maxConcurrency was limited to the concurrency available on this plan."
     job["task"] = asyncio.create_task(_finish(job, _batch(app, job, account, urls, spec)))
@@ -896,6 +916,9 @@ async def handle_search(request, body, version):
     except Unsupported as exc:
         return fc_error(400, str(exc), exc.code)
     provider = _box(app).get("search")
+    if provider is None:
+        from .hosted_search import brave, configured
+        provider = brave if configured() else None
     if provider is None:
         return fc_error(503, "Web search is not enabled on this service yet. Use the Apex saved-page search for pages this account has already scraped.", "not_configured")
     billing = _box(app)["billing"]

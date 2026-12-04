@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "apex-flow-crewai"
+version = "0.13.1"
+description = "CrewAI tool for Apex Flow Web Scraper"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+crewai = ["crewai>=0.80"]
+
+[project.urls]
+Homepage = "https://webscraper.apexflowlabs.com/switch-from-firecrawl.html"
+Repository = "https://github.com/Apexflowlabsllc/apex-flow-web-scraper"
+
+[tool.setuptools.packages.find]
+where = ["src"]

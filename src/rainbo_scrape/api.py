@@ -11,7 +11,7 @@ from .billing import Billing, QuotaExceeded, cost_of
 from .client import ascrape
 from .policy import ScrapeError
 
-ALLOWED = {"url", "render", "chunks", "extract", "max_age", "screenshot", "wait_selector", "recipe", "outputs", "page", "fallback", "max_tokens", "scrolls"}
+ALLOWED = {"url", "render", "chunks", "extract", "max_age", "screenshot", "wait_selector", "recipe", "outputs", "page", "fallback", "max_tokens", "scrolls", "actions"}
 LIMIT = 262144  # hosted response budget in bytes
 OUTPUTS = {"markdown", "text", "data", "evidence", "chunks", "links", "structured_data", "diff"}
 SOURCE_FIELDS = {"url", "title", "receipt", "warnings", "untrusted_source", "validation_errors", "archive", "extracted"}
@@ -125,11 +125,13 @@ def paginate(result, page, limit=LIMIT, max_tokens=None):
     raise ValueError("Result exceeds the 256 KiB hosted response limit. Use a smaller source or the self-hosted edition.")
 
 
-def credits_for(body, rendered):
+def credits_for(body, rendered, extract_cached=False):
     kind = "render" if rendered or body.get("screenshot") else "page"
     total = cost_of(kind)
-    if body.get("extract"):
-        total += cost_of("extract")
+    if body.get("extract") and not extract_cached:
+        # Proposed rate, not the published 150. See product_facts.EXTRACT_CREDITS_PROPOSED.
+        from .product_facts import EXTRACT_CREDITS_PROPOSED
+        total += EXTRACT_CREDITS_PROPOSED
     return total
 
 
@@ -235,7 +237,11 @@ def make_app(billing, scrape_fn=ascrape, hosted=None, snapshot_fn=find_snapshot,
         while q and q[0] < now - 60:
             q.popleft()
         limits = billing.limits(account)
-        may_render = body.get("render", "auto") != "never" or bool(body.get("screenshot"))
+        if body.get("actions"):
+            from .browser import validate_actions
+            body["actions"] = validate_actions(body["actions"])
+            body["render"] = "always"
+        may_render = body.get("render", "auto") != "never" or bool(body.get("screenshot")) or bool(body.get("actions"))
         if len(q) >= limits["rpm"] or active[account] >= limits["concurrency"] or total_active >= total_limit or (not hosted and may_render and rendering_active >= 2):
             return fail(429, "Request limit reached. Please retry shortly.", retry_after=10, headers={"Retry-After": "10"})
         worst = credits_for(body, rendered=body.get("render", "auto") != "never")
@@ -280,7 +286,8 @@ def make_app(billing, scrape_fn=ascrape, hosted=None, snapshot_fn=find_snapshot,
             pagination = None
             if hosted:
                 response_result, pagination = paginate(response_result, page, max_tokens=max_tokens)
-            actual = credits_for(body, rendered=bool(result.get("rendered")))
+            extracted = result.get("extracted") if isinstance(result.get("extracted"), dict) else {}
+            actual = credits_for(body, rendered=bool(result.get("rendered")), extract_cached=bool(extracted.get("cached")))
             billing.refund(account, worst - actual)
         except BaseException:
             billing.refund(account, worst)
@@ -378,7 +385,7 @@ def make_app(billing, scrape_fn=ascrape, hosted=None, snapshot_fn=find_snapshot,
         from . import hosted_crawl, hosted_search
         hosted_crawl.prepare(hosted)
         operations.update(hosted_crawl.install(hosted, app, perform, hosted_crawl.sitemap_urls if real_engine else None))
-        operations.update(hosted_search.install(hosted, app, search_provider))
+        operations.update(hosted_search.install(hosted, app, search_provider, perform))
         from . import hosted_packages
         operations.update(hosted_packages.install(hosted, app, package_loader))
         from . import hosted_stores
@@ -389,6 +396,10 @@ def make_app(billing, scrape_fn=ascrape, hosted=None, snapshot_fn=find_snapshot,
     else:
         from .firecrawl_api import install as install_firecrawl
         install_firecrawl(app, billing, perform, search_provider, apex_v1=False)
+    from .extract_api import install as install_extract
+    from .monitor import install as install_monitor
+    install_extract(app, perform)
+    install_monitor(app, billing, perform)
     return app
 
 
