@@ -1,5 +1,7 @@
 # apex-flow-langchain
 
+License: Business Source License 1.1 (see the repository `LICENSE`).
+
 LangChain document loader for Apex Flow Web Scraper. Not published until the manual integrations workflow is run.
 
 ```python

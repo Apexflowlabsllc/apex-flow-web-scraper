@@ -1,5 +1,7 @@
 # apex-flow-crewai
 
+License: Business Source License 1.1 (see the repository `LICENSE`).
+
 CrewAI tool for Apex Flow Web Scraper. Not published until the manual integrations workflow is run.
 
 ```python

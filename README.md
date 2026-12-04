@@ -1,5 +1,7 @@
 # Apex Flow Web Scraper
 
+License: [Business Source License 1.1](LICENSE). This is not an open-source license. You may run it yourself. You may not offer it as a competing hosted scraping or crawling service. On 4 December 2030 the license becomes the Apache License 2.0.
+
 **Hosted API for developers and AI agents: scrape, crawl and monitor the public web as clean Markdown.** [Get 1,000 free credits](https://webscraper.apexflowlabs.com/trial.html) · [Docs](https://webscraper.apexflowlabs.com/docs.html) · [Pricing](https://webscraper.apexflowlabs.com/#pricing) · [OpenAPI](https://webscraper.apexflowlabs.com/openapi.json)
 
 ```python
@@ -62,7 +64,7 @@ Field extraction by CSS selector costs no extra credits. Failed and blocked page
 | Agent-ready errors | A stable `code`, `retryable`, `retry_after`, a `hint`, and a `buy_url` when credits run out. |
 | MCP | Remote server at `https://webscraper.apexflowlabs.com/v1/mcp`, listed in the official MCP Registry. |
 | Clients | Python (`rainbo_scrape.hosted_client`) and Node (`sdk/node/hosted.mjs`), no dependencies. |
-| Self-host | MIT licensed engine in this repository. |
+| Self-host | Source-available engine in this repository (Business Source License 1.1). |
 
 
 An owned web extraction engine from [Apex Flow Labs](https://www.apexflowlabs.com).
@@ -70,7 +72,7 @@ Collect public pages, keep extraction evidence, and work with durable jobs from
 a CLI, a private local workspace or a compatible MCP assistant.
 
 The self-hosted engine needs no hosted scraping API or model key.
-Software is MIT licensed; compute, bandwidth, storage and maintenance are not free.
+Software is source-available under the Business Source License 1.1; compute, bandwidth, storage and maintenance are not free.
 
 ## Hosted API for agents
 

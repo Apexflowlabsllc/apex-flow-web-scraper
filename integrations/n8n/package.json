@@ -2,7 +2,7 @@
   "name": "n8n-nodes-apex-flow-web-scraper",
   "version": "0.13.1",
   "description": "n8n node that scrapes a public page with Apex Flow Web Scraper",
-  "license": "MIT",
+  "license": "BUSL-1.1",
   "type": "commonjs",
   "main": "nodes/ApexFlowScrape.node.js",
   "files": ["nodes", "README.md"],

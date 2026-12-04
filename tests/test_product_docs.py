@@ -30,3 +30,6 @@ def test_generated_docs_match_the_files_and_the_billing_tables():
     assert f'version = "{VERSION}"' in pyproject and 'name = "apex-flow-web-scraper"' in pyproject
     assert "apex-scraper-mcp" in pyproject and not package.get("private")
     assert "apex-flow-web-scraper" in package["bin"]
+    assert package["license"] == "BUSL-1.1"
+    assert "Business Source License 1.1" in (ROOT / "LICENSE").read_text(encoding="utf-8")
+    assert server["_meta"]["io.modelcontextprotocol.registry/publisher-provided"]["license"] == "BUSL-1.1"
