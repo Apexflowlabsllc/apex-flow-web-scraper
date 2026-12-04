@@ -15,6 +15,9 @@ Generated from the billing tables in the repository. Hosted API: https://webscra
 - Plain page: 1 credit. Data package answer (house prices by metro, NPR headlines, home, rent, pay, mortgage rates, company jobs): 1 credit. JavaScript-rendered page: 3 credits. AI schema extraction: 150 extra credits (paid plans only). CSS field extraction: free. Non-empty site map: 1 credit. Saved-page search: free. Web search, when enabled by the operator: 70 credits.
 - Failed scrapes return the reserved credits. No automatic overages: when credits run out, requests stop; you are never billed extra.
 
+## Proposal for the owner (not a published price change)
+The plan prices and the 150-credit extraction line above are unchanged. This branch bills schema extraction at 4 credits per page (2500 characters, cached by schema and page text, cache hit 0) so a cheap model call can fit that price. Treat 4 as the live charge only after the owner accepts it. Until then the published price remains 150 extra credits.
+
 ## Effective price per 1,000 plain pages
 - Starter $0.14. Growth $0.09. Scale $0.08. Project Pass $0.14.
 

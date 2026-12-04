@@ -1,0 +1,20 @@
+{
+  "name": "n8n-nodes-apex-flow-web-scraper",
+  "version": "0.13.1",
+  "description": "n8n node that scrapes a public page with Apex Flow Web Scraper",
+  "license": "MIT",
+  "type": "commonjs",
+  "main": "nodes/ApexFlowScrape.node.js",
+  "files": ["nodes", "README.md"],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "nodes": ["nodes/ApexFlowScrape.node.js"]
+  },
+  "publishConfig": { "access": "public" },
+  "homepage": "https://webscraper.apexflowlabs.com/switch-from-firecrawl.html",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Apexflowlabsllc/apex-flow-web-scraper.git",
+    "directory": "integrations/n8n"
+  }
+}

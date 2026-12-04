@@ -6,8 +6,9 @@ from pathlib import Path
 
 from .billing import price_per_1000
 from .firecrawl_api import COMPATIBLE, NOT_YET
-from .product_facts import (BATCH_URLS, COSTS, PACKAGE_CREDITS, PAGE_LIMITS, PAID_STORES, PLANS, PRODUCT,
-                            RESPONSE_BYTES, SEARCH_CREDITS, SITE, STORE_LIMITS, SWITCH_PATH, SWITCH_URL, VERSION)
+from .product_facts import (BATCH_URLS, COSTS, EXTRACT_CREDITS_PROPOSED, EXTRACT_MAX_CHARS, PACKAGE_CREDITS,
+                            PAGE_LIMITS, PAID_STORES, PLANS, PRODUCT, RESPONSE_BYTES, SEARCH_CREDITS, SITE,
+                            STORE_LIMITS, SWITCH_PATH, SWITCH_URL, VERSION)
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -98,6 +99,9 @@ Generated from the billing tables in the repository. Hosted API: {SITE}/v1. Fire
 ## Credit costs
 - Plain page: {page} credit. Data package answer (house prices by metro, NPR headlines, home, rent, pay, mortgage rates, company jobs): {PACKAGE_CREDITS} credit. JavaScript-rendered page: {render} credits. AI schema extraction: {extract} extra credits (paid plans only). CSS field extraction: free. Non-empty site map: 1 credit. Saved-page search: free. Web search, when enabled by the operator: {SEARCH_CREDITS} credits.
 - Failed scrapes return the reserved credits. No automatic overages: when credits run out, requests stop; you are never billed extra.
+
+## Proposal for the owner (not a published price change)
+The plan prices and the {extract}-credit extraction line above are unchanged. This branch bills schema extraction at {EXTRACT_CREDITS_PROPOSED} credits per page ({EXTRACT_MAX_CHARS} characters, cached by schema and page text, cache hit 0) so a cheap model call can fit that price. Treat {EXTRACT_CREDITS_PROPOSED} as the live charge only after the owner accepts it. Until then the published price remains {extract} extra credits.
 
 ## Effective price per 1,000 plain pages
 - Starter ${_dollars('starter')}. Growth ${_dollars('growth')}. Scale ${_dollars('scale')}. Project Pass ${_dollars('pass')}.

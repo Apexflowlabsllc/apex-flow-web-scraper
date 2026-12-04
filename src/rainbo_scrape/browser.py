@@ -47,7 +47,70 @@ async def close_browser(fetcher):
         await manager.stop()
 
 
-async def render(fetcher, url, wait_selector=None, scrolls=0, screenshot=False):
+def validate_actions(actions):
+    """Click, scroll, wait, type, and screenshot. No scripts and no navigation to a new origin."""
+    if not isinstance(actions, list) or not 1 <= len(actions) <= 20:
+        raise ValueError("actions must be a list of 1–20 steps")
+    cleaned = []
+    for action in actions:
+        if not isinstance(action, dict) or action.get("type") not in {"wait", "scroll", "click", "type", "write", "screenshot"}:
+            raise ValueError("Each action type must be wait, scroll, click, type, write, or screenshot")
+        step = {"type": "type" if action["type"] == "write" else action["type"]}
+        selector = action.get("selector")
+        if selector is not None:
+            if not isinstance(selector, str) or not selector.strip() or len(selector) > 300 or "\n" in selector or "javascript:" in selector.lower():
+                raise ValueError("action selector must be a CSS selector of at most 300 characters")
+            step["selector"] = selector.strip()
+        if step["type"] in {"click", "type"} and "selector" not in step:
+            raise ValueError(step["type"] + " needs a CSS selector")
+        if step["type"] == "type":
+            text = action.get("text")
+            if not isinstance(text, str) or len(text) > 2000:
+                raise ValueError("type needs text of at most 2000 characters")
+            step["text"] = text
+        if step["type"] == "wait" and "selector" not in step:
+            ms = action.get("milliseconds", 0)
+            if isinstance(ms, bool) or not isinstance(ms, int) or not 0 <= ms <= 10000:
+                raise ValueError("wait milliseconds must be from 0 to 10000, or pass a CSS selector")
+            step["milliseconds"] = ms
+        cleaned.append(step)
+    return cleaned
+
+
+async def _run_actions(page, actions):
+    done = []
+    for action in actions or []:
+        kind = action["type"]
+        try:
+            if kind == "wait":
+                if action.get("selector"):
+                    await page.locator(action["selector"]).first.wait_for(state="visible", timeout=8000)
+                else:
+                    await page.wait_for_timeout(action.get("milliseconds") or 0)
+            elif kind == "scroll":
+                if action.get("selector"):
+                    await page.locator(action["selector"]).first.evaluate("el => el.scrollBy(0, el.clientHeight || 400)")
+                else:
+                    await page.evaluate("window.scrollBy(0, window.innerHeight)")
+                await page.wait_for_timeout(200)
+            elif kind == "click":
+                await page.locator(action["selector"]).first.click(timeout=8000)
+            elif kind == "type":
+                await page.locator(action["selector"]).first.fill(action["text"], timeout=8000)
+            elif kind == "screenshot":
+                done.append({"type": kind, "ok": True, "screenshot": True})
+                continue
+            else:
+                raise ScrapeError("unsupported_action", f"Action {kind} is not supported")
+            done.append({"type": kind, "ok": True})
+        except ScrapeError:
+            raise
+        except Exception as exc:
+            raise ScrapeError("action_failed", f"Action {kind} failed ({type(exc).__name__})") from exc
+    return done
+
+
+async def render(fetcher, url, wait_selector=None, scrolls=0, screenshot=False, actions=None):
     started = time.monotonic()
     count = transferred = 0
     failures = []
@@ -117,14 +180,16 @@ async def render(fetcher, url, wait_selector=None, scrolls=0, screenshot=False):
             for _ in range(scrolls):
                 await page.evaluate("window.scrollBy(0, window.innerHeight)")
                 await page.wait_for_timeout(300)
+            action_log = await _run_actions(page, actions)
             hidden_removed = await page.evaluate(HIDDEN_REMOVAL)
-            shot = await page.screenshot(full_page=True, type="png") if screenshot else None
+            want_shot = screenshot or any(step.get("screenshot") for step in action_log)
+            shot = await page.screenshot(full_page=True, type="png") if want_shot else None
             body = (await page.content()).encode()
             if len(body) > fetcher.settings.max_body:
                 raise ScrapeError("body_limit", "Rendered HTML exceeds the per-page limit")
             return {"body": body, "url": page.url, "status": 200, "headers": {"content-type": "text/html"},
                     "cache": "rendered", "elapsed_ms": round((time.monotonic()-started)*1000, 2),
-                    "screenshot": shot,
+                    "screenshot": shot, "action_log": action_log,
                     "browser": {"resources": count, "bytes": transferred, "blocked_resources": failures[:20],
                                 "hidden_elements_removed": hidden_removed}}
     finally:

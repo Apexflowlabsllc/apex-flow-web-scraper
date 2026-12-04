@@ -19,6 +19,7 @@ def test_generated_docs_match_the_files_and_the_billing_tables():
     assert "0.2.0" not in render_llms()
     assert "25 more" not in text and "25 extra" not in text
     assert f"{COSTS['extract']} extra credits" in text
+    assert "Proposal for the owner" in text and "4 credits" in text
     assert f"up to {BATCH_URLS} URLs" in text
     assert "html, rawHtml" in text and "CAPTCHA" in text
     server = json.loads((ROOT / "server.json").read_text(encoding="utf-8"))

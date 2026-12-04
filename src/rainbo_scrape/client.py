@@ -16,11 +16,11 @@ class Page(dict):
 
 
 async def ascrape(url, *, render="auto", recipe=None, max_age=None, screenshot=False, extract=None,
-                  wait_selector=None, chunks=None, scrolls=None, settings=None, browser_slots=None, robots="obey"):
+                  wait_selector=None, chunks=None, scrolls=None, actions=None, settings=None, browser_slots=None, robots="obey"):
     settings = settings or Settings()
     request = {"urls": [url], "max_pages": 1, "max_depth": 0, "render": render, "screenshot": screenshot, "robots": robots}
     for key, value in (("recipe", recipe), ("max_age", max_age), ("extract", extract), ("wait_selector", wait_selector),
-                         ("chunks", chunks), ("scrolls", scrolls)):
+                         ("chunks", chunks), ("scrolls", scrolls), ("actions", actions)):
         if value is not None:
             request[key] = value
     options = validate_request(request, settings)
