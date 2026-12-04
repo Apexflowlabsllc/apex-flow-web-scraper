@@ -39,6 +39,9 @@ def test_markdown_mirror_and_mcp_card_and_skill_copy():
     assert card["firecrawl_compatible"]["api_v2"].endswith("/v2")
     vercel = (SITE / "vercel.json").read_text(encoding="utf-8")
     assert '"/SKILL.md"' in vercel and "text/markdown" in vercel and '"/faq"' in vercel
+    for path in ("/apex-vs-firecrawl", "/migrate-from-firecrawl", "/security", "/benchmarks"):
+        assert path in vercel
+        assert path + ".html" in vercel
 
 
 def test_site_does_not_call_itself_mit_or_open_source():

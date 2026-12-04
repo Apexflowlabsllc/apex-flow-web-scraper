@@ -211,6 +211,10 @@ def make_app(billing, scrape_fn=ascrape, hosted=None, snapshot_fn=find_snapshot,
         nonlocal total_active, rendering_active
         from .access import is_anonymous, reject_anonymous_body, upgrade
         if is_anonymous(account):
+            # Firecrawl translates a plain scrape to render auto. The anonymous tier
+            # has no browser, so auto is a plain read. Explicit render stays a 402.
+            if isinstance(body, dict) and body.get("render") == "auto":
+                body["render"] = "never"
             reason = reject_anonymous_body(body if isinstance(body, dict) else {})
             if reason:
                 return fail(402, reason, code="upgrade_required", **(upgrade(hosted.site) if hosted else {}))

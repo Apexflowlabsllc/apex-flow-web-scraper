@@ -55,6 +55,16 @@ async def test_scrape_and_mcp_work_without_a_key(api):
     assert third.status == 402
 
 
+async def test_keyless_firecrawl_scrape_reads_without_rendering(api):
+    client, _billing = api
+    page = await client.post("/v2/scrape", json={"url": "https://example.com", "formats": ["markdown"]})
+    body = await page.json()
+    assert page.status == 200, body
+    assert body["success"] is True and "Hello" in body["data"]["markdown"]
+    rendered = await client.post("/v2/scrape", json={"url": "https://example.com", "formats": ["screenshot"]})
+    assert rendered.status == 402
+
+
 async def test_agent_signup_returns_a_working_key(api):
     client, billing = api
     started = await client.post("/v1/auth/signup", json={"email": "agent@example.com"})
