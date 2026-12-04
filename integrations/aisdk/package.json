@@ -1,0 +1,13 @@
+{
+  "name": "apex-scraper-aisdk",
+  "version": "0.13.1",
+  "description": "Vercel AI SDK tool definitions for Apex Flow Web Scraper. Not published until the manual integrations workflow is run.",
+  "type": "module",
+  "main": "index.mjs",
+  "exports": { ".": "./index.mjs" },
+  "files": ["index.mjs", "README.md"],
+  "license": "BUSL-1.1",
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test" },
+  "private": false
+}
