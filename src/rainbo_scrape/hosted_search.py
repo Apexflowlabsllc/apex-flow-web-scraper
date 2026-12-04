@@ -41,18 +41,23 @@ def install(h, app, provider=None, perform=None):
         limit = body.get("limit", 10)
         if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 20:
             raise ValueError("limit must be 1–20")
+        from .access import is_anonymous
+        cost = 1 if is_anonymous(account) else CREDITS
+        if is_anonymous(account) and scrape:
+            return web.json_response({"error": "The anonymous tier does not scrape search results. Pass a result URL to scrape_page.",
+                                      "code": "upgrade_required", "upgrade_url": h.site + "/trial.html"}, status=402)
         try:
-            h.billing.reserve(account, CREDITS)
+            h.billing.reserve(account, cost)
         except QuotaExceeded:
             return web.json_response({"error": "Not enough credits", "code": "insufficient_credits", "retryable": False,
                                       "credits_left": h.billing.remaining(account), "buy_url": h.site + "/#pricing"}, status=402)
         try:
             results = await fetch(query, limit)
         except BaseException:
-            h.billing.refund(account, CREDITS)
+            h.billing.refund(account, cost)
             raise
         if not results:
-            h.billing.refund(account, CREDITS)
+            h.billing.refund(account, cost)
         else:
             for row in results:
                 if not scrape or not row.get("url"):
@@ -63,8 +68,12 @@ def install(h, app, provider=None, perform=None):
                     row["markdown"] = (page.get("result") or {}).get("markdown") or ""
                 else:
                     row["error"] = page.get("error") or "scrape failed"
-        return web.json_response({"results": results, "credits_used": CREDITS if results else 0, "credits_left": h.billing.remaining(account),
-                                  "note": "Each result can include markdown when scrape is true. That read is billed as a page."})
+        reply = {"results": results, "credits_used": cost if results else 0, "credits_left": h.billing.remaining(account),
+                 "note": "Each result can include markdown when scrape is true. That read is billed as a page."}
+        if is_anonymous(account):
+            reply["upgrade_url"] = h.site + "/trial.html"
+            reply["tier"] = "anonymous"
+        return web.json_response(reply)
 
     async def search(request):
         return await search_for(request["account"], await request.json())

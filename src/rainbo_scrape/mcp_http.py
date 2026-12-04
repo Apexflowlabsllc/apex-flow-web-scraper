@@ -49,6 +49,11 @@ def install(app, billing, operations, site):
                                     if tool.name != "web_search" or configured() or "/websearch_enabled" in operations]})
         if method != "tools/call":
             return reply(code=-32601, error="Unknown method")
+        from .access import KEYLESS_TOOLS, is_anonymous
+        if is_anonymous(request["account"]) and params.get("name") not in KEYLESS_TOOLS:
+            return reply({"isError": True, "content": [{"type": "text", "text":
+                "This tool needs an API key. The anonymous tier can call scrape_page, map_site, and web_search. "
+                "Get a key at " + site + "/trial.html"}]})
         if not isinstance(params.get("name"), str) or not isinstance(params.get("arguments", {}), dict):
             return reply(code=-32602, error="Expected a tool name and arguments object")
 

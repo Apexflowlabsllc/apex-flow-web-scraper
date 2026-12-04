@@ -54,12 +54,22 @@ class Billing:
             CREATE TABLE IF NOT EXISTS usage (ts REAL, account TEXT, kind TEXT, credits INTEGER);
             CREATE INDEX IF NOT EXISTS usage_account_ts ON usage(account, ts);
         """)
+        columns = {row[1] for row in self.db.execute("PRAGMA table_info(accounts)")}
+        if "credit_cap" not in columns:
+            self.db.execute("ALTER TABLE accounts ADD COLUMN credit_cap INTEGER")
+
+    def allowance(self, account):
+        plan, used, cap = self.db.execute("SELECT plan, used, credit_cap FROM accounts WHERE id=?", (account,)).fetchone()
+        return (PLANS[plan]["credits"] if cap is None else cap), used, plan
 
     def create_account(self, email, plan="free"):
         if plan not in PLANS:
             raise ValueError("unknown plan")
         ident = secrets.token_hex(8)
-        self.db.execute("INSERT INTO accounts VALUES (?,?,?,?,0)", (ident, email, plan, time.time()))
+        self.db.execute(
+            "INSERT INTO accounts (id, email, plan, period_start, used) VALUES (?,?,?,?,0)",
+            (ident, email, plan, time.time()),
+        )
         return ident
 
     def new_key(self, account, label=""):
@@ -82,8 +92,8 @@ class Billing:
         self.db.execute("UPDATE accounts SET plan=?, period_start=?, used=0 WHERE id=?", (plan, time.time(), account))
 
     def remaining(self, account):
-        plan, used = self.db.execute("SELECT plan, used FROM accounts WHERE id=?", (account,)).fetchone()
-        return PLANS[plan]["credits"] - used
+        cap, used, _plan = self.allowance(account)
+        return cap - used
 
     def limits(self, account):
         plan = self.db.execute("SELECT plan FROM accounts WHERE id=?", (account,)).fetchone()[0]
@@ -93,8 +103,8 @@ class Billing:
         needed = cost_of(kind, count)
         self.db.execute("BEGIN IMMEDIATE")
         try:
-            plan, used = self.db.execute("SELECT plan, used FROM accounts WHERE id=?", (account,)).fetchone()
-            left = PLANS[plan]["credits"] - used
+            cap, used, _plan = self.allowance(account)
+            left = cap - used
             if needed > left:
                 raise QuotaExceeded(needed, left)
             self.db.execute("UPDATE accounts SET used=used+? WHERE id=?", (needed, account))
