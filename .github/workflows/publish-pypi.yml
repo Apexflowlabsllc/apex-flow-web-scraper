@@ -1,0 +1,26 @@
+name: Publish Python package to PyPI
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build and upload apex-flow-web-scraper
+        env:
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
+        run: |
+          set -eu
+          python -m pip install --upgrade build twine
+          python -m build
+          python -m twine check dist/*
+          python -m twine upload dist/*

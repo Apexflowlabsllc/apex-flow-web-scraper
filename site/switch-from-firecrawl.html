@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Switch from Firecrawl in one line · Apex Flow Web Scraper</title><meta name="description" content="Point a Firecrawl SDK, HTTP client, or MCP config at Apex Flow Web Scraper by changing the base URL. Same scrape, crawl, map, batch, and search shapes."><link rel="canonical" href="https://webscraper.apexflowlabs.com/switch-from-firecrawl.html"><link rel="stylesheet" href="/app.css">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Switch from Firecrawl in one line · Apex Flow Web Scraper">
+<meta property="og:description" content="Change the Firecrawl base URL to https://webscraper.apexflowlabs.com. Keep the SDK call and your Authorization header.">
+<meta property="og:url" content="https://webscraper.apexflowlabs.com/switch-from-firecrawl.html">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://webscraper.apexflowlabs.com/assets/og-scraper-2026-11-22.jpg">
+<script src="/navigation.js" defer></script>
+</head><body><nav aria-label="Primary"><a href="/">APEX FLOW WEB SCRAPER</a><span class="desktop-nav"><a href="/dashboard.html">Dashboard →</a></span><details class="mobile-nav">
+  <summary>Menu</summary>
+  <div class="mobile-nav-links">
+    <a href="/#features">Features</a>
+    <a href="/docs.html">Docs</a>
+    <a href="/integrations/">Integrations</a>
+    <a href="/compare.html">Compare</a>
+    <a href="/#pricing">Pricing</a>
+    <a href="/dashboard.html">Dashboard</a>
+    <a href="https://github.com/Apexflowlabsllc/apex-flow-web-scraper" rel="noopener">GitHub</a>
+  </div>
+</details></nav><main>
+<p class="eyebrow">Firecrawl-compatible API</p><h1>Switch from Firecrawl in one line.</h1>
+<p class="lede">Keep the Firecrawl SDK call. Change the base URL to <a href="https://webscraper.apexflowlabs.com">https://webscraper.apexflowlabs.com</a> and send your Apex key (<code>rs_live_…</code>) as <code>Authorization: Bearer</code>.</p>
+<h2>Python</h2>
+<pre>from firecrawl import Firecrawl
+app = Firecrawl(api_key="rs_live_...", api_url="https://webscraper.apexflowlabs.com")
+doc = app.scrape("https://example.com", formats=["markdown"])
+print(doc.markdown)</pre>
+<h2>JavaScript</h2>
+<pre>import Firecrawl from "@mendable/firecrawl-js";
+const app = new Firecrawl({ apiKey: "rs_live_...", apiUrl: "https://webscraper.apexflowlabs.com" });
+const doc = await app.scrape("https://example.com", { formats: ["markdown"] });</pre>
+<h2>curl</h2>
+<pre>curl -X POST https://webscraper.apexflowlabs.com/v2/scrape \
+  -H "Authorization: Bearer $APEX_SCRAPER_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://example.com","formats":["markdown"]}'</pre>
+<h2>MCP</h2>
+<p>Point a remote MCP client at <code>https://webscraper.apexflowlabs.com/v1/mcp</code> with the same bearer key. The server lists the Apex tools and these Firecrawl names: <code>firecrawl_scrape</code>, <code>firecrawl_crawl</code>, <code>firecrawl_map</code>, <code>firecrawl_search</code>, <code>firecrawl_batch_scrape</code>, <code>firecrawl_check_crawl_status</code>, <code>firecrawl_check_batch_status</code>, <code>firecrawl_cancel_crawl</code>.</p>
+<p>A local stdio client can run <code>uvx --from apex-flow-web-scraper apex-scraper-mcp</code> or <code>npx apex-flow-web-scraper</code> with <code>APEX_SCRAPER_API_KEY</code> set, after those packages are published. <code>FIRECRAWL_API_KEY</code> is accepted as the same key. Until the publish workflows have been run, install the server from this git repository.</p>
+<h2>Which URL to call</h2>
+<p><code>/v2/…</code> is always the Firecrawl shape. <code>/v1/scrape</code>, <code>/v1/crawl</code>, <code>/v1/map</code>, and <code>/v1/search</code> are shared with the Apex API. Official Firecrawl SDKs send an <code>origin</code> field, and that selects the Firecrawl response. A body that only uses Apex fields (<code>render</code>, <code>outputs</code>, <code>recipe</code>, <code>fallback</code>) keeps the Apex response, so current Apex clients do not change.</p>
+<h2>What works</h2>
+<ul><li>POST /v2/scrape and POST /v1/scrape return {success, data} with markdown, links, screenshot, and json. JSON needs a schema and costs the hosted extraction price.</li><li>maxAge, timeout up to 90 seconds, onlyMainContent true, and storeInCache.</li><li>Actions wait (with a CSS selector), scroll, and screenshot.</li><li>Crawl start, status, cancel, and errors: limit, maxDepth, includePaths, excludePaths, scrapeOptions, sitemap include/skip/only, delay, and allowSubdomains.</li><li>Map from robots.txt, sitemaps, and links on the start page.</li><li>Batch scrape of up to 10 URLs, with status and cancel.</li><li>Web search when an operator search provider is configured. Otherwise the response code is not_configured.</li><li>Authorization: Bearer with an Apex key. Current Firecrawl Python and JavaScript SDKs need only the API base URL changed.</li></ul>
+<h2>What returns an error</h2>
+<p>These are rejected with HTTP 400, <code>success: false</code>, and <code>code: unsupported_feature</code>. The field is not dropped and the call is not billed as if it had worked.</p>
+<ul><li>Formats html, rawHtml, summary, branding, images, audio, and video.</li><li>includeTags and excludeTags.</li><li>onlyMainContent set to false.</li><li>waitFor in milliseconds, and actions click, write, press, executeJavascript, pdf, and scrape.</li><li>Full-page screenshots.</li><li>Mobile emulation, custom request headers, country or language location, stealth or enhanced proxy, and skipping TLS verification.</li><li>ignoreRobotsTxt, webhooks, and zeroDataRetention.</li><li>News and image search sources, and a natural-language crawl prompt.</li><li>CAPTCHA solving and bot-wall evasion, which this service does not offer.</li></ul>
+<h2>Credits</h2>
+<p>A plain page is 1 credit, a rendered page is 3, and JSON schema extraction is 150 more on paid plans. A nonempty map is 1 credit. Web search, when the operator has enabled it, is 70 credits. A batch accepts at most 10 URLs. Failed scrapes return the reserved credits. There is no automatic overage. A named page the live site refuses can come back as a labelled Internet Archive copy, which is the same rule as the Apex API.</p>
+<p>Crawls and maps obey robots.txt. A page you name in a single scrape is read even where robots.txt disallows it, and the receipt says so. <code>ignoreRobotsTxt</code> is rejected.</p>
+<p><a class="button" href="/trial.html">Get an Apex key →</a> <a class="button secondary" href="/firecrawl-alternative.html">Price comparison</a></p>
+</main></body></html>

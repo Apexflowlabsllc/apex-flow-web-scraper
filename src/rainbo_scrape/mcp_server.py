@@ -91,5 +91,97 @@ def apex_scrape_compare(before_job_id: str, after_job_id: str) -> dict:
     return service.compare(before_job_id, after_job_id)
 
 
+def _rejected(feature):
+    return {"success": False, "error": feature + " is not supported. See https://webscraper.apexflowlabs.com/switch-from-firecrawl.html",
+            "code": "unsupported_feature"}
+
+
+@mcp.tool()
+def firecrawl_scrape(url: str, formats: list[str] | None = None, onlyMainContent: bool | None = None,
+                     maxAge: int | None = None) -> dict:
+    """Firecrawl-compatible single-page read on this machine. markdown, links, and screenshot are supported. html, rawHtml, and json-without-a-schema are rejected."""
+    from .firecrawl_api import UNSUPPORTED_FORMATS
+    wanted = formats or ["markdown"]
+    blocked = [name for name in wanted if name in UNSUPPORTED_FORMATS or name not in {"markdown", "links", "screenshot", "content"}]
+    if blocked or onlyMainContent is False:
+        return _rejected("Format " + ",".join(blocked) if blocked else "onlyMainContent false")
+    page = apex_scrape_fetch(url, render="always" if "screenshot" in wanted else "auto", max_age=maxAge)
+    data = {"metadata": {"title": page.get("title") or "", "sourceURL": page.get("url") or url, "url": page.get("url") or url, "statusCode": page.get("status") or 200}}
+    if "markdown" in wanted or "content" in wanted:
+        data["markdown"] = page.get("markdown") or ""
+    if "links" in wanted:
+        data["links"] = [item.get("url") if isinstance(item, dict) else item for item in page.get("links") or []]
+    return {"success": True, "data": data}
+
+
+@mcp.tool()
+def firecrawl_map(url: str, limit: int = 100, search: str | None = None) -> dict:
+    """Firecrawl-compatible URL discovery on this machine, from robots.txt, sitemaps, and page links."""
+    found = apex_scrape_map(url, limit=limit, search=search)
+    links = []
+    for item in found.get("urls") or []:
+        value = item.get("url") if isinstance(item, dict) else item
+        if isinstance(value, str):
+            links.append({"url": value, "title": item.get("title") if isinstance(item, dict) else None})
+    return {"success": True, "links": links}
+
+
+@mcp.tool()
+def firecrawl_search(query: str, limit: int = 10) -> dict:
+    """Search pages this installation has already scraped. This is not a whole-web search; the hosted API's firecrawl_search is."""
+    found = apex_scrape_search(query, limit=limit)
+    found["success"] = True
+    found["warning"] = "This is the local index of pages already scraped, not a web search engine."
+    return found
+
+
+@mcp.tool()
+def firecrawl_crawl(url: str, limit: int = 25, maxDepth: int | None = None) -> dict:
+    """Start a local crawl and return its id. Read it with firecrawl_check_crawl_status. robots.txt is obeyed."""
+    started = apex_scrape_submit([url], max_pages=max(1, min(1000, limit)), max_depth=0 if maxDepth is None else max(0, min(10, maxDepth)), render="never")
+    return {"success": True, "id": started.get("id"), "status": "scraping", "url": url}
+
+
+@mcp.tool()
+def firecrawl_check_crawl_status(id: str) -> dict:
+    """Status of a crawl started on this machine. status is scraping, completed, failed, or cancelled."""
+    status = apex_scrape_status(id)
+    state = status.get("state") or ""
+    mapped = {"queued": "scraping", "running": "scraping", "completed": "completed", "cancelled": "cancelled", "failed": "failed"}.get(state, "scraping")
+    rows = apex_scrape_results(id, limit=10)
+    data = []
+    for item in (rows.get("items") or []) if isinstance(rows, dict) else []:
+        result = item.get("result") if isinstance(item, dict) else None
+        if result:
+            data.append({"markdown": result.get("markdown") or "", "metadata": {"sourceURL": item.get("url"), "title": result.get("title") or ""}})
+    counts = status.get("counts") or {}
+    return {"success": True, "id": id, "status": mapped, "total": status.get("total") or 0,
+            "completed": counts.get("done") or 0, "data": data}
+
+
+@mcp.tool()
+def firecrawl_cancel_crawl(id: str) -> dict:
+    """Cancel a local crawl."""
+    apex_scrape_cancel(id)
+    return {"success": True, "status": "cancelled", "id": id}
+
+
+@mcp.tool()
+def firecrawl_batch_scrape(urls: list[str], formats: list[str] | None = None) -> dict:
+    """Start a local multi-URL read. This machine queues it as one crawl job; use firecrawl_check_crawl_status with the returned id. At most 100 URLs."""
+    if formats and any(name not in {"markdown", "links", "content"} for name in formats):
+        return _rejected("One of those formats")
+    if not urls or len(urls) > 100:
+        return _rejected("Batch size")
+    started = apex_scrape_submit(urls, max_pages=len(urls), max_depth=0, render="never")
+    return {"success": True, "id": started.get("id"), "status": "scraping", "total": len(urls)}
+
+
+@mcp.tool()
+def firecrawl_check_batch_status(id: str) -> dict:
+    """Status of a local batch started with firecrawl_batch_scrape. Same shape as firecrawl_check_crawl_status."""
+    return firecrawl_check_crawl_status(id)
+
+
 if __name__ == "__main__":
     mcp.run()

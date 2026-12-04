@@ -1,6 +1,8 @@
 """MCP stdio adapter for the hosted scraper. No local browser is needed."""
+import asyncio
 import json
 import os
+import time
 from contextvars import ContextVar
 from typing import Literal
 
@@ -19,17 +21,27 @@ mcp = FastMCP("Apex Flow Web Scraper", instructions=(
 ))
 
 
-async def request(path, payload=None):
+async def request(path, payload=None, method=None):
     dispatch = local_dispatch.get()
     if dispatch is not None:
         return await dispatch(path, payload)
-    key = os.environ.get("APEX_SCRAPER_API_KEY")
+    key = os.environ.get("APEX_SCRAPER_API_KEY") or os.environ.get("FIRECRAWL_API_KEY")
     if not key:
         raise ValueError("Set APEX_SCRAPER_API_KEY in the MCP client's server environment.")
     if path == "/crawl/status":      # REST form of the status call
         path, payload = "/crawl/" + str(payload["id"]) + "?offset=" + str(int(payload.get("offset", 0))), None
+    elif path == "/fc/crawl/status":
+        path, payload = "/crawl/" + str(payload["id"]) + "?skip=" + str(int(payload.get("skip") or 0)), None
+    elif path == "/fc/batch/status":
+        path, payload = "/batch/scrape/" + str(payload["id"]), None
+    elif path == "/fc/crawl/cancel":
+        path, payload, method = "/crawl/" + str(payload["id"]), None, "DELETE"
+    elif path in {"/fc/scrape", "/fc/map", "/fc/search", "/fc/crawl"}:
+        path = path[3:]
+    elif path == "/fc/batch":
+        path = "/batch/scrape"
     async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=100)) as client:
-        async with client.request("GET" if payload is None else "POST", BASE + path,
+        async with client.request(method or ("GET" if payload is None else "POST"), BASE + path,
                                   headers={"Authorization": "Bearer " + key},
                                   json=payload, allow_redirects=False) as response:
             if response.status != 200:
@@ -196,6 +208,111 @@ async def tracked_stores():
 async def credit_balance():
     """Return remaining credits, plan, limits, renewal date, recent daily usage and the link for buying more."""
     return await request("/usage")
+
+
+def _fc(body):
+    """Mark a body so /v1 routes that Apex also owns return the Firecrawl shape."""
+    body["origin"] = "mcp@apex"
+    return body
+
+
+@mcp.tool()
+async def firecrawl_scrape(url: str, formats: list[str] | None = None, onlyMainContent: bool | None = None,
+                           includeTags: list[str] | None = None, excludeTags: list[str] | None = None,
+                           maxAge: int | None = None, waitFor: int | None = None, timeout: int | None = None,
+                           actions: list[dict] | None = None):
+    """Firecrawl-compatible scrape. formats may be markdown, links, screenshot, or json. Unsupported formats and actions return an error instead of being dropped. json needs a schema via the HTTP API; this tool returns markdown unless formats says otherwise."""
+    payload = _fc({"url": url})
+    if formats is not None:
+        payload["formats"] = formats
+    if onlyMainContent is not None:
+        payload["onlyMainContent"] = onlyMainContent
+    if includeTags is not None:
+        payload["includeTags"] = includeTags
+    if excludeTags is not None:
+        payload["excludeTags"] = excludeTags
+    if maxAge is not None:
+        payload["maxAge"] = maxAge
+    if waitFor is not None:
+        payload["waitFor"] = waitFor
+    if timeout is not None:
+        payload["timeout"] = timeout
+    if actions is not None:
+        payload["actions"] = actions
+    return await request("/fc/scrape", payload)
+
+
+@mcp.tool()
+async def firecrawl_map(url: str, limit: int = 100, search: str | None = None, sitemap: str | None = None):
+    """Firecrawl-compatible map of public URLs from robots.txt, sitemaps, and the start page. sitemap is include, skip, or only."""
+    payload = _fc({"url": url, "limit": limit})
+    if search:
+        payload["search"] = search
+    if sitemap:
+        payload["sitemap"] = sitemap
+    return await request("/fc/map", payload)
+
+
+@mcp.tool()
+async def firecrawl_search(query: str, limit: int = 5):
+    """Firecrawl-compatible web search. Costs the hosted web-search price when a provider is configured; otherwise the error code is not_configured. News and image sources are not supported."""
+    return await request("/fc/search", _fc({"query": query, "limit": limit}))
+
+
+@mcp.tool()
+async def firecrawl_crawl(url: str, limit: int = 25, maxDepth: int | None = None,
+                          includePaths: list[str] | None = None, excludePaths: list[str] | None = None,
+                          scrapeOptions: dict | None = None):
+    """Start a Firecrawl-compatible crawl and poll for up to 8 seconds. If it is still running, call firecrawl_check_crawl_status with the id. Crawls obey robots.txt."""
+    payload = _fc({"url": url, "limit": limit})
+    if maxDepth is not None:
+        payload["maxDepth"] = maxDepth
+    if includePaths is not None:
+        payload["includePaths"] = includePaths
+    if excludePaths is not None:
+        payload["excludePaths"] = excludePaths
+    if scrapeOptions is not None:
+        payload["scrapeOptions"] = scrapeOptions
+    started = await request("/fc/crawl", payload)
+    deadline = time.monotonic() + 8
+    status = started
+    while time.monotonic() < deadline and status.get("status") not in {"completed", "failed", "cancelled"} and status.get("id"):
+        await asyncio.sleep(0.25)
+        status = await request("/fc/crawl/status", {"id": started["id"]})
+    return status
+
+
+@mcp.tool()
+async def firecrawl_check_crawl_status(id: str):
+    """Read a Firecrawl-compatible crawl (or the id returned by firecrawl_crawl). status is scraping, completed, failed, or cancelled."""
+    return await request("/fc/crawl/status", {"id": id})
+
+
+@mcp.tool()
+async def firecrawl_cancel_crawl(id: str):
+    """Cancel a running Firecrawl-compatible crawl or batch job."""
+    return await request("/fc/crawl/cancel", {"id": id})
+
+
+@mcp.tool()
+async def firecrawl_batch_scrape(urls: list[str], formats: list[str] | None = None):
+    """Start a Firecrawl-compatible batch of up to 10 URLs and poll for up to 8 seconds. Continue with firecrawl_check_batch_status."""
+    payload = _fc({"urls": urls})
+    if formats is not None:
+        payload["formats"] = formats
+    started = await request("/fc/batch", payload)
+    deadline = time.monotonic() + 8
+    status = started
+    while time.monotonic() < deadline and status.get("status") not in {"completed", "failed", "cancelled"} and status.get("id"):
+        await asyncio.sleep(0.25)
+        status = await request("/fc/batch/status", {"id": started["id"]})
+    return status
+
+
+@mcp.tool()
+async def firecrawl_check_batch_status(id: str):
+    """Read a Firecrawl-compatible batch scrape job."""
+    return await request("/fc/batch/status", {"id": id})
 
 
 def main():

@@ -17,6 +17,9 @@ Claude Code `.mcp.json`:
 ```
 Codex: `codex mcp add apex-scraper --url https://webscraper.apexflowlabs.com/v1/mcp --bearer-token-env-var APEX_SCRAPER_API_KEY`.
 
+## Switching a Firecrawl client
+Change the base URL to `https://webscraper.apexflowlabs.com` and keep the Bearer key (an Apex `rs_live_` key). `/v2/scrape`, `/v2/crawl`, `/v2/map`, `/v2/search`, and `/v2/batch/scrape` return Firecrawl's `{success, data}` shapes. The same names exist as MCP tools (`firecrawl_scrape`, `firecrawl_crawl`, `firecrawl_map`, `firecrawl_search`, `firecrawl_batch_scrape`, `firecrawl_check_crawl_status`). A feature this API does not support returns `unsupported_feature` instead of being ignored. Guide: https://webscraper.apexflowlabs.com/switch-from-firecrawl.html.
+
 ## Core calls
 - Scrape one page to Markdown: `POST /v1/scrape {"url":"https://example.com","render":"never"}`. Use `"render":"auto"` only when the page needs JavaScript (3 credits instead of 1). The Markdown is in `result.markdown`.
 - Parallel pages: `POST /v1/batch` with up to 10 URLs.

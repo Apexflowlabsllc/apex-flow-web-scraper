@@ -230,14 +230,28 @@ def install(h, app, perform, map_urls=None):
         return web.json_response({"id": found[0], "status": "cancelled" if found[2] == "running" else found[2]})
 
     async def start(request):
-        return await start_for(request["account"], await request.json())
+        body = await request.json()
+        from .firecrawl_api import is_firecrawl_request, handle_crawl_start
+        if is_firecrawl_request(body):
+            return await handle_crawl_start(request, body, version=1)
+        return await start_for(request["account"], body)
 
     async def status(request):
+        job = request.match_info["job"]
+        from .firecrawl_api import handle_active, handle_job_status
+        if job == "active":
+            return await handle_active(request, version=1)
+        if isinstance(job, str) and job.startswith(("fc_", "fb_")):
+            return await handle_job_status(request, job, version=1)
         offset = request.query.get("offset", "0")
-        return await status_for(request["account"], {"id": request.match_info["job"], "offset": int(offset) if offset.isdigit() else -1})
+        return await status_for(request["account"], {"id": job, "offset": int(offset) if offset.isdigit() else -1})
 
     async def cancel(request):
-        return await cancel_for(request["account"], {"id": request.match_info["job"]})
+        job = request.match_info["job"]
+        if isinstance(job, str) and job.startswith(("fc_", "fb_")):
+            from .firecrawl_api import handle_cancel
+            return await handle_cancel(request, job)
+        return await cancel_for(request["account"], {"id": job})
 
     app.router.add_post("/v1/crawl", start)
     app.router.add_get("/v1/crawl/{job}", status)
