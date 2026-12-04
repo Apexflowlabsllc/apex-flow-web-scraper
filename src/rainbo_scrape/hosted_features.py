@@ -128,14 +128,21 @@ def install(h, app):
             async with asyncio.timeout(45):
                 async with Fetcher(settings,Store(settings)) as fetcher:
                     result=await site_map(fetcher,url,limit=limit,search=body.get("search"),max_sitemaps=20)
+            from .access import is_anonymous
+
+            def tagged(payload, used):
+                if is_anonymous(account):
+                    payload = {**payload, "upgrade_url": h.site + "/trial.html", "tier": "anonymous"}
+                return web.json_response(payload)
+
             if not result["urls"]:
                 h.billing.refund(account,1)
-                return web.json_response({"credits_used":0,"credits_left":h.billing.remaining(account),"result":result})
+                return tagged({"credits_used":0,"credits_left":h.billing.remaining(account),"result":result}, 0)
             while len(json.dumps(result).encode())>250000 and result["urls"]:
                 result["urls"].pop()
                 result["truncated"]=True
             result["count"]=len(result["urls"])
-            return web.json_response({"credits_used":1,"credits_left":h.billing.remaining(account),"result":result})
+            return tagged({"credits_used":1,"credits_left":h.billing.remaining(account),"result":result}, 1)
         except BaseException:
             h.billing.refund(account,1)
             raise

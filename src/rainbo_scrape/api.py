@@ -151,13 +151,23 @@ def make_app(billing, scrape_fn=ascrape, hosted=None, snapshot_fn=find_snapshot,
     async def guard(request, handler):
         if hosted and not request.path.startswith(("/v1/", "/v2/")):
             return await handler(request)
+        if hosted and request.path.startswith("/v1/auth/"):
+            return await handler(request)
         header = request.headers.get("Authorization", "")
         key = header[7:] if header.startswith("Bearer ") else ""
         account = billing.account_for(key) if key else None
+        from .access import KEYLESS_HTTP, anonymous_account, is_anonymous, keyless_enabled, keyless_rpm, prepare
+        if key and not account:
+            extra = {"docs": hosted.site + "/docs.html", "get_key_url": hosted.site + "/trial.html"} if hosted else {}
+            return fail(401, "missing or invalid API key", **extra)
+        if not account and hosted and keyless_enabled() and request.path in KEYLESS_HTTP:
+            account = anonymous_account(billing, request)
         if not account:
             extra = {"docs": hosted.site + "/docs.html", "get_key_url": hosted.site + "/trial.html"} if hosted else {}
             return fail(401, "missing or invalid API key", **extra)
-        if hosted and not hosted.entitled(account):
+        if hosted:
+            prepare(billing, account)
+        if hosted and not is_anonymous(account) and not hosted.entitled(account):
             return fail(402, "Subscription is inactive or its paid period has ended. Open billing from your dashboard.",
                         code="inactive_plan", **buy)
         # Search and usage are credit-free, but must not permit unbounded requests.
@@ -166,7 +176,8 @@ def make_app(billing, scrape_fn=ascrape, hosted=None, snapshot_fn=find_snapshot,
             requests = api_recent[account]
             while requests and requests[0] <= now - 60:
                 requests.popleft()
-            if len(requests) >= billing.limits(account)["rpm"]:
+            rpm_cap = keyless_rpm() if is_anonymous(account) else billing.limits(account)["rpm"]
+            if len(requests) >= rpm_cap:
                 return fail(429, "API request limit reached. Please retry shortly.", retry_after=60,
                             headers={"Retry-After": "60", "Cache-Control": "no-store"})
             requests.append(now)
@@ -197,6 +208,13 @@ def make_app(billing, scrape_fn=ascrape, hosted=None, snapshot_fn=find_snapshot,
     async def perform(account, body, named=True):
         """named: the customer gave this exact address (single scrape, batch). Crawl-discovered pages pass False."""
         nonlocal total_active, rendering_active
+        from .access import is_anonymous, reject_anonymous_body, upgrade
+        if is_anonymous(account):
+            reason = reject_anonymous_body(body if isinstance(body, dict) else {})
+            if reason:
+                return fail(402, reason, code="upgrade_required", **(upgrade(hosted.site) if hosted else {}))
+            if isinstance(body, dict):
+                body["render"] = "never"
         if not isinstance(body, dict) or not isinstance(body.get("url"), str) or set(body) - ALLOWED:
             raise ValueError("body must be a JSON object with a url and only these options: " + ", ".join(sorted(ALLOWED)))
         page = body.pop("page", 1)
@@ -301,6 +319,8 @@ def make_app(billing, scrape_fn=ascrape, hosted=None, snapshot_fn=find_snapshot,
             from .hosted_features import event
             event(hosted, "extract", "")
         reply = {"credits_used": actual, "credits_left": billing.remaining(account), "result": response_result}
+        if hosted and is_anonymous(account):
+            reply.update(upgrade(hosted.site))
         longest = max((len(response_result[f]) for f in ("markdown", "text") if isinstance(response_result.get(f), str)), default=0)
         if longest:
             reply["estimated_tokens"] = -(-longest // 4)   # about four characters per token
@@ -393,6 +413,8 @@ def make_app(billing, scrape_fn=ascrape, hosted=None, snapshot_fn=find_snapshot,
         from .firecrawl_api import install as install_firecrawl
         operations.update(install_firecrawl(app, billing, perform, search_provider, apex_v1=True))
         install(app, billing, operations, hosted.site)
+        from .access import install as install_access
+        install_access(hosted, app)
     else:
         from .firecrawl_api import install as install_firecrawl
         install_firecrawl(app, billing, perform, search_provider, apex_v1=False)

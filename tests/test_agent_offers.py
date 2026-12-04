@@ -49,7 +49,11 @@ async def test_remote_mcp_auth_tools_and_shared_metering(hosted):
     headers={"Authorization":"Bearer "+key}
     def msg(method,params):
         return {"jsonrpc":"2.0","id":1,"method":method,"params":params}
-    assert (await c.post("/v1/mcp",json=msg("tools/list",{}))).status==401
+    # No key: the anonymous tier may list tools and call scrape_page. A metered tool still refuses.
+    opened = await c.post("/v1/mcp", json=msg("tools/list", {}))
+    assert opened.status == 200
+    refused = await (await c.post("/v1/mcp", json=msg("tools/call", {"name": "credit_balance", "arguments": {}}))).json()
+    assert refused["result"]["isError"] is True
     denied=await c.post("/v1/mcp",headers={**headers,"Origin":"https://untrusted.example"},json=msg("ping",{}))
     assert denied.status==403
     for method,params in [("initialize",{}),("tools/list",{}),("tools/call",{"name":"scrape_page","arguments":{"url":"https://example.com","render":"never"}})]:
