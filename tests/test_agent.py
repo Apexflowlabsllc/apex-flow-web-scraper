@@ -78,8 +78,8 @@ async def test_agent_searches_when_no_urls_are_given(api):
             done = await (await client.get("/v1/agent/" + job["id"], headers={"Authorization": "Bearer " + key})).json()
     assert done["status"] == "completed", done
     assert done["steps"][0]["type"] == "search"
-    assert done["creditsUsed"] == 70 + 1
-    assert billing.remaining(account) == 1000 - 71
+    assert done["creditsUsed"] == 2  # 1 for the search of 3 results, 1 for the page
+    assert billing.remaining(account) == 1000 - 2
 
 
 async def test_agent_stops_before_extract_when_the_cap_is_one_page(api):

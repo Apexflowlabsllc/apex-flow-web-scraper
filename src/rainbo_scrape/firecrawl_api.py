@@ -18,7 +18,7 @@ from aiohttp import web
 
 from .billing import QuotaExceeded
 from .hosted_crawl import PAGE_LIMITS, SKIP
-from .hosted_search import CREDITS as SEARCH_CREDITS
+from .hosted_search import search_credits
 from .policy import ScrapeError, check_url
 from .parity import async_batch_max
 from .product_facts import BATCH_URLS, CRAWL_DEPTH, MAP_LIMIT, SCRAPE_TIMEOUT_MS, SEARCH_LIMIT, SWITCH_URL
@@ -879,10 +879,29 @@ async def handle_batch_start(request, version):
     return web.json_response(reply)
 
 
+def live_search_request(body):
+    """type web|news|images, or web/news/images true, selects the live index rather than saved pages."""
+    if not isinstance(body, dict):
+        return False
+    if is_firecrawl_request(body):
+        return True
+    kind = body.get("type")
+    if isinstance(kind, str) and kind.strip().lower() in {"web", "news", "images"}:
+        return True
+    return any(body.get(name) is True for name in ("web", "news", "images"))
+
+
 def _search_sources(body):
     raw = body.get("sources")
     if raw is None:
-        return ["web"]
+        picked = []
+        kind = body.get("type")
+        if isinstance(kind, str) and kind.strip().lower() in {"web", "news", "images"}:
+            picked.append(kind.strip().lower())
+        for name in ("web", "news", "images"):
+            if body.get(name) is True and name not in picked:
+                picked.append(name)
+        return picked or ["web"]
     if not isinstance(raw, list) or not raw:
         raise Unsupported("sources must be a list.", "invalid_request")
     kinds = []
@@ -906,7 +925,7 @@ async def handle_search(request, body, version):
     try:
         if not isinstance(body, dict):
             raise Unsupported("Expected a JSON object.", "invalid_request")
-        _unknown(body, {"query", "origin", "integration", "limit", "sources", "scrapeOptions", "tbs", "location",
+        _unknown(body, {"query", "origin", "integration", "limit", "sources", "type", "web", "news", "images", "scrapeOptions", "tbs", "location",
                         "country", "lang", "timeout", "ignoreInvalidURLs", "categories", "includeDomains",
                         "excludeDomains", "highlights", "enterprise", "threatProtection", "toolDetail", "domainTools"})
         query = body.get("query")
@@ -952,8 +971,11 @@ async def handle_search(request, body, version):
     if provider is None:
         return fc_error(503, "Web search is not enabled on this service yet. Use the Apex saved-page search for pages this account has already scraped.", "not_configured")
     billing = _box(app)["billing"]
+    # Results only: 1 credit per source for each 10 results asked for. Page reads are
+    # charged later, and only when scrapeOptions asks for page content.
+    reserved = search_credits(limit, len(sources))
     try:
-        billing.reserve(account, SEARCH_CREDITS)
+        billing.reserve(account, reserved)
     except QuotaExceeded as exc:
         return fc_error(402, str(exc), "insufficient_credits")
     grouped = {}
@@ -976,11 +998,11 @@ async def handle_search(request, body, version):
                 rows.append(row)
             grouped[source] = rows
     except Exception:
-        billing.refund(account, SEARCH_CREDITS)
+        billing.refund(account, reserved)
         logging.exception("firecrawl search")
         return fc_error(502, "Web search failed. The search credits were returned.", "source_failed")
     if not any(grouped.values()):
-        billing.refund(account, SEARCH_CREDITS)
+        billing.refund(account, reserved)
     if scrape_spec:
         apex, formats, warnings, timeout = scrape_spec
         for rows in grouped.values():

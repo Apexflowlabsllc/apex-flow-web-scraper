@@ -7,7 +7,19 @@ from aiohttp import web
 
 from .billing import QuotaExceeded
 
-CREDITS = 70  # a search costs us half a US cent; this stays above cost on every plan
+# One credit covers one source query of up to 10 results. Each further 10 results on that
+# source is another credit. Scraping the results is billed separately, per page.
+RESULTS_PER_CREDIT = 10
+
+
+def search_credits(limit, sources=1):
+    count = max(1, int(limit))
+    blocks = (count + RESULTS_PER_CREDIT - 1) // RESULTS_PER_CREDIT
+    return blocks * max(1, int(sources))
+
+
+# Kept so older imports still name the base unit. A query is no longer a flat 70.
+CREDITS = 1
 
 
 def configured():
@@ -67,7 +79,7 @@ def install(h, app, provider=None, perform=None):
         if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 20:
             raise ValueError("limit must be 1–20")
         from .access import is_anonymous
-        cost = 1 if is_anonymous(account) else CREDITS
+        cost = search_credits(limit, len(sources))
         if is_anonymous(account) and scrape:
             return web.json_response({"error": "The anonymous tier does not scrape search results. Pass a result URL to scrape_page.",
                                       "code": "upgrade_required", "upgrade_url": h.site + "/trial.html"}, status=402)
@@ -85,20 +97,24 @@ def install(h, app, provider=None, perform=None):
             h.billing.refund(account, cost)
             raise
         results = grouped.get("web") or []
+        page_credits = 0
         if not any(grouped.values()):
             h.billing.refund(account, cost)
+            cost = 0
         elif scrape:
-            for row in results:
-                if not row.get("url"):
-                    continue
-                response = await perform(account, {"url": row["url"], "render": "never", "outputs": ["markdown"]}, named=True)
-                page = json.loads(response.body)
-                if response.status == 200:
-                    row["markdown"] = (page.get("result") or {}).get("markdown") or ""
-                else:
-                    row["error"] = page.get("error") or "scrape failed"
-        reply = {"results": results, "credits_used": cost if any(grouped.values()) else 0, "credits_left": h.billing.remaining(account),
-                 "note": "Each web result can include markdown when scrape is true. News and image rows are listed separately. One search price covers every source in the request."}
+            for rows in grouped.values():
+                for row in rows:
+                    if not row.get("url"):
+                        continue
+                    response = await perform(account, {"url": row["url"], "render": "never", "outputs": ["markdown"]}, named=True)
+                    page = json.loads(response.body)
+                    if response.status == 200:
+                        row["markdown"] = (page.get("result") or {}).get("markdown") or ""
+                        page_credits += int(page.get("credits_used") or 0)
+                    else:
+                        row["error"] = page.get("error") or "scrape failed"
+        reply = {"results": results, "credits_used": cost + page_credits, "credits_left": h.billing.remaining(account),
+                 "note": "Search is 1 credit per source for up to 10 results. Page reads are added only when scrape is true."}
         for source, rows in grouped.items():
             if source != "web":
                 reply[source] = rows

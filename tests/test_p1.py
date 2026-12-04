@@ -50,8 +50,8 @@ async def test_websearch_can_scrape_results_and_v2_uses_brave_when_configured(tm
         found = await response.json()
         assert response.status == 200 and found["success"] and found["data"]["web"][0]["markdown"].startswith("# https://example.com/a")
         web = await (await client.post("/v1/websearch", json={"query": "widgets", "limit": 1, "scrape": True}, headers=headers)).json()
-        assert web["results"][0]["markdown"].startswith("# ") and web["credits_used"] == 70
-        assert billing.remaining(acct) == 110000 - 140 - 2  # two searches plus two page reads
+        assert web["results"][0]["markdown"].startswith("# ") and web["credits_used"] == 2
+        assert billing.remaining(acct) == 110000 - 4  # two 1-credit searches plus two plain page reads
 
 
 def test_extraction_price_is_a_proposal_and_the_plan_table_stays():

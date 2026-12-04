@@ -122,9 +122,9 @@ async def test_web_search_charges_above_cost_and_nothing_for_no_results(svc):
     h, client, seen = svc
     acct, auth = account(h, "starter", "cs_test_search1")
     body = await (await client.post("/v1/websearch", json={"query": "apex scraper", "limit": 3}, headers=auth)).json()
-    assert len(body["results"]) == 3 and body["credits_used"] == 70 and body["credits_left"] == 109930
+    assert len(body["results"]) == 3 and body["credits_used"] == 1 and body["credits_left"] == 109999
     body = await (await client.post("/v1/websearch", json={"query": "nothing"}, headers=auth)).json()
-    assert body["results"] == [] and body["credits_used"] == 0 and h.billing.remaining(acct) == 109930
+    assert body["results"] == [] and body["credits_used"] == 0 and h.billing.remaining(acct) == 109999
     assert (await client.post("/v1/websearch", json={"query": ""}, headers=auth)).status == 400
 
 

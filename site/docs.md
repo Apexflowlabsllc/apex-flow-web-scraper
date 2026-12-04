@@ -90,7 +90,9 @@ POST /v1/batch with 1–10 URLs and the same scrape options. Pages run in parall
 {"urls":["https://example.com","https://example.org"],"render":"never"}
 ## Search your saved pages
 POST /v1/search to search the pages you have already scraped: your latest 100 on a trial and your latest 1,000 on any paid plan. This searches your account’s saved text, not the open web. Search uses no credits. limit accepts 1–25 results.
+To search the live web, send type web, news, or images, or "web": true. One credit covers up to 10 results for that source. Add scrapeOptions only when you want each result read as a page; that adds the usual page price. Saved-page search stays the call with query and limit alone.
 {"query":"documentation","limit":10}
+{"query":"web scraping api","type":"web","limit":2}
 ## AI extraction to your schema
 On any paid plan, add extract with a JSON Schema and an optional prompt. A model reads the page and returns JSON checked against your schema in result.extracted: data, valid, and any validation errors. It costs 150 credits on top of the page. The model reads the first 20,000 characters of the page. Check valid and spot-check values before relying on them. For fields you can point to with a CSS selector, a recipe is exact and free.
 {"url":"https://example.com","render":"never","outputs":["markdown"],
