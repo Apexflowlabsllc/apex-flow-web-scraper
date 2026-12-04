@@ -91,7 +91,7 @@ def _recipe(soup, recipe, url):
     return data, evidence, errors
 
 
-def extract(body, url, content_type="text/html", recipe=None):
+def extract(body, url, content_type="text/html", recipe=None, only_main=True, include_tags=None, exclude_tags=None):
     if recipe:
         validate_recipe(recipe)
     sha = hashlib.sha256(body).hexdigest()
@@ -159,7 +159,21 @@ def extract(body, url, content_type="text/html", recipe=None):
     inline_js = " ".join((x.string or "")[:4000] for x in scripts if not x.get("src"))[:60000].lower()
     js_hint = any(k in inline_js for k in ("fetch(", "$.ajax", "xmlhttprequest", "axios", "$.getjson", "$.get("))
     strip_chrome(soup)
-    main = pick_main(soup)
+    if exclude_tags:
+        for name in exclude_tags:
+            for node in soup.select(name):
+                node.decompose()
+    main = soup.body or soup if only_main is False else pick_main(soup)
+    if include_tags:
+        kept = []
+        for name in include_tags:
+            kept.extend(main.select(name))
+        if kept:
+            fresh = BeautifulSoup("<div></div>", "lxml")
+            holder = fresh.div
+            for node in kept:
+                holder.append(node)
+            main = holder
     tables = [[[cell.get_text(" ", strip=True) for cell in row.select("th,td")]
                for row in table.select("tr")[:1000]] for table in main.select("table")[:50]]
     headings = [{"level": int(h.name[1]), "text": _text(h)} for h in main.select("h1,h2,h3,h4,h5,h6")[:500]

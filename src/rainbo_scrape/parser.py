@@ -7,13 +7,16 @@ import sys
 from .policy import ScrapeError
 
 
-async def parse(body, url, content_type, recipe=None):
+async def parse(body, url, content_type, recipe=None, **options):
     flags = {"creationflags": 0x08000000} if os.name == "nt" else {}
     process = await asyncio.create_subprocess_exec(
         sys.executable, "-m", "rainbo_scrape.parser", stdin=asyncio.subprocess.PIPE,
         stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL, **flags)
     payload = json.dumps({"body": base64.b64encode(body).decode(), "url": url,
-                          "content_type": content_type, "recipe": recipe}).encode()
+                          "content_type": content_type, "recipe": recipe,
+                          "only_main": options.get("only_main", True),
+                          "include_tags": options.get("include_tags"),
+                          "exclude_tags": options.get("exclude_tags")}).encode()
     try:
         async with asyncio.timeout(15):
             output, _ = await process.communicate(payload)
@@ -39,7 +42,8 @@ def main():
     from .extract import extract
     try:
         data = json.loads(sys.stdin.buffer.read(20*1024*1024))
-        result = extract(base64.b64decode(data["body"]), data["url"], data["content_type"], data["recipe"])
+        result = extract(base64.b64decode(data["body"]), data["url"], data["content_type"], data["recipe"],
+                         data.get("only_main", True), data.get("include_tags"), data.get("exclude_tags"))
         encoded = json.dumps(result, ensure_ascii=False)
         if len(encoded.encode()) > 12*1024*1024:
             raise ScrapeError("parser_output_limit", "Extracted document exceeds the result size limit")

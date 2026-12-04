@@ -21,7 +21,7 @@ def test_generated_docs_match_the_files_and_the_billing_tables():
     assert f"{COSTS['extract']} extra credits" in text
     assert "Proposal for the owner" in text and "4 credits" in text
     assert f"up to {BATCH_URLS} URLs" in text
-    assert "html, rawHtml" in text and "CAPTCHA" in text
+    assert "audio and video" in text and "CAPTCHA" in text
     server = json.loads((ROOT / "server.json").read_text(encoding="utf-8"))
     package = json.loads((ROOT / "sdk/node/package.json").read_text(encoding="utf-8"))
     pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")

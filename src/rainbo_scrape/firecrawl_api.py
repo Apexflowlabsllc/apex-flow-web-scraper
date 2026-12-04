@@ -20,6 +20,7 @@ from .billing import QuotaExceeded
 from .hosted_crawl import PAGE_LIMITS, SKIP
 from .hosted_search import CREDITS as SEARCH_CREDITS
 from .policy import ScrapeError, check_url
+from .parity import async_batch_max
 from .product_facts import BATCH_URLS, CRAWL_DEPTH, MAP_LIMIT, SCRAPE_TIMEOUT_MS, SEARCH_LIMIT, SWITCH_URL
 
 DOCS = SWITCH_URL
@@ -52,33 +53,35 @@ MARKERS = {
     "regexOnFullURL", "delay", "maxConcurrency", "ignoreRobotsTxt", "robotsUserAgent", "sources", "tbs",
     "country", "lang", "categories", "includeDomains", "excludeDomains", "prompt", "agent", "auditMetadata",
     "threatProtection", "enterprise", "highlights", "toolDetail", "domainTools", "appendToId", "ignoreInvalidURLs",
-    "useIndex", "fastMode", "lockdown", "checkPromptInjection", "profile", "useMock", "domainTools", "toolDetail",
+    "useIndex", "fastMode", "lockdown", "checkPromptInjection", "redactPII", "profile", "useMock", "domainTools", "toolDetail",
 }
 SCRAPE_FIELDS = MARKERS | {"url", "screenshot", "extract"}
-FORMATS = {"markdown", "links", "screenshot", "json", "content", "changeTracking"}
-UNSUPPORTED_FORMATS = {
-    "html", "rawHtml", "summary", "branding", "images", "audio", "video", "screenshot@fullPage", "file",
-    "attributes", "question", "highlights", "query",
+FORMATS = {
+    "markdown", "links", "screenshot", "json", "content", "changeTracking",
+    "html", "rawHtml", "summary", "branding", "images", "question", "highlights", "product",
 }
+UNSUPPORTED_FORMATS = {"audio", "video", "screenshot@fullPage", "file", "attributes", "query"}
 
 COMPATIBLE = (
     "POST /v2/scrape and POST /v1/scrape return {success, data} with markdown, links, screenshot, and json. JSON needs a schema and costs the hosted extraction price.",
     "maxAge, timeout up to 90 seconds, onlyMainContent true, and storeInCache.",
+    "Formats markdown, html, rawHtml, links, summary, highlights, question, images, branding, product, screenshot (full page), and json.",
+    "includeTags, excludeTags, onlyMainContent false, a mobile viewport, and request headers other than Cookie, Authorization, User-Agent, and Host.",
+    "checkPromptInjection and redactPII. Both are off unless the request asks or APEX_SAFETY_DEFAULT=1.",
     "Actions click, scroll, wait (selector or up to 10 seconds), type, and screenshot.",
     "Crawl and batch webhooks (a public URL, events started, page, completed, failed) and scheduled monitors at /v1/monitor and /v2/monitor.",
     "Crawl start, status, cancel, and errors: limit, maxDepth, includePaths, excludePaths, scrapeOptions, sitemap include/skip/only, delay, and allowSubdomains.",
     "Map from robots.txt, sitemaps, and links on the start page.",
-    f"Batch scrape of up to {BATCH_URLS} URLs, with status and cancel.",
+    f"Synchronous batch of up to {BATCH_URLS} URLs. The Firecrawl batch job accepts up to the operator cap APEX_ASYNC_BATCH_MAX (default 1000).",
     "Web search when an operator search provider is configured. Otherwise the response code is not_configured.",
     "Authorization: Bearer with an Apex key. Current Firecrawl Python and JavaScript SDKs need only the API base URL changed.",
 )
 NOT_YET = (
-    "Formats html, rawHtml, summary, branding, images, audio, and video.",
-    "includeTags and excludeTags.",
-    "onlyMainContent set to false.",
+    "Formats audio and video.",
     "Actions press, executeJavascript, pdf, and scrape, and any script execution.",
-    "Full-page screenshots.",
-    "Mobile emulation, custom request headers, country or language location, stealth or enhanced proxy, and skipping TLS verification.",
+    "A custom screenshot viewport. fullPage is accepted; the renderer captures the full page.",
+    "Sending the request from a chosen country. location only sets Accept-Language.",
+    "Stealth or enhanced proxy, skipping TLS verification, and headers that would hide the crawler or forward a user's cookie.",
     "ignoreRobotsTxt and zeroDataRetention.",
     "News and image search sources, and a natural-language crawl prompt.",
     "CAPTCHA solving and bot-wall evasion, which this service does not offer.",
@@ -178,13 +181,11 @@ def _formats(body):
             name = "markdown"
         if name in UNSUPPORTED_FORMATS or name == "screenshot@fullPage":
             raise Unsupported(
-                f"Format {name!r} is not supported. Supported formats are markdown, links, screenshot, and json. See " + DOCS)
+                f"Format {name!r} is not supported. See " + DOCS)
         if name not in FORMATS:
             raise Unsupported(f"Format {name!r} is not supported. See " + DOCS)
-        if name == "screenshot" and (extra.get("fullPage") or extra.get("full_page")):
-            raise Unsupported("Full-page screenshots are not supported. The screenshot is the viewport.")
         if name == "screenshot" and extra.get("viewport") not in (None, {}):
-            raise Unsupported("A custom screenshot viewport is not supported.")
+            raise Unsupported("A custom screenshot viewport is not supported. fullPage is accepted; the renderer already captures the full page.")
         if name == "json":
             schema = extra.get("schema")
             if not isinstance(schema, dict):
@@ -219,22 +220,27 @@ def translate_scrape(body, *, hosted):
         raise Unsupported("url is required.", "invalid_request")
     url = check_url(url.strip())
     formats, json_spec, warnings = _formats(body)
-    if body.get("onlyMainContent") is False:
-        raise Unsupported("onlyMainContent false is not supported. Pages are returned as main content, with navigation and hidden elements removed.")
-    _bool(body, "onlyMainContent")
-    for key in ("includeTags", "excludeTags"):
-        tags = _strings(body, key)
-        if tags:
-            raise Unsupported("includeTags and excludeTags are not supported. There is no tag allow-list or deny-list yet.")
+    only_main = body.get("onlyMainContent")
+    if only_main is False:
+        pass
+    elif only_main not in (None, True):
+        _bool(body, "onlyMainContent")
+    include_tags = _strings(body, "includeTags")
+    exclude_tags = _strings(body, "excludeTags")
     headers = body.get("headers")
     if headers not in (None, {}):
-        if not isinstance(headers, dict):
-            raise Unsupported("headers must be an object.", "invalid_request")
-        raise Unsupported("Custom request headers are not supported.")
-    _flag(body, "mobile", "Mobile emulation is not supported.")
+        if not isinstance(headers, dict) or any(not isinstance(key, str) or not isinstance(value, str) for key, value in headers.items()):
+            raise Unsupported("headers must be an object of strings.", "invalid_request")
+        blocked = [key for key in headers if key.lower() in {"cookie", "authorization", "user-agent", "host"}]
+        if blocked:
+            raise Unsupported("Refusing " + ", ".join(blocked) + ". Those headers would hide the crawler or send a user's credentials.")
+    mobile = _bool(body, "mobile")
     _flag(body, "skipTlsVerification", "skipTlsVerification is not supported. TLS is verified.")
-    if body.get("location") not in (None, {}):
-        raise Unsupported("location is not supported. Requests are not sent from a chosen country.")
+    location = body.get("location") if isinstance(body.get("location"), dict) else None
+    if body.get("location") not in (None, {}) and location is None:
+        raise Unsupported("location must be an object.", "invalid_request")
+    if location:
+        warnings.append("location sets Accept-Language only. Requests are not sent from a chosen country.")
     proxy = body.get("proxy")
     if proxy not in (None, "basic"):
         raise Unsupported("proxy values other than basic are not supported. There is no stealth or enhanced proxy.")
@@ -259,8 +265,8 @@ def translate_scrape(body, *, hosted):
         raise Unsupported("fastMode is not supported. Scrapes use the normal extractor.")
     if _bool(body, "lockdown"):
         raise Unsupported("lockdown cache-only mode is not supported.")
-    if _bool(body, "checkPromptInjection"):
-        raise Unsupported("Prompt-injection scanning is not supported.")
+    _bool(body, "checkPromptInjection")
+    _bool(body, "redactPII")
     if body.get("profile") not in (None, {}):
         raise Unsupported("Browser profiles are not supported.")
     if body.get("useMock"):
@@ -304,11 +310,25 @@ def translate_scrape(body, *, hosted):
         if "changeTracking" not in formats:
             formats.append("changeTracking")
         modes = options.get("modes") if isinstance(options, dict) else None
-        if modes and any(mode != "git-diff" for mode in modes):
-            raise Unsupported("changeTracking json mode is not supported. git-diff text is returned when the hosted copy changed.")
+        if modes and any(mode not in {"git-diff", "json"} for mode in modes):
+            raise Unsupported("changeTracking modes are git-diff and json.")
         if isinstance(options, dict) and (options.get("schema") or options.get("prompt") or options.get("tag")):
             raise Unsupported("changeTracking schema, prompt, and tag are not supported.")
-    apex = {"url": url, "render": "always" if screenshot or kept else "auto", "screenshot": screenshot}
+    apex = {"url": url, "render": "always" if screenshot or kept or mobile else "auto", "screenshot": screenshot}
+    if mobile:
+        apex["mobile"] = True
+    if headers not in (None, {}):
+        apex["headers"] = headers
+    if location and isinstance(location.get("languages"), list) and location["languages"]:
+        apex.setdefault("headers", {})["Accept-Language"] = ",".join(str(item) for item in location["languages"][:5])
+    if only_main is False:
+        apex["only_main"] = False
+    if include_tags:
+        apex["include_tags"] = include_tags
+    if exclude_tags:
+        apex["exclude_tags"] = exclude_tags
+    if "html" in formats or "rawHtml" in formats:
+        apex["keep_source"] = True
     if max_age is not None:
         apex["max_age"] = max_age
     if kept:
@@ -330,7 +350,7 @@ def _links(result):
     return found
 
 
-def document_from_result(result, formats, warnings=(), change=None, credits=None, url=None):
+def document_from_result(result, formats, warnings=(), change=None, credits=None, url=None, body=None):
     """Build the document object Firecrawl SDKs read from `data`."""
     source = (result or {}).get("url") or url or ""
     metadata = {"title": (result or {}).get("title") or "", "sourceURL": source, "url": source,
@@ -369,7 +389,8 @@ def document_from_result(result, formats, warnings=(), change=None, credits=None
             metadata["publishedTime"] = captured
     if notes:
         data["warning"] = " ".join(notes)
-    return data
+    from .parity import enrich
+    return enrich(data, result, formats, body)
 
 
 async def _perform(app, account, options, named, timeout_ms):
@@ -405,7 +426,7 @@ async def _scrape(app, account, body, version, request):
     payload, failed = await _perform(app, account, apex, True, timeout)
     if failed is not None:
         return failed
-    data = document_from_result(payload.get("result") or {}, formats, warnings, payload.get("change"), payload.get("credits_used"), apex["url"])
+    data = document_from_result(payload.get("result") or {}, formats, warnings, payload.get("change"), payload.get("credits_used"), apex["url"], body)
     return web.json_response({"success": True, "data": data})
 
 
@@ -766,8 +787,9 @@ def _batch_urls(body):
     raw = body.get("urls")
     if not isinstance(raw, list) or not raw:
         raise Unsupported("urls must list at least one URL.", "invalid_request")
-    if len(raw) > BATCH_URLS:
-        raise Unsupported(f"This service accepts at most {BATCH_URLS} URLs in one batch scrape. Split the list.", "invalid_request")
+    cap = async_batch_max()
+    if len(raw) > cap:
+        raise Unsupported(f"This service accepts at most {cap} URLs in one batch scrape. Split the list.", "invalid_request")
     ignore = bool(_bool(body, "ignoreInvalidURLs"))
     urls, invalid = [], []
     for item in raw:

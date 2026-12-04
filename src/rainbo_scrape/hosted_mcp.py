@@ -315,6 +315,23 @@ async def firecrawl_check_batch_status(id: str):
     return await request("/fc/batch/status", {"id": id})
 
 
+def _annotate():
+    """Claude and ChatGPT connector directories reject tools that omit these hints."""
+    from mcp.types import ToolAnnotations
+    writes = {"track_store"}
+    for tool in mcp._tool_manager._tools.values():
+        title = tool.name.replace("_", " ")
+        tool.title = title
+        tool.annotations = ToolAnnotations(
+            title=title,
+            readOnlyHint=tool.name not in writes,
+            destructiveHint=False,
+        )
+
+
+_annotate()
+
+
 def main():
     mcp.run()
 

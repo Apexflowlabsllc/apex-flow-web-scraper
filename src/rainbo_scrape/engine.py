@@ -16,7 +16,8 @@ def validate_request(request, settings):
         raise ValueError("Job must be a JSON object")
     allowed = {"urls", "max_pages", "max_depth", "max_seconds", "max_bytes", "concurrency",
                "render", "recipe", "wait_selector", "scrolls", "include_paths", "exclude_paths", "cache",
-               "max_age", "screenshot", "extract", "change_tracking", "follow_external", "chunks", "robots", "actions"}
+               "max_age", "screenshot", "extract", "change_tracking", "follow_external", "chunks", "robots", "actions",
+               "mobile", "keep_source", "only_main", "headers", "include_tags", "exclude_tags"}
     if set(request)-allowed:
         raise ValueError("Unknown job options: "+", ".join(set(request)-allowed))
     urls = request.get("urls")
@@ -54,9 +55,17 @@ def validate_request(request, settings):
     if result.get("chunks") is not None:
         from .chunking import chunk_markdown
         chunk_markdown("", result["chunks"])  # validates the size
-    for key in ("screenshot", "change_tracking"):
+    for key in ("screenshot", "change_tracking", "mobile", "keep_source"):
         if not isinstance(result.setdefault(key, False), bool):
             raise ValueError(key + " must be boolean")
+    if not isinstance(result.setdefault("only_main", True), bool):
+        raise ValueError("only_main must be boolean")
+    if result.get("headers") is not None and not isinstance(result.get("headers"), dict):
+        raise ValueError("headers must be an object of strings")
+    for key in ("include_tags", "exclude_tags"):
+        value = result.get(key)
+        if value is not None and (not isinstance(value, list) or any(not isinstance(item, str) for item in value)):
+            raise ValueError(key + " must be a list of strings")
     if result.get("extract"):
         from .llm import validate_extract_spec
         validate_extract_spec(result["extract"])
@@ -80,20 +89,31 @@ async def scrape(fetcher, url, options):
     if response["status"] >= 400:
         raise ScrapeError("http_error", f"Site returned HTTP {response['status']}")
     result = await parse(response["body"], response["url"],
-                                    response["headers"].get("content-type", "text/html"), options.get("recipe"))
+                                    response["headers"].get("content-type", "text/html"), options.get("recipe"),
+                                    only_main=options.get("only_main", True), include_tags=options.get("include_tags"),
+                                    exclude_tags=options.get("exclude_tags"))
+    if options.get("keep_source"):
+        raw = response["body"]
+        result["raw_html"] = raw.decode("utf-8", "replace")[:500000] if isinstance(raw, bytes) else str(raw)[:500000]
     mode = options.get("render", "auto")
     rendered = False
     shot = None
     if result["kind"] == "html" and (mode == "always" or options.get("screenshot") or options.get("actions") or (mode == "auto" and result.get("quality", {}).get("needs_render"))):
         response = await render(fetcher, response["url"], options.get("wait_selector"), options.get("scrolls", 0),
                                 screenshot=bool(options.get("screenshot") or any(a.get("type") == "screenshot" for a in options.get("actions") or [])),
-                                actions=options.get("actions") or [])
+                                actions=options.get("actions") or [], mobile=bool(options.get("mobile")),
+                                extra_headers=options.get("headers") or None)
         shot = response.pop("screenshot", None)
         if response.get("action_log"):
             result_actions = response["action_log"]
         else:
             result_actions = None
-        result = await parse(response["body"], response["url"], "text/html", options.get("recipe"))
+        result = await parse(response["body"], response["url"], "text/html", options.get("recipe"),
+                             only_main=options.get("only_main", True), include_tags=options.get("include_tags"),
+                             exclude_tags=options.get("exclude_tags"))
+        if options.get("keep_source"):
+            raw = response["body"]
+            result["raw_html"] = raw.decode("utf-8", "replace")[:500000] if isinstance(raw, bytes) else str(raw)[:500000]
         result["browser"] = response["browser"]
         if result_actions:
             result["actions"] = result_actions
