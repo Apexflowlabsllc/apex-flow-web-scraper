@@ -4,7 +4,7 @@
     {"source":"/:path*","has":[{"type":"host","value":"apex-flow-web-scraper.vercel.app"}],"destination":"https://webscraper.apexflowlabs.com/:path*","permanent":true},
     {"source":"/:path*","has":[{"type":"host","value":"apex-flow-web-scraper-apex-flow-labs.vercel.app"}],"destination":"https://webscraper.apexflowlabs.com/:path*","permanent":true},
     {"source":"/docs","destination":"/docs.html","statusCode":301},
-    {"source":"/pricing","destination":"/pricing.md","statusCode":301},
+    {"source":"/pricing","destination":"/#pricing","statusCode":301},
     {"source":"/faq","destination":"/faq.html","statusCode":301},
     {"source":"/compare","destination":"/compare.html","statusCode":301},
     {"source":"/changelog","destination":"/changelog.html","statusCode":301},
