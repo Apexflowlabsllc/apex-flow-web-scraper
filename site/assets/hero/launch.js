@@ -1,24 +1,56 @@
-const tools = document.querySelector('.hero-tools');
-const play = tools.querySelector('#crawl-motion');
-const canvas = document.querySelector('#crawl-scene');
+/* Cover the page until the poster and the scroll-linked crawl are both ready, then fade them in together. */
+const boot = document.getElementById('boot');
+const fill = document.getElementById('boot-fill');
+const pct = document.getElementById('boot-pct');
+const hero = document.querySelector('.hero');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let progress = 6;
+let revealed = false;
 
-if (window.Worker && window.OffscreenCanvas && canvas.transferControlToOffscreen) {
-  const update = () => { tools.hidden = reducedMotion.matches; };
-  update();
-  reducedMotion.addEventListener('change', update);
-  play.addEventListener('click', async () => {
-    play.textContent = 'Loading crawl…';
-    try {
-      const { toggleMotion } = await import('./scene.js');
-      reducedMotion.removeEventListener('change', update);
-      toggleMotion();
-      if (reducedMotion.matches) play.textContent = 'Play crawl';
-    } catch {
-      play.textContent = 'Still view';
-      play.setAttribute('aria-disabled', 'true');
-      tools.querySelector('#motion-status').textContent =
-        'The animated crawl is unavailable. All four chapters are shown below.';
-    }
-  }, { once: true });
+function setProgress(value) {
+  progress = Math.max(progress, Math.min(100, value));
+  if (fill) fill.style.width = progress + '%';
+  if (pct) pct.textContent = Math.round(progress) + '%';
+}
+
+function reveal() {
+  if (revealed) return;
+  revealed = true;
+  if (hero && !document.querySelector('#crawl-scene')?.classList.contains('on')) hero.classList.remove('immersive');
+  setProgress(100);
+  document.documentElement.classList.remove('booting');
+  if (!boot) return;
+  boot.classList.add('done');
+  const hide = () => { boot.hidden = true; };
+  if (reducedMotion.matches) hide();
+  else boot.addEventListener('transitionend', hide, { once: true });
+  setTimeout(hide, 700);
+}
+
+function canDraw() {
+  return !!(window.Worker && window.OffscreenCanvas && HTMLCanvasElement.prototype.transferControlToOffscreen && document.createElement('canvas').getContext('webgl2'));
+}
+
+setProgress(8);
+const poster = document.querySelector('.hero-art img');
+if (poster) {
+  const seen = () => setProgress(30);
+  if (poster.complete && poster.naturalWidth) seen();
+  else poster.addEventListener('load', seen, { once: true });
+}
+
+window.addEventListener('crawl-progress', (event) => setProgress(event.detail));
+window.addEventListener('crawl-ready', () => { setProgress(100); reveal(); });
+window.addEventListener('crawl-fallback', reveal);
+setTimeout(reveal, 4000);
+
+if (reducedMotion.matches || !hero || !canDraw()) {
+  if (poster && poster.complete) reveal();
+  else poster?.addEventListener('load', reveal, { once: true });
+} else {
+  hero.classList.add('immersive');
+  import('./scene.js').then((mod) => mod.startScene()).catch(() => {
+    hero.classList.remove('immersive');
+    reveal();
+  });
 }

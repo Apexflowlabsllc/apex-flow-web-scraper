@@ -1,6 +1,8 @@
 /* Shared Apex Flow Labs network footer. Neutral graphite with one local brand accent. */
 .afl-network-footer {
   --afl-footer-accent: #dedbd3;
+  max-width: 100%;
+  overflow-x: clip;
   box-sizing: border-box;
   isolation: isolate;
   display: block;
@@ -52,6 +54,7 @@
 }
 .afl-network-footer [data-afl-part="group"] {
   min-width: 0;
+  max-width: 100%;
   padding-top: 14px;
   border-top: 1px solid #535353;
 }
@@ -76,7 +79,7 @@
   width: fit-content;
   max-width: 100%;
   color: #f5f4f1;
-  min-height: 36px;
+  min-height: 44px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -140,7 +143,7 @@
 .afl-network-footer a[href="https://shield.apexflowlabs.com"] img{width:36px;height:36px;flex:none;object-fit:cover;object-position:left}
 
 /* Brand social links (2026-12-03) */
-.afl-network-footer [data-afl-part="social"]{display:flex;flex-wrap:wrap;gap:.25rem .6rem;margin-top:.2rem;font-size:.78em;opacity:.85}
+.afl-network-footer [data-afl-part="social"]{display:flex;flex-wrap:wrap;gap:.25rem .6rem;margin-top:.2rem;max-width:100%;min-width:0;font-size:.78em;opacity:.85}
 .afl-network-footer [data-afl-part="social"] a{text-decoration:underline;text-underline-offset:2px}
 .afl-network-footer [data-afl-part="follow"]{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem 1rem;margin:1rem 0 .5rem}
 .afl-network-footer [data-afl-part="follow"] [data-afl-part="social"]{margin-top:0;font-size:.9em;opacity:1}
