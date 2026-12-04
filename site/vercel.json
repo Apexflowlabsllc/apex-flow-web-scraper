@@ -11,6 +11,10 @@
     {"source":"/status","destination":"/status.html","statusCode":301}
   ],
   "rewrites": [
+    {"source":"/apex-vs-firecrawl","destination":"/apex-vs-firecrawl.html"},
+    {"source":"/migrate-from-firecrawl","destination":"/migrate-from-firecrawl.html"},
+    {"source":"/security","destination":"/security.html"},
+    {"source":"/benchmarks","destination":"/benchmarks.html"},
     {"source":"/SKILL.md","destination":"/agent-onboarding/SKILL.md"},
     {"source":"/:file(.*).html","has":[{"type":"header","key":"accept","value":".*text/markdown.*"}],"destination":"/:file.md"},
     {"source": "/v1/:path*", "destination": "https://webscraper-api.159.223.109.53.nip.io/v1/:path*"},
