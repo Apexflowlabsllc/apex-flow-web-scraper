@@ -16,7 +16,8 @@ def validate_request(request, settings):
         raise ValueError("Job must be a JSON object")
     allowed = {"urls", "max_pages", "max_depth", "max_seconds", "max_bytes", "concurrency",
                "render", "recipe", "wait_selector", "scrolls", "include_paths", "exclude_paths", "cache",
-               "max_age", "screenshot", "extract", "change_tracking", "follow_external", "chunks", "robots", "actions"}
+               "max_age", "screenshot", "extract", "change_tracking", "follow_external", "chunks", "robots", "actions",
+               "mobile", "keep_source", "only_main", "headers", "include_tags", "exclude_tags"}
     if set(request)-allowed:
         raise ValueError("Unknown job options: "+", ".join(set(request)-allowed))
     urls = request.get("urls")
@@ -54,9 +55,17 @@ def validate_request(request, settings):
     if result.get("chunks") is not None:
         from .chunking import chunk_markdown
         chunk_markdown("", result["chunks"])  # validates the size
-    for key in ("screenshot", "change_tracking"):
+    for key in ("screenshot", "change_tracking", "mobile", "keep_source"):
         if not isinstance(result.setdefault(key, False), bool):
             raise ValueError(key + " must be boolean")
+    if not isinstance(result.setdefault("only_main", True), bool):
+        raise ValueError("only_main must be boolean")
+    if result.get("headers") is not None and not isinstance(result.get("headers"), dict):
+        raise ValueError("headers must be an object of strings")
+    for key in ("include_tags", "exclude_tags"):
+        value = result.get(key)
+        if value is not None and (not isinstance(value, list) or any(not isinstance(item, str) for item in value)):
+            raise ValueError(key + " must be a list of strings")
     if result.get("extract"):
         from .llm import validate_extract_spec
         validate_extract_spec(result["extract"])
