@@ -1,5 +1,7 @@
 # apex-flow-web-scraper
 
+License: Business Source License 1.1 (`BUSL-1.1`). See the repository `LICENSE`.
+
 Node client and MCP server for [Apex Flow Web Scraper](https://webscraper.apexflowlabs.com).
 
 ```js

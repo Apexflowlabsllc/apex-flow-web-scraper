@@ -7,4 +7,4 @@ coverage for behavior changes. Run `python -m pytest -q` before submitting.
 
 Describe whether a browser is required and whether a proposed dependency makes
 an external service mandatory. The core must remain usable without a paid
-scraping account or model key. Contributions are under the repository MIT license.
+scraping account or model key. Contributions are under the repository Business Source License 1.1.

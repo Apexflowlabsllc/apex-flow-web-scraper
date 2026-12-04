@@ -1,6 +1,6 @@
 # Apex Flow Web Scraper
 
-> Convert accessible public web pages, PDF and DOCX documents into clean Markdown. Hosted API with prepaid credits, or open-source self-hosting. Built by Apex Flow Labs. Product version 0.13.1.
+> Convert accessible public web pages, PDF and DOCX documents into clean Markdown. Hosted API with prepaid credits, or self-hosting under the Business Source License 1.1 (not an open-source license; a competing hosted scraping service is not allowed). Built by Apex Flow Labs. Product version 0.13.1.
 
 ## Switch from Firecrawl in one line
 - Change only the API base URL to https://webscraper.apexflowlabs.com. Keep the Firecrawl SDK call and send your Apex key as Authorization: Bearer. Python: Firecrawl(api_key=..., api_url="https://webscraper.apexflowlabs.com"). JavaScript: new Firecrawl({ apiKey, apiUrl: "https://webscraper.apexflowlabs.com" }). Guide: https://webscraper.apexflowlabs.com/switch-from-firecrawl.html.

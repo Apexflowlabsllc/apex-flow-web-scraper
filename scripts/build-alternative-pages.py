@@ -18,7 +18,7 @@ SHARED_DIFFERENCES = [
     ("Rendered pages cost 3 credits.", "{rendered}"),
     ("Change tracking and token-budget reads are included.", "Every read says whether the page is new, unchanged or changed, and <code>max_tokens</code> sizes a page to your model."),
     ("A labelled archive copy when a site refuses.", "You get the latest Internet Archive copy with its capture time instead of an error, unless you switch that off."),
-    ("Open source engine (MIT).", "Run the same converter yourself, including a reader for pages you are signed in to, on your own machine."),
+    ("Self-hosted engine (Business Source License).", "Run the converter yourself for your own use, including a reader for pages you are signed in to, on your own machine. Offering it as a competing hosted scraping or crawling service is not permitted."),
 ]
 PAGES = [
     {"slug": "scrapingbee-alternative", "name": "ScrapingBee", "url": "https://www.scrapingbee.com/pricing/",
@@ -75,7 +75,7 @@ def build(page):
         (f"Is it cheaper than {name}?", page["cheaper"] + " Each vendor counts credits differently, so test your own workload."),
         (f"What does {name} do better?", " ".join(page["ahead"])),
         ("Are failed pages charged?", "No. Failed scrapes return the reserved credits, and there are no automatic overage charges."),
-        ("Can I self-host it?", "Yes. The engine is open source under the MIT licence at github.com/Apexflowlabsllc/apex-flow-web-scraper."),
+        ("Can I self-host it?", "Yes. You can run the engine yourself for your own use under the Business Source License 1.1. Offering it as a competing hosted scraping or crawling service is not permitted."),
     ]
     ld = {"@context": "https://schema.org", "@type": "FAQPage",
           "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}

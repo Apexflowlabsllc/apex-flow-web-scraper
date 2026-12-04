@@ -28,7 +28,7 @@ def render_llms():
     lines = [
         f"# {PRODUCT}",
         "",
-        f"> Convert accessible public web pages, PDF and DOCX documents into clean Markdown. Hosted API with prepaid credits, or open-source self-hosting. Built by Apex Flow Labs. Product version {VERSION}.",
+        f"> Convert accessible public web pages, PDF and DOCX documents into clean Markdown. Hosted API with prepaid credits, or self-hosting under the Business Source License 1.1 (not an open-source license; a competing hosted scraping service is not allowed). Built by Apex Flow Labs. Product version {VERSION}.",
         "",
         "## Switch from Firecrawl in one line",
         f"- Change only the API base URL to {SITE}. Keep the Firecrawl SDK call and send your Apex key as Authorization: Bearer. Python: Firecrawl(api_key=..., api_url=\"{SITE}\"). JavaScript: new Firecrawl({{ apiKey, apiUrl: \"{SITE}\" }}). Guide: {SWITCH_URL}.",

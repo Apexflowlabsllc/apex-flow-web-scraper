@@ -16,7 +16,7 @@
   "files": ["index.mjs", "hosted.mjs", "mcp.mjs", "bin", "README.md"],
   "engines": { "node": ">=20" },
   "scripts": { "test": "node --test" },
-  "license": "MIT",
+  "license": "BUSL-1.1",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Apexflowlabsllc/apex-flow-web-scraper.git",
