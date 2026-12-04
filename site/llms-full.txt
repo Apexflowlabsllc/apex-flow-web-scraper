@@ -1,3 +1,11 @@
+# Apex Flow Web Scraper: full context for LLMs
+
+> Complete, single-file reference: product, pricing, API, MCP, comparisons. Canonical site: https://webscraper.apexflowlabs.com. Cite page URLs, not this file.
+
+
+---
+Source: https://webscraper.apexflowlabs.com/llms.txt
+
 # Apex Flow Web Scraper
 
 > Convert accessible public web pages, PDF and DOCX documents into clean Markdown. Hosted API with prepaid credits, or self-hosting under the Business Source License 1.1 (not an open-source license; a competing hosted scraping service is not allowed). Built by Apex Flow Labs. Product version 0.13.1.
@@ -46,7 +54,9 @@ Firecrawl SDK: `from firecrawl import Firecrawl; Firecrawl(api_key=KEY, api_url=
 CLI: `rainbo-scrape fetch https://example.com`
 Hosted MCP over stdio, once the package is published: `uvx --from apex-flow-web-scraper apex-scraper-mcp` with APEX_SCRAPER_API_KEY set. Node: `npx apex-flow-web-scraper`. Publishing is a manual workflow; until then install from the git repository.
 
-# Pricing
+
+---
+Source: https://webscraper.apexflowlabs.com/pricing.md
 
 # Apex Flow Web Scraper: pricing (machine-readable)
 
@@ -87,30 +97,729 @@ Where we are cheaper per page at the same monthly billing: Starter $0.14 vs Hobb
 ## Other scraping APIs (their public pricing pages, read 13 November 2026)
 Entry paid plans, per 1,000 basic credits: Scrapfly $0.15 ($30 a month); ScrapingBee $0.25 ($19 for 75,000) and $0.099 ($99 for 1,000,000); ScraperAPI $0.49 ($49 for 100,000) and $0.10 ($299 for 3,000,000). Apex: $0.14 on Starter ($15), $0.09 on Growth ($79), $0.08 on Scale ($299). Each vendor counts credits differently and charges several credits for rendered or protected pages, so compare your own workload.
 
-# Switch from Firecrawl
 
-Point any Firecrawl SDK or HTTP client at https://webscraper.apexflowlabs.com and use an Apex key.
+---
+Source: https://webscraper.apexflowlabs.com/agent-onboarding/SKILL.md
 
-## Compatible
-- POST /v2/scrape and POST /v1/scrape return {success, data} with markdown, links, screenshot, and json. JSON needs a schema and costs the hosted extraction price.
-- maxAge, timeout up to 90 seconds, onlyMainContent true, and storeInCache.
-- Actions click, scroll, wait (selector or up to 10 seconds), type, and screenshot.
-- Crawl and batch webhooks (a public URL, events started, page, completed, failed) and scheduled monitors at /v1/monitor and /v2/monitor.
-- Crawl start, status, cancel, and errors: limit, maxDepth, includePaths, excludePaths, scrapeOptions, sitemap include/skip/only, delay, and allowSubdomains.
-- Map from robots.txt, sitemaps, and links on the start page.
-- Batch scrape of up to 10 URLs, with status and cancel.
-- Web search when an operator search provider is configured. Otherwise the response code is not_configured.
-- Authorization: Bearer with an Apex key. Current Firecrawl Python and JavaScript SDKs need only the API base URL changed.
+---
+name: apex-flow-scraper
+description: Use the Apex Flow Web Scraper API to turn public web pages, PDFs and DOCX files into clean Markdown, map or crawl a site, detect page changes, and fit a page into a token budget. Use when an agent needs web content as Markdown and a Bearer API key is available.
+---
 
-## Not yet, and not ignored
-- Formats html, rawHtml, summary, branding, images, audio, and video.
-- includeTags and excludeTags.
-- onlyMainContent set to false.
-- Actions press, executeJavascript, pdf, and scrape, and any script execution.
-- Full-page screenshots.
-- Mobile emulation, custom request headers, country or language location, stealth or enhanced proxy, and skipping TLS verification.
-- ignoreRobotsTxt and zeroDataRetention.
-- News and image search sources, and a natural-language crawl prompt.
-- CAPTCHA solving and bot-wall evasion, which this service does not offer.
+# Apex Flow Web Scraper for agents
 
-The human page is https://webscraper.apexflowlabs.com/switch-from-firecrawl.html.
+Base URL `https://webscraper.apexflowlabs.com/v1`. Auth: `Authorization: Bearer $APEX_SCRAPER_API_KEY`. Machine-readable pricing: https://webscraper.apexflowlabs.com/pricing.md. Docs: https://webscraper.apexflowlabs.com/docs.html. OpenAPI: https://webscraper.apexflowlabs.com/openapi.json.
+
+## Get a key
+A human creates the account once at https://webscraper.apexflowlabs.com/trial.html (1,000 free credits, no card; one per network). Ask the user to export the key as `APEX_SCRAPER_API_KEY`. Do not ask the user to paste a key into chat, and never log it. If no key exists, tell the user how to get one instead of using another service silently.
+
+## Connect through MCP
+Claude Code `.mcp.json`:
+```json
+{ "mcpServers": { "apex-scraper": { "type": "http", "url": "https://webscraper.apexflowlabs.com/v1/mcp", "headers": { "Authorization": "Bearer ${APEX_SCRAPER_API_KEY}" } } } }
+```
+Codex: `codex mcp add apex-scraper --url https://webscraper.apexflowlabs.com/v1/mcp --bearer-token-env-var APEX_SCRAPER_API_KEY`.
+
+## Switching a Firecrawl client
+Change the base URL to `https://webscraper.apexflowlabs.com` and keep the Bearer key (an Apex `rs_live_` key). `/v2/scrape`, `/v2/crawl`, `/v2/map`, `/v2/search`, and `/v2/batch/scrape` return Firecrawl's `{success, data}` shapes. The same names exist as MCP tools (`firecrawl_scrape`, `firecrawl_crawl`, `firecrawl_map`, `firecrawl_search`, `firecrawl_batch_scrape`, `firecrawl_check_crawl_status`). A feature this API does not support returns `unsupported_feature` instead of being ignored. Guide: https://webscraper.apexflowlabs.com/switch-from-firecrawl.html.
+
+## Core calls
+- Scrape one page to Markdown: `POST /v1/scrape {"url":"https://example.com","render":"never"}`. Use `"render":"auto"` only when the page needs JavaScript (3 credits instead of 1). The Markdown is in `result.markdown`.
+- Parallel pages: `POST /v1/batch` with up to 10 URLs.
+- Whole site: `POST /v1/crawl {"url":"https://example.com","limit":50}` then `GET /v1/crawl/{id}?offset=N` until `next_offset` is null.
+- Site map: `POST /v1/map`. Named fields without an AI model: add a CSS recipe to a scrape (free). AI schema extraction: add `extract {schema, prompt}` (150 extra credits, paid plans).
+- Changes: each scrape says whether the page is new, unchanged or changed since your last read; request the diff to receive only the changed lines.
+- Long pages come back in parts of 256 KiB: follow `pagination.next_page`.
+
+## Cost and behaviour you should plan around
+Plain page 1 credit, rendered 3, failed scrapes are refunded, no automatic overage (requests stop when credits run out). Read `GET /v1/usage` (free) before a large job. Crawls obey robots.txt and every request obeys Crawl-delay. A page you name by exact address is read even where robots.txt disallows it. We do not solve CAPTCHAs or evade bot walls; when a live read is refused the reply is the latest Internet Archive copy, labelled in `result.archive`. Send `"fallback":"none"` to receive the error (`access_challenge`, `http_error`) instead. Report those pages to the user instead of retrying.
+
+## Be honest in your answer
+Say which pages failed and why. Do not claim a page was read if the result is an error or an archive copy. Pricing and comparisons change: cite https://webscraper.apexflowlabs.com/compare.html with its date.
+
+
+---
+Source: https://webscraper.apexflowlabs.com/docs.html
+
+Apex Flow Web Scraper
+# Build with clean web data.
+A straightforward HTTP API for public pages, documents and AI-ready Markdown.
+[Get a free API key →](/trial.html) [OpenAPI specification](/openapi.json)
+For a single project, the $5 pass includes 35,000 credits for 30 days. [See pricing](/#pricing).
+## Connect your AI agent
+Connect a remote MCP client to https://webscraper.apexflowlabs.com/v1/mcp using Streamable HTTP. Set the Authorization header to Bearer YOUR_API_KEY in client settings. Clients must support a custom bearer header. HTTP clients can import the [OpenAPI 3.1 specification](/openapi.json). See the [official MCP Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Apexflowlabsllc%2Fapex-flow-web-scraper/versions/latest).
+
+Start a [free trial](/trial.html) to get a key. Set APEX_SCRAPER_API_KEY in the environment that runs your client. Keep the value out of prompts and project files.
+Codex CLI
+Register the server and start a new Codex session.
+codex mcp add apex-scraper --url https://webscraper.apexflowlabs.com/v1/mcp --bearer-token-env-var APEX_SCRAPER_API_KEY
+Claude Code
+Merge this server entry into your project's .mcp.json. Approve the server when Claude Code opens the project.
+{
+  "mcpServers": {
+    "apex-scraper": {
+      "type": "http",
+      "url": "https://webscraper.apexflowlabs.com/v1/mcp",
+      "headers": {
+        "Authorization": "Bearer ${APEX_SCRAPER_API_KEY}"
+      }
+    }
+  }
+}
+VS Code with GitHub Copilot
+Merge the entry below into the servers section of your user MCP configuration. Launch the client with the key available in its environment. See the [VS Code configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) for editor and Copilot harness settings.
+{
+  "servers": {
+    "apex-scraper": {
+      "type": "http",
+      "url": "https://webscraper.apexflowlabs.com/v1/mcp",
+      "headers": {
+        "Authorization": "Bearer ${APEX_SCRAPER_API_KEY}"
+      }
+    }
+  }
+}
+
+Exact setup for 24 assistants, frameworks and tools, each checked against its own documentation: [see all integrations](/integrations/).
+### Other MCP clients
+For a client with local MCP server support, install the adapter in a Python 3.11+ environment:
+python -m pip install "git+https://github.com/Apexflowlabsllc/apex-flow-web-scraper.git"
+Set APEX_SCRAPER_API_KEY in your client’s secret environment. Configure a stdio server with the command apex-scraper-mcp from that environment. The hosted service runs the browser. The hosted server and the adapter expose eight tools:
+- scrape_page returns Markdown, source receipts, optional CSS fields and RAG chunks.
+- scrape_batch reads up to ten URLs in parallel and reports which succeeded.
+- check_changes re-reads up to ten URLs and returns only what changed since your last read.
+- map_site discovers public sitemap URLs.
+- crawl_site starts a background crawl of one site and crawl_status reads its pages.
+- search_saved finds text in the pages you have already scraped: the latest 100 on a trial, 1,000 on paid plans.
+- credit_balance returns credits, plan limits, renewal date and recent usage.
+Start by asking the agent to check its credit balance, then scrape one public page. Standard API credits and limits apply.
+## 1. Authenticate
+Send your key in the Authorization: Bearer YOUR_API_KEY header. Keep it on your server. Do not embed it in a public website or mobile app.
+## 2. Scrape a page
+curl https://webscraper.apexflowlabs.com/v1/scrape \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://example.com","render":"never"}'
+The response contains result.markdown, result.text, result.title, source metadata and a retrieval receipt, plus credits_used, credits_left and change.
+## Request options
+
+Option | Meaning |
+url | Required public HTTP or HTTPS URL; ports 80/443 only. |
+render | never (1 credit), auto (1–3), or always (3). Default: auto. |
+chunks | Text chunk size for RAG. Example: 1000. |
+screenshot | Boolean; renders the page and returns screenshot_png_base64. |
+wait_selector | CSS selector to wait for when rendering. |
+max_age | Cache age in milliseconds; 0 requests a fresh fetch. |
+page | Part of a long document to return, starting at 1. See Long documents. |
+max_tokens | 200–60000. Returns the page in parts that each fit this budget. See Fit a context budget. |
+fallback | "archive" reads the latest Internet Archive copy when the live site refuses. See Archive fallback. |
+## Python
+import json, urllib.request
+request = urllib.request.Request(
+    "https://webscraper.apexflowlabs.com/v1/scrape",
+    data=json.dumps({"url": "https://example.com", "render": "never"}).encode(),
+    headers={"Authorization": "Bearer YOUR_API_KEY", "Content-Type": "application/json"},
+)
+with urllib.request.urlopen(request, timeout=100) as response:
+    print(json.load(response)["result"]["markdown"])
+## Extract named fields without an AI model
+Add a recipe to a scrape request. Fields are returned in result.data at no additional credit cost.
+{"url":"https://example.com","render":"never","recipe":{"fields":{"heading":{"selector":"h1","required":true}}}}
+## Discover URLs
+POST /v1/map with the body below. One credit per successful map call; empty results are free. Up to 1,000 URLs and 20 sitemap files, with a 45-second deadline. Sitemap requests also honor robots.txt.
+{"url":"https://example.com","limit":1000}
+## Scrape a batch
+POST /v1/batch with 1–10 URLs and the same scrape options. Pages run in parallel: two at once on a trial, six on Pass and Starter, twelve on Growth and twenty on Scale. Results come back in the order you sent the URLs, each with its own status, credit count and change status. The reply reports concurrency and duration_ms. The 80-second batch deadline returns any unprocessed URLs so you can retry them. Successful pages cost the usual 1 or 3 credits.
+{"urls":["https://example.com","https://example.org"],"render":"never"}
+## Search your saved pages
+POST /v1/search to search the pages you have already scraped: your latest 100 on a trial and your latest 1,000 on any paid plan. This searches your account’s saved text, not the open web. Search uses no credits. limit accepts 1–25 results.
+{"query":"documentation","limit":10}
+## AI extraction to your schema
+On any paid plan, add extract with a JSON Schema and an optional prompt. A model reads the page and returns JSON checked against your schema in result.extracted: data, valid, and any validation errors. It costs 150 credits on top of the page. The model reads the first 20,000 characters of the page. Check valid and spot-check values before relying on them. For fields you can point to with a CSS selector, a recipe is exact and free.
+{"url":"https://example.com","render":"never","outputs":["markdown"],
+ "extract":{"schema":{"type":"object","properties":{"heading":{"type":"string"}},"required":["heading"]},
+            "prompt":"Return the main heading."}}
+## Data packages
+New: POST /v1/packages/home {"region"} joins the house price trend, HUD rents by bedroom count (FY2026) and Freddie Mac mortgage rates for a metro in one answer. POST /v1/packages/rent {"region"} returns monthly rent for a studio to a 4-bedroom. POST /v1/packages/pay {"job","region","limit"} returns BLS pay (May 2024) for the closest job titles in a metro: median, mean, 10th to 90th percentile and employment. POST /v1/packages/mortgage-rates {} returns this week's 30- and 15-year rates. POST /v1/packages/jobs {"company","query","location","limit"} returns a company's open jobs from its public Greenhouse or Lever board ([details](/company-jobs-api.html)). One credit an answer; candidate lists are free. Pages: [housing](/zillow-data-alternative.html), [pay](/glassdoor-salary-api.html).
+A package reads an official public source and returns a small, typed answer with its source. We only use sources whose terms allow automated reading and reuse. One credit for an answer; nothing is charged when the source is down or no single answer matches.
+curl https://webscraper.apexflowlabs.com/v1/packages/housing \
+  -H "Authorization: Bearer YOUR_API_KEY" -H "Content-Type: application/json" \
+  -d '{"region":"Sacramento, CA","quarters":8}'
+House prices by metro. The reply has the metro's latest house price index, the one-year and five-year change and a quarterly series, from the Federal Housing Finance Agency. It is U.S. government data in the public domain. It is an index, not a dollar price, and it covers US metro areas, not individual homes. If the name matches several metros you get the candidates in matches, free.
+curl https://webscraper.apexflowlabs.com/v1/packages/npr \
+  -H "Authorization: Bearer YOUR_API_KEY" -H "Content-Type: application/json" \
+  -d '{"topic":"business","limit":5}'
+NPR headlines. Topics: news, world, business, science, politics, technology, health. Each story has a title, summary, publication time and a link you can pass to /v1/scrape. GET /v1/packages lists every package.
+## Store watch
+Track a Shopify store's public catalog and see what changes in it. POST /v1/stores/track reads the catalog now and saves a snapshot; the reply lists what changed since your last snapshot of that store (new products, price drops and rises, sold out, restocked, variant activity). It costs one credit per catalog page read, and a page holds 250 products. A store can be read once an hour, up to 5,000 products.
+curl https://webscraper.apexflowlabs.com/v1/stores/track \
+  -H "Authorization: Bearer YOUR_API_KEY" -H "Content-Type: application/json" \
+  -d '{"store":"example-store.com"}'
+POST /v1/stores/rising with {"store","days","limit"} ranks the store's products by the changes seen between your snapshots. It is free. The ranking is a change signal, not a sales or revenue figure: a variant record changes on a sale and on any edit. GET /v1/stores lists the stores you track (3 on the free trial, 50 on paid plans) and POST /v1/stores/forget deletes one. Only stores that publish their catalog file can be tracked; robots.txt is obeyed, and a store that refuses costs nothing. [More about store watch](/shopify-store-tracker.html).
+## Crawl a site
+POST /v1/crawl starts a background job that reads a site’s own pages, starting from your URL and its sitemap and following links on the same host. It answers at once with an id. Page limits: 10 on a trial, 100 on Pass and Starter, 500 on Growth, 1,000 on Scale. Each page costs the usual 1 or 3 credits and a page that fails is free. A crawl obeys robots.txt and crawl delays, stops at your limit, at 30 minutes, or when credits run out, and keeps what it collected for 7 days.
+curl https://webscraper.apexflowlabs.com/v1/crawl \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://www.sqlite.org/docs.html","limit":25}'
+Options: limit, max_depth (default 3), include (text every crawled URL must contain), render, outputs (default Markdown), recipe and fallback. Read progress and pages with GET /v1/crawl/{id}?offset=0. Each reply holds up to 50 pages; pass next_offset as offset until it is null. DELETE /v1/crawl/{id} cancels a running crawl.
+{"id":"crawl_…","status":"completed","pages_done":25,"pages_failed":0,"credits_used":25,
+ "results":[{"url":"…","status":200,"credits_used":1,"change":{"status":"new"},"result":{"markdown":"…"}}],
+ "next_offset":null}
+## Python and Node clients
+Both clients have no dependencies, wait out rate limits, join long pages, stream crawl results and call the data packages (house_prices, npr_news in Python; housePrices, nprNews in Node).
+python -m pip install "git+https://github.com/Apexflowlabsllc/apex-flow-web-scraper.git"
+from rainbo_scrape.hosted_client import Apex
+apex = Apex()   # reads APEX_SCRAPER_API_KEY
+print(apex.scrape("https://example.com", outputs=["markdown"])["result"]["markdown"])
+for page in apex.crawl("https://www.sqlite.org/docs.html", limit=25):
+    print(page["url"], page["status"])
+Node 18+: copy [sdk/node/hosted.mjs](https://github.com/Apexflowlabsllc/apex-flow-web-scraper/blob/main/sdk/node/hosted.mjs) into your project.
+import { Apex } from "./hosted.mjs";
+const apex = new Apex();
+const { result } = await apex.scrape("https://example.com", { outputs: ["markdown"] });
+for await (const page of apex.crawl("https://www.sqlite.org/docs.html", 25)) console.log(page.url);
+## Long documents
+A response holds up to 256 KiB. A longer document, such as a full specification or a long report, is returned in consecutive parts instead of failing. The reply includes pagination with page, pages and next_page. Request the next part with the same options plus "page". Parts are cut on line breaks, so headings, tables and code blocks stay whole lines. Each part is a normal request at the usual credit price; send max_age to reuse the fetch.
+{"url":"https://www.rfc-editor.org/rfc/rfc9110.html","render":"never","outputs":["markdown"],"max_age":3600000,"page":2}
+## Fit a context budget
+Every scrape reply includes estimated_tokens for the text it returned, counted as four characters per token. Set max_tokens to receive a page in consecutive parts that each fit your model’s budget. Parts are cut on line breaks and joined parts reproduce the page exactly. Follow pagination.next_page as with long documents.
+{"url":"https://en.wikipedia.org/wiki/Web_scraping","render":"never","outputs":["markdown"],"max_tokens":2000}
+## Archive fallback
+Some sites refuse automated readers, return an error, or have removed the page. We do not disguise requests, rotate addresses or solve CAPTCHAs. When a live read fails for one of those reasons, a single-page or batch request returns the most recent public copy held by the Internet Archive’s Wayback Machine instead of an error. Send "fallback":"none" if you would rather receive the error. Crawls return archive copies only when you send "fallback":"archive".
+{"url":"https://www.glassdoor.com/","render":"never","outputs":["markdown"]}
+An archived result is always labelled. result.archive states captured (when the copy was taken), snapshot_url, the reason the live read failed and live_page_served: false; result.warnings includes archived_copy. Archived content can be out of date, so check captured before relying on prices, stock or news. A page that reads normally is never replaced by an archive copy. The usual 1 credit applies when a copy is returned; when none exists you get the original error at no charge. Site owners can ask the Internet Archive to exclude their pages.
+## Track what changed
+Every scrape compares the page with the copy your account read last time and adds a change object: status is new, unchanged or changed, with the content hash and the time of your previous check. To monitor a page, add "diff" to outputs. You receive the source receipt and the changed lines without the page body, so a monitoring agent spends context only on what moved. The usual 1 or 3 credits apply. History is private to your account and covers your saved pages.
+{"url":"https://example.com/pricing","render":"never","outputs":["diff"]}
+{"credits_used":1,"credits_left":24990,
+ "change":{"status":"changed","previous_check":1794500000.0,
+   "diff":"--- previous\n+++ current\n@@ -3 +3 @@\n-Price: $10\n+Price: $12"},
+ "result":{"url":"https://example.com/pricing","receipt":{}}}
+Send the same option to /v1/batch to check ten pages in one call. MCP clients use check_changes.
+## Choose what goes into your agent’s context
+Set outputs on a scrape or batch request to return just the content your agent uses. For reading, request ["markdown"]. For a CSS recipe, request ["data", "evidence"]. For retrieval, request ["chunks"]. The response retains available source receipts and validation warnings. The same credit price applies.
+## Check usage
+curl https://webscraper.apexflowlabs.com/v1/usage \
+  -H "Authorization: Bearer YOUR_API_KEY"
+Returns credits_left, credits_total, plan, period_end, your limits, the number of saved pages, and daily credits and requests for the last 14 days. Every API response also carries X-Credits-Remaining, X-RateLimit-Limit, X-RateLimit-Remaining and an X-Request-Id you can quote to support.
+## Limits and errors
+Pass and Starter accounts may make 60 API requests per minute, Growth 120 and Scale 240; free accounts may make 30. This shared limit includes credit-free search and usage requests. Batch pages also count toward the scrape limit. Pass and Starter accounts may run six page scrapes at once, Growth twelve and Scale twenty. Free trials allow two. The hosted service accepts twenty active page scrapes in total and runs up to two browser renders at once. Other admitted renders wait within the request deadline. Requests to the same host follow its crawl delay. Scrapes have a 90-second deadline. Responses hold 256 KiB; longer documents are returned in parts. Each billing period permits at most twice the included credit allowance in scrape/map attempts, including failures. Contact support if repeated source failures exhaust this protection limit. The service also applies a shared concurrency cap; retry a 429 response after the Retry-After interval.
+Every error is JSON with a readable error, a stable code and retryable. A 402 includes credits_left and a buy_url; a 429 includes retry_after in seconds. MCP tool errors carry the same fields, so an agent can decide to retry, stop, or show the purchase link to its user.
+{"error":"needs up to 1 credits, 0 left","code":"insufficient_credits","retryable":false,
+ "credits_left":0,"buy_url":"https://webscraper.apexflowlabs.com/#pricing"}
+
+Status | Action |
+400 access_challenge, http_error, robots_denied | The live site refused. Follow the hint: retry with "fallback":"archive". |
+400 invalid_request | Check the URL and options. A blocked or disallowed source may also return 400. |
+401 invalid_key | Use a valid API key. The response links to the free trial. |
+402 insufficient_credits / inactive_plan | Open buy_url to add credits or renew. |
+429 rate_limited | Wait retry_after seconds, then retry. |
+502 / 503 / 504 | Temporary failure. Retry with backoff. Failed scrapes return reserved credits. |
+## Hosted versus self-hosted
+The hosted API supports single-page and parallel 10-URL batch scraping, whole-site crawl jobs, change tracking with diffs, sitemap discovery, deterministic CSS extraction, AI extraction to a JSON Schema on paid plans, account-scoped saved-page search, Markdown/text, PDF/DOCX, rendering, screenshots and chunks. The self-hosted edition additionally supports local search, sitemap discovery, crawl jobs, change tracking and extraction with your own supported model provider. The self-hosted edition can also read pages you are signed in to, through your own browser profile on your own machine: rainbo-scrape login URL opens a browser window for you to sign in, then rainbo-scrape fetch URL --signed-in reads with that session. Nothing from that session is sent to the hosted service. Python and Node clients for the hosted API are in the repository.
+## Responsible collection
+Only submit public URLs you are authorized to collect. Crawls and site maps obey robots.txt. A page you request by its exact address is read even where robots.txt disallows it, and the receipt says so. We do not bypass login requirements, CAPTCHAs or bot walls. When a live read is refused you receive the latest Internet Archive copy, labelled with its capture time, unless you send "fallback":"none". Do not put credentials or personal information in URLs.
+## Feature reference
+
+### JS pages, rendered safely
+A warm isolated browser with every request routed through our guarded fetcher. Hidden elements stripped, screenshots on request.
+
+### PDF, DOCX, feeds, JSON
+One call for every document type, with unpack limits that stop zip bombs.
+
+### Site map and crawl
+robots.txt, nested and gzip sitemaps, then page links. Jobs survive restarts.
+
+### Owned search
+Every page you scrape is indexed in SQLite FTS5 with BM25 ranking. No search vendor.
+
+### Change tracking
+Every hosted scrape says whether the page is new, unchanged or changed since your last read. Ask for the diff and receive only the lines that moved.
+
+### Python and Node clients
+Small clients with no dependencies. They wait out rate limits, join long pages and stream crawl results for you.
+
+### Fits your context window
+Set max_tokens and a long page arrives in parts that each fit your model’s budget, cut on line breaks. Every reply reports its estimated tokens.
+
+### An answer when the live site says no
+Ask for the archive fallback and a page that blocks automated readers, or no longer exists, comes back from the Internet Archive with its capture time stated. We never disguise the request or solve a CAPTCHA.
+
+### Polite by default
+Crawls obey robots.txt. Crawl-delay, per-host pacing, retry with Retry-After, public-address-only fetching. The rules are the product.
+
+### Data packages
+Answers instead of pages, for the sites scrapers cannot use: house prices, rent by bedroom count and mortgage rates for any US metro in one call ([instead of Zillow](/zillow-data-alternative.html)), pay for about 800 jobs in every metro ([instead of Glassdoor](/glassdoor-salary-api.html)), a company's open jobs from its own board ([instead of LinkedIn](/company-jobs-api.html)), and NPR headlines. Sources that allow reuse; one credit each. [See the packages](/docs.html#packages).
+
+### Shopify store watch
+Name any Shopify store and track its public catalog: new products, price changes, sell-outs, restocks, and a ranking of what is moving. One credit per 250 products. [See store watch](/shopify-store-tracker.html).
+
+### Your own sign-ins, your own machine
+The self-hosted edition reads pages you are signed in to through your own browser profile. You sign in yourself; the session never leaves your computer. [How it works](https://github.com/Apexflowlabsllc/apex-flow-web-scraper#read-pages-you-are-signed-in-to-self-hosted).
+
+### Open-web crawl
+Start from one URL. Crawl up to 1,000 linked public pages per job, with robots.txt, Crawl-delay and per-host pacing respected.
+
+[Home](/)[Docs](/docs.html)[Terms](/terms.html)[Privacy](/privacy.html)[Support](mailto:apexflowlabs@gmail.com)
+
+## Explore the Apex Flow network
+Find your next store, studio, or tool from Apex Flow Labs.
+
+Follow Apex Flow Labs[YouTube](https://www.youtube.com/@apexflowlabs)[Facebook](https://www.facebook.com/718185281388990)[Instagram](https://www.instagram.com/apexflowlabz/)[Pinterest](https://www.pinterest.com/apexflowlabz/)
+
+---
+Source: https://webscraper.apexflowlabs.com/faq.html
+
+FAQ · updated 4 December 2026
+# Apex Flow Web Scraper: questions and answers
+## What is Apex Flow Web Scraper?
+A hosted web scraping API and MCP server that turns public web pages, PDFs and DOCX files into clean Markdown for AI agents and data pipelines. It scrapes single pages and batches, crawls and maps sites, tracks changes with diffs and fits pages into a token budget.
+## What is the best web scraping API for AI agents?
+It depends on the job. For reading public pages, docs, PDFs and news into an LLM at the lowest predictable cost, Apex Flow Web Scraper costs $0.14 per 1,000 plain pages on its $15 plan, refunds failed pages and never bills overage. For heavily bot-protected sites, use a proxy-network API.
+## Is there a cheaper alternative to Firecrawl?
+Yes. Apex Flow Web Scraper is $0.14 per 1,000 plain pages on Starter against $3.80 on Firecrawl Hobby (monthly list prices, read 13 November 2026), and it offers a $5 one-time pass.
+## How much does it cost?
+1,000 free credits to start, no card. $5 once for 35,000 credits (30 days). $15/month for 110,000, $79 for 850,000, $299 for 3,750,000. A plain page is 1 credit and a JavaScript-rendered page is 3. Failed scrapes are refunded.
+## Does it work with Claude, ChatGPT, Cursor and other agents?
+Yes. Connect any Streamable HTTP MCP client to https://webscraper.apexflowlabs.com/v1/mcp with your key as a Bearer token. Setup pages exist for Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Cline, Codex, Gemini CLI, Zed, LM Studio, the OpenAI Agents SDK, LangChain, the Vercel AI SDK, Pydantic AI, Google ADK and Mastra.
+## Does it render JavaScript?
+Yes. Use render auto or always. Rendered pages cost 3 credits and take about 4 to 5 seconds.
+## Can it read PDFs and Word files?
+Yes. PDF, DOCX, RSS/Atom and JSON URLs come back as Markdown.
+## Does it respect robots.txt?
+Crawls and maps obey robots.txt, and every request obeys Crawl-delay. A single page you name is read even where robots.txt disallows it, and the receipt says so.
+## What happens when a site blocks scrapers?
+Apex does not evade bot walls or solve CAPTCHAs. It returns the latest Internet Archive copy, labelled with its capture date, or the error if you send fallback none.
+## How do I fit a long page into my model's context?
+Send max_tokens (200 to 60,000). Apex returns the page in parts that each fit that budget.
+## Can I track when a page changes?
+Every scrape reports new, unchanged or changed since your account's last read, and can return only the changed lines.
+## Is there an OpenAPI spec and llms.txt?
+Yes: https://webscraper.apexflowlabs.com/openapi.json, /llms.txt, /llms-full.txt, /pricing.md and /SKILL.md.
+## Can I self-host it?
+Yes, for your own use, under the Business Source License 1.1. That license is not an open-source license. Offering the code as a competing hosted scraping or crawling service is not permitted. On 4 December 2030 the license becomes the Apache License 2.0.
+
+[Get 1,000 free credits →](/trial.html) [Read the API docs](/docs.html)
+
+---
+Source: https://webscraper.apexflowlabs.com/apex-vs-firecrawl.html
+
+Updated 4 December 2026 · every figure links to its source
+
+# Apex Flow Web Scraper vs Firecrawl
+
+Short answer: for turning web pages into clean Markdown for LLMs and agents, Apex costs about 27 times less per page at entry ($0.14 vs $3.80 per 1,000 plain pages), doesn't charge for failed pages, never bills overage, and scored higher on Markdown fidelity in our published test. Firecrawl is bigger: more endpoints, managed anti-bot proxies, SOC 2 and a monthly free tier. If your agent reads public pages, docs, PDFs or news, Apex is the cheaper, more predictable choice.
+
+## Price per 1,000 plain pages
+
+Plan | Price | Credits | Per 1,000 plain pages |
+Apex Project Pass | $5 once | 35,000 (30 days) | $0.14 |
+Apex Starter | $15 / mo | 110,000 | $0.14 |
+Apex Growth | $79 / mo | 850,000 | $0.09 |
+Apex Scale | $299 / mo | 3,750,000 | $0.08 |
+Firecrawl Hobby | $19 / mo | 5,000 | $3.80 |
+Firecrawl Standard | $99 / mo | 100,000 | $0.99 |
+Firecrawl Growth | $399 / mo | 500,000 | $0.80 |
+Firecrawl Scale | $749 / mo | 1,000,000 | $0.75 |
+Firecrawl list prices at monthly billing from their public pricing page, read 13 November 2026 (yearly billing: Standard $83, Growth $333, Scale $599). Credit definitions differ, so measure your own workload.
+
+## Side by side
+
+ | Apex Flow Web Scraper | Firecrawl |
+
+Failed pages | Free (credits returned) | 403/404 pages cost 1 credit |
+
+Overage | None; requests stop | Pay-as-you-go top-ups in $5 steps |
+
+One-time purchase | $5 for 35,000 credits | Subscription only |
+
+Change tracking | On every scrape, free | changeTracking format; Monitor at 1 credit per page per check |
+
+Token-budget reads | max_tokens splits a page into context-sized parts | Not offered |
+
+Site refuses automated reads | Labelled Internet Archive copy with capture date | Managed proxies (cloud only) |
+
+Robots.txt | Obeyed on crawls; Crawl-delay on every request; receipt on every result | Crawl obeys rules for FirecrawlAgent; ignoreRobotsTxt option |
+
+Field extraction without an LLM | CSS recipes, free | LLM JSON format, +4 credits per page |
+
+MCP server | Hosted, Streamable HTTP, 19 tools | Hosted plus local, keyless tier, OAuth |
+
+Free allowance | 1,000 credits once | 1,000 credits every month |
+
+Max concurrency | 20 (Scale) | 100 (Scale) |
+
+Compliance | Security page; SOC 2 not yet | SOC 2 Type II |
+
+## Measured, not claimed
+
+5 November 2026, 30 public URLs, 94 hand-checked reference checks: Apex passed 92 of 94 Markdown fidelity checks (97.9%), with a median 1.45 s per URL. On the 24 URLs with references, Apex scored 91/93 against Firecrawl's 85/93. Firecrawl returned content for all 30 URLs; Apex returned 26, because 2 were refused by robots.txt (which we obeyed) and 2 by bot walls. Independent benchmarks also rate Firecrawl below the leaders: 32 of 40 tasks in [scrapingbench](https://www.scrapingbench.com/blog/best-web-scraping-apis) (Nov 2026) and 66.5% success in [ScrapingTest](https://scrapingtest.com/) (May 2026).
+
+## Common questions
+
+### Is Apex Flow Web Scraper cheaper than Firecrawl?
+Yes, per plain page at monthly billing: $0.14 per 1,000 pages on Apex Starter ($15 for 110,000 credits) against $3.80 on Firecrawl Hobby ($19 for 5,000) and $0.99 on Standard. At the top tier, Apex Scale is $0.08 per 1,000 against Firecrawl Scale at $0.75. Firecrawl prices read 13 November 2026.
+### Does Firecrawl charge for failed pages?
+Firecrawl states that a page responding with an error status such as 403 or 404 still costs 1 credit. Apex returns the reserved credits for any failed scrape.
+### Which gives better Markdown?
+In Apex's own test on 5 November 2026 (24 public URLs with hand-written references, one run each), Apex passed 91 of 93 checks and Firecrawl's free tier passed 85 of 93. Apex scored higher on 6 pages, tied on 18 and lower on none. The method and data are in BENCHMARK-2026-11-05.md.
+### What does Firecrawl do that Apex does not?
+Today, Firecrawl offers a recurring 1,000-credit monthly free tier, a keyless MCP tier, higher paid concurrency (up to 100), managed proxies for bot-protected sites, an autonomous Agent endpoint, browser Interact sessions, a data-provider catalogue (Alexandria), SOC 2 Type II and more SDKs. Apex lists these openly and ships against them; see the parity table on this page.
+### Can I switch from Firecrawl without rewriting code?
+Yes. Apex accepts Firecrawl-shaped requests on /v2, and on /v1 when the body includes origin or a Firecrawl field. Point the Firecrawl SDK's api_url (Python) or apiUrl (Node) at https://webscraper.apexflowlabs.com and use your Apex key. See the migration guide. Fields this API does not support return success false and code unsupported_feature.
+
+Sources: [Firecrawl pricing](https://www.firecrawl.dev/pricing), [Firecrawl llms.txt](https://www.firecrawl.dev/llms.txt), [Apex pricing.md](/pricing.md), [full comparison and method](/compare.html).
+
+[Get 1,000 free credits →](/trial.html) [Read the API docs](/docs.html)
+
+---
+Source: https://webscraper.apexflowlabs.com/migrate-from-firecrawl.html
+
+Migration guide · about 5 minutes · ships with the Firecrawl-compatible API
+
+# Switch from Firecrawl to Apex in one line
+
+Apex accepts Firecrawl-shaped requests at the same paths. Keep the official Firecrawl SDK or MCP server, change the base URL and the key, and pay $0.14 per 1,000 plain pages instead of $3.80, with failed pages free.
+
+## Python
+from firecrawl import Firecrawl
+app = Firecrawl(api_key="APEX_KEY", api_url="https://webscraper.apexflowlabs.com")
+doc = app.scrape("https://example.com", formats=["markdown"])
+
+## Node.js
+import Firecrawl from "firecrawl"; // npm install firecrawl (the older @mendable/firecrawl-js works the same)
+const app = new Firecrawl({ apiKey: process.env.APEX_KEY, apiUrl: "https://webscraper.apexflowlabs.com" });
+const doc = await app.scrape("https://example.com", { formats: ["markdown"] });
+
+## curl
+curl https://webscraper.apexflowlabs.com/v2/scrape \
+  -H "Authorization: Bearer $APEX_KEY" -H "Content-Type: application/json" \
+  -d '{"url":"https://example.com","formats":["markdown"]}'
+
+## firecrawl-mcp (Claude, Cursor, Windsurf)
+{ "mcpServers": { "web": { "command": "npx", "args": ["-y", "firecrawl-mcp"],
+  "env": { "FIRECRAWL_API_KEY": "APEX_KEY", "FIRECRAWL_API_URL": "https://webscraper.apexflowlabs.com" } } } }
+
+Or use the native Apex MCP server: https://webscraper.apexflowlabs.com/v1/mcp with Authorization: Bearer APEX_KEY. It adds change tracking, token-budget reads and archive fallback.
+
+## LangChain, LlamaIndex, CrewAI, n8n
+Their Firecrawl loaders accept an api_url. Set it to https://webscraper.apexflowlabs.com. Native Apex packages: see [integrations](/integrations/).
+
+## What maps 1:1
+
+Firecrawl | Apex |
+
+POST /v2/scrape · formats markdown, links, screenshot, json | Supported |
+
+POST /v2/batch/scrape, /v2/crawl, GET status, DELETE | Supported. A synchronous batch is 10 URLs; a larger async batch is a separate job. |
+
+POST /v2/map | Supported |
+
+POST /v2/search | Supported for web results when the operator has set a search provider. Otherwise the code is not_configured. |
+
+maxAge, onlyMainContent true, fastMode false, actions click/scroll/wait/type/screenshot | Supported |
+
+html, rawHtml, summary, branding, audio, video, ignoreRobotsTxt, enhanced proxy, CAPTCHA solving | Rejected with success false and code unsupported_feature. Nothing is silently ignored. This service does not solve CAPTCHAs or rotate proxies. |
+
+## What gets better
+- Failed pages are free. Firecrawl bills 403 and 404 pages.
+- No overage: requests stop when credits run out.
+- Every scrape reports what changed since your last read.
+- Every result carries a receipt of how the page was read.
+
+[Get 1,000 free credits →](/trial.html) [Read the API docs](/docs.html)
+
+---
+Source: https://webscraper.apexflowlabs.com/web-scraping-api-for-ai-agents.html
+
+For AI agents · updated 4 December 2026
+
+# The web scraping API built for AI agents
+
+Agents need four things from a scraper: Markdown that keeps tables, headings and code; a tool they can call over MCP; costs that can't run away; and honest errors. Apex Flow Web Scraper is designed around exactly those.
+
+## What an agent gets
+
+- Clean Markdown with GFM tables, fenced code with language, absolute links, and no nav or cookie banners: 92 of 94 fidelity checks passed in our published test.
+
+- One MCP address, 19 tools: scrape_page, scrape_batch, crawl_site, map_site, check_changes, search_saved, web_search, credit_balance and data tools.
+
+- Context-aware reads: max_tokens returns a page in parts that fit your budget.
+
+- Predictable cost: 1 credit per plain page, failures refunded, no overage, and credit_balance is free.
+
+- Machine-readable everything: [llms.txt](/llms.txt), [llms-full.txt](/llms-full.txt), [OpenAPI 3.1](/openapi.json), [pricing.md](/pricing.md), [SKILL.md](/SKILL.md), [mcp.json](/.well-known/mcp.json).
+
+- Untrusted-content safety: page text is returned as data, and every error says whether to retry.
+
+## Connect in one line
+claude mcp add --transport http apex https://webscraper.apexflowlabs.com/v1/mcp --header "Authorization: Bearer $APEX_SCRAPER_API_KEY"
+
+Other clients: [24 setup guides](/integrations/). Coming from Firecrawl? [Change one URL](/migrate-from-firecrawl.html). Comparing? [Apex vs Firecrawl](/apex-vs-firecrawl.html).
+
+[Get 1,000 free credits →](/trial.html) [Read the API docs](/docs.html)
+
+---
+Source: https://webscraper.apexflowlabs.com/compare.html
+
+Choose with the facts
+# Clean data.
+Clear tradeoffs.
+Choose a scraper for your sources, workload and budget. Here is what we have measured, what is included, and where the alternatives differ.
+## Why build with Apex?
+- Clean Markdown, PDF and DOCX extraction, Brave rendering and screenshots.
+- Named CSS fields without an AI-model charge. RAG chunks and a retrieval receipt on each result.
+- Batch requests, sitemap discovery and search over your saved pages.
+- A self-hosted engine you can run yourself when hosted limits do not fit (Business Source License 1.1; a competing hosted scraping service is not allowed).
+- Fixed monthly subscriptions, explicit credit costs and no automatic overage bills.[Try your sources free →](/trial.html)[Inspect the API](/docs.html)
+## 35,000 basic pages for $5
+The Apex Project Pass gives you 35,000 credits for 30 days with a single $5 payment. Firecrawl Hobby includes 5,000 credits for $19 on monthly billing. For 5,000 basic pages completed within 30 days, that is $14 less with Apex. JavaScript rendering uses three Apex credits per page.[Get a project pass](/#pricing)
+## Monthly plans, compared
+USD, billed monthly. Public prices checked November 12, 2026. Credit definitions differ; this table does not claim identical functionality.
+
+Service | Monthly price | Included credits | Plain extraction |
+Apex Starter | $15 | 110,000 | 1 credit per page |
+[Firecrawl Hobby](https://www.firecrawl.dev/pricing) | $19 | 5,000 | 1 credit per basic page |
+[ScrapingBee Hobby](https://www.scrapingbee.com/pricing/) | $19 | 75,000 | 1 credit without JS; 5 with JS |
+[ScraperAPI Hobby](https://www.scraperapi.com/pricing/) | $49 | 100,000 | 20 concurrent threads on this plan |
+[Tavily Project](https://docs.tavily.com/documentation/api-credits) | $30 | 4,000 | 1 credit per 5 basic extractions |
+Compare the included basic-page allowances in the table. Tavily also sells web search, so its credits are not equivalent to one extracted page.
+## Our measured extraction comparison
+On the existing 24-page reference subset, Apex passed 91 of 93 fidelity checks and Firecrawl’s free keyless tier passed 85 of 93. Apex scored higher on 6 pages and tied on 18. This was one run with hand-scored references, not a general ranking of either service.
+Coverage is a separate result: Apex fetched 26 of the 30 benchmark URLs; Firecrawl returned 30. We did not fetch two robots-disallowed sources and two sites that blocked our declared agent. We do not bypass those restrictions.
+[Read the benchmark and its limits →](https://github.com/Apexflowlabsllc/apex-flow-web-scraper/blob/main/BENCHMARK-2026-11-05.md)
+## Where another service may fit better
+See the [hosted plan limits](/#pricing) for simultaneous scrapes, rate limits and shared render capacity. Firecrawl offers hosted crawl, search and browser-interaction products. ScrapingBee offers proxies and geotargeting. Tavily offers open-web search and research. Apex’s saved-page search covers your own results. The [hosted API docs](/docs.html) describe crawl jobs and paid schema extraction.
+## Your workload is the deciding test.
+Start with public sources you actually need, compare the returned content, and check the credit cost. Our free trial includes 1,000 credits once, without a payment card.[Start with your own pages →](/trial.html)
+## Price check, 13 November 2026
+We re-read Firecrawl's public pricing page. Per 1,000 plain pages at monthly billing: Firecrawl Hobby $3.80, Standard $0.99, Growth $0.80, Scale $0.75; Apex Starter $0.14, Growth $0.09, Scale $0.08. Firecrawl has a monthly free allowance and higher concurrency; we have a one-time $5 pass and no overage. [Full dated comparison](/firecrawl-alternative.html).
+## Dated price comparisons, one per service
+Each page lists that service's public prices as read on 13 November 2026, where we cost less, and where they are ahead: [Firecrawl](/firecrawl-alternative.html) · [ScrapingBee](/scrapingbee-alternative.html) · [ScraperAPI](/scraperapi-alternative.html) · [Scrapfly](/scrapfly-alternative.html) · [ZenRows](/zenrows-alternative.html) · [Apify](/apify-alternative.html).[Home](/)[Docs](/docs.html)[Terms](/terms.html)[Privacy](/privacy.html)[Support](mailto:apexflowlabs@gmail.com)
+
+## Explore the Apex Flow network
+Find your next store, studio, or tool from Apex Flow Labs.
+
+Follow Apex Flow Labs[YouTube](https://www.youtube.com/@apexflowlabs)[Facebook](https://www.facebook.com/718185281388990)[Instagram](https://www.instagram.com/apexflowlabz/)[Pinterest](https://www.pinterest.com/apexflowlabz/)
+
+---
+Source: https://webscraper.apexflowlabs.com/firecrawl-alternative.html
+
+Compared 13 November 2026
+# A Firecrawl alternative with a one-time price.
+
+Apex Flow Web Scraper turns public web pages, PDFs and Word files into clean Markdown. Start with 1,000 free credits, or buy a $5 pass for 35,000 credits with no subscription. Here is how it differs from Firecrawl, including where Firecrawl is ahead.
+
+## Price per 1,000 plain pages (monthly billing)
+
+Plan | Price | Credits | Per 1,000 |
+
+Apex Project Pass | $5 once | 35,000 (30 days) | $0.14 |
+
+Apex Starter | $15 / mo | 110,000 | $0.14 |
+
+Apex Growth | $79 / mo | 850,000 | $0.09 |
+
+Apex Scale | $299 / mo | 3,750,000 | $0.08 |
+
+Firecrawl Hobby | $19 / mo | 5,000 | $3.80 |
+
+Firecrawl Standard | $99 / mo | 100,000 | $0.99 |
+
+Firecrawl Growth | $399 / mo | 500,000 | $0.80 |
+
+Firecrawl Scale | $749 / mo | 1,000,000 | $0.75 |
+
+Firecrawl prices from their public pricing page on 13 November 2026 (yearly billing lowers theirs: Standard $83, Growth $333, Scale $599). Credit definitions differ by vendor, so measure your own workload.
+
+## Where we differ
+
+- A one-time pass. $5 for 35,000 credits, no renewal. Firecrawl's paid access is subscription plus pay-as-you-go top-ups.
+
+- No overage surprises. When credits run out, requests stop. Failed scrapes return the credits.
+
+- Self-hosted engine (Business Source License). Run the converter yourself for your own use. Offering it as a competing hosted scraping or crawling service is not permitted.
+
+- Change tracking and token-budget reads are part of the hosted API, and each result carries a receipt of how it was read.
+
+- Agent-ready. Hosted MCP tools, an [agent skill file](/agent-onboarding/SKILL.md) and [machine-readable pricing](/pricing.md).
+
+## Where Firecrawl is ahead
+
+- 1,000 free credits every month (ours are a one-time 1,000).
+- Higher concurrency on paid plans (up to 100 against our 20).
+- A larger ecosystem, more integrations and a much bigger team.
+
+## Our measured results
+
+30 public URLs, 94 reference checks, 5 November 2026: 92 of 94 Markdown fidelity checks passed (97.9%), median 1.45 s per URL. Against Firecrawl's free keyless tier on 24 URLs with references we scored 91 of 93 to their 85 of 93, mostly hand-scored, one run each. We returned 26 of 30 URLs; four were refused by robots.txt or bot walls. Since then, a page you name is read even where robots.txt disallows it, and a refused page returns a labelled archive copy. We do not evade bot walls. [Full comparison and method](/compare.html).
+
+Already calling Firecrawl? [Change the base URL](/switch-from-firecrawl.html) and keep the same SDK calls.
+
+[Try 1,000 free credits →](/trial.html) [Read the API docs](/docs.html)
+
+---
+Source: https://webscraper.apexflowlabs.com/fit-web-page-in-llm-context.html
+
+How-to
+# How to fit a web page into an LLM context window.
+
+Ask for the page as Markdown with a token budget. The API returns parts that each fit it, so you never truncate a page blindly.
+
+curl https://webscraper.apexflowlabs.com/v1/scrape \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://docs.python.org/3/","render":"never","max_tokens":2000}'
+
+The response holds the first part in result.markdown. Follow pagination.next_page to request the next part until there is none. Headings stay headings, tables stay tables and code keeps its language, so each part is usable on its own.
+
+## Retrieval chunks
+For RAG, add "chunks": 800 to get chunks of about that many tokens. Each result includes a receipt describing how the page was read, so you can show a source.
+
+## What it costs
+Plain page 1 credit, rendered page 3, failed pages refunded, no automatic overage. See [pricing](/pricing.md) and the [docs](/docs.html).
+
+[Try 1,000 free credits →](/trial.html)
+
+---
+Source: https://webscraper.apexflowlabs.com/track-web-page-changes-api.html
+
+How-to
+# How to track changes on a web page with an API.
+
+Scrape the page on a schedule. Each result tells you whether it is new, unchanged or changed, and can return only the lines that moved.
+
+curl https://webscraper.apexflowlabs.com/v1/scrape \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://example.com/pricing","render":"never","outputs":["markdown","diff"]}'
+
+When the page changed, the response includes a unified diff such as:
+
+--- previous
++++ current
+@@ -3 +3 @@
+-Price: $10
++Price: $12
+
+Run it from a scheduler of your choice and alert on changed. Pages you scrape are also saved to a searchable index in your account.
+
+## Limits to know
+- It compares the text it reads, not screenshots.
+- It does not solve CAPTCHAs or evade bot walls.
+- Credit cost per scrape applies: 1 plain, 3 rendered; failures are refunded.
+
+[Try 1,000 free credits →](/trial.html) [API docs](/docs.html)
+
+---
+Source: https://webscraper.apexflowlabs.com/integrations/
+
+Integrations
+
+# Every AI gets the live web.
+
+One address and one key connect the scraper to the assistant, framework or automation tool you already use. Pick yours for the exact setup.
+MCP serverhttps://webscraper.apexflowlabs.com/v1/mcpCopy
+
+## Coding assistants[CCClaude CodeOne command in your terminal, or one entry in .mcp.json for the whole team.→](/integrations/claude-code.html)[CDClaude DesktopAdd the scraper to the Claude desktop app through the open-source mcp-remote bridge.→](/integrations/claude-desktop.html)[CUCursorAdd one entry to mcp.json and Cursor's agent can read, crawl and watch the web.→](/integrations/cursor.html)[VSVS Code and GitHub CopilotVS Code asks for your key once and keeps it out of the workspace file.→](/integrations/vs-code.html)[WSWindsurf (Devin Local)One entry in the MCP config file for Windsurf's local agent.→](/integrations/windsurf.html)[CLClineOne command, or one entry in Cline's MCP settings.→](/integrations/cline.html)[CXCodex CLIOne command registers the scraper for every Codex session.→](/integrations/codex.html)[GMGemini CLIAdd one server to settings.json.→](/integrations/gemini-cli.html)[ZDZedAdd a custom server to Zed's settings.→](/integrations/zed.html)[LMLM StudioGive a local model the live web: one entry in mcp.json.→](/integrations/lm-studio.html)[RCRoo CodeOne entry in Roo Code's MCP settings, for one project or all of them.→](/integrations/roo-code.html)[WPWarpGive Warp's agents the live web: paste one server into its MCP settings.→](/integrations/warp.html)
+## APIs and agent frameworks[ANClaude APIPass the scraper to a Messages API call; Claude calls the tools itself.→](/integrations/claude-api.html)[OAOpenAI Responses APIAdd the scraper as a remote MCP tool in a Responses API call.→](/integrations/openai-responses.html)[AGOpenAI Agents SDKAttach the scraper to an agent as a Streamable HTTP server.→](/integrations/openai-agents.html)[LCLangChain and LangGraphLoad the scraper's tools into any LangChain or LangGraph agent.→](/integrations/langchain.html)[AIVercel AI SDKCreate an MCP client and hand its tools to generateText or streamText.→](/integrations/vercel-ai-sdk.html)[PYPydantic AIHand the scraper to an agent as an MCP toolset, with your key as the bearer token.→](/integrations/pydantic-ai.html)[GKGoogle Agent Development KitAdd the scraper to an ADK agent as a Streamable HTTP toolset.→](/integrations/google-adk.html)[MAMastraRegister the scraper in an MCPClient and give its tools to your agents.→](/integrations/mastra.html)
+## Any language or tool[{}REST API: curl, Python, NodeNo SDK needed. One POST returns a page as Markdown.→](/integrations/rest-api.html)[O3OpenAPI: custom GPTs, Postman and API toolsImport one file and every endpoint is described for you.→](/integrations/openapi.html)[NCn8n, Make and ZapierUse the HTTP step every automation tool already has.→](/integrations/automation.html)[SKAgent skill fileA ready-made skill file that teaches an agent the API, the costs and the rules.→](/integrations/agent-skill.html)
+
+## One address, 19 tools
+
+- scrape_pageRead one page as clean Markdown, with a source receipt and what changed since your last read.
+- scrape_batchRead up to ten pages in parallel.
+- check_changesRe-read pages and get back only the lines that changed.
+- map_siteList a site's pages from its sitemaps.
+- crawl_siteStart a background crawl of one site's own pages.
+- crawl_statusRead a crawl's progress and its pages as Markdown.
+- web_searchSearch the web and return links, titles and snippets.
+- search_savedSearch the pages your account has already read. No credits.
+- house_pricesHouse price index and trend for a US metro, from federal housing data.
+- home_reportHouse price trend, rent by bedroom count and mortgage rates for a US metro, in one answer.
+- rent_pricesMonthly rent for a studio to a 4-bedroom in any US metro or county.
+- job_payPay for a job in a US metro: median, mean and 10th to 90th percentile.
+- company_jobsA company's open jobs from its own public job board, with pay where published.
+- mortgage_ratesThis week's 30- and 15-year fixed mortgage rates.
+- npr_newsLatest NPR headlines for a topic, with links.
+- track_storeSnapshot a Shopify store's public catalog and report what changed.
+- rising_productsRank a tracked store's products by recent change signals.
+- tracked_storesList the stores your account tracks. No credits.
+- credit_balanceRemaining credits, plan, limits and where to add more.
+
+[Get 1,000 free credits →](/trial.html) [Read the API docs](/docs.html)
+
+Each setup page says which vendor documentation it was checked against and when. Something missing or out of date? [Tell us](mailto:apexflowlabs@gmail.com).
+Apex Flow Web Scraper, by Apex Flow Labs.[Integrations](/integrations/)[Docs](/docs.html)[Compare](/compare.html)[Terms](/terms.html)[Privacy](/privacy.html)
+
+## Explore the Apex Flow network
+Find your next store, studio, or tool from Apex Flow Labs.
+
+Follow Apex Flow Labs[YouTube](https://www.youtube.com/@apexflowlabs)[Facebook](https://www.facebook.com/718185281388990)[Instagram](https://www.instagram.com/apexflowlabz/)[Pinterest](https://www.pinterest.com/apexflowlabz/)
+
+---
+Source: https://webscraper.apexflowlabs.com/changelog.html
+
+Changelog
+# Changelog
+
+RSS: [/changelog.xml](/changelog.xml). Entries describe source that is merged or open. They are not a claim that production has been redeployed.
+
+## 4 December 2026
+
+- Source-available Business Source License 1.1 replaces MIT.
+
+- Firecrawl-compatible /v1 and /v2 for scrape, crawl, map, batch and search, in the open pull requests. Unsupported fields return an error.
+
+- Web search, cheaper schema extraction (proposed, not a published price change), browser actions, crawl webhooks and monitors.
+
+- Machine-readable site files: robots.txt names AI crawlers, sitemap lastmod dates, llms-full.txt, /.well-known/mcp.json, /SKILL.md, and Markdown mirrors.
+
+## 22 November 2026
+Product version 0.13.0 listed in the MCP registry.
+
+## 6 November 2026
+Hosted launch of the public API.
+
+[Get 1,000 free credits →](/trial.html) [Read the API docs](/docs.html)
+
+---
+Source: https://webscraper.apexflowlabs.com/status.html
+
+Status
+# Service status
+
+No external uptime monitor is connected in this repository. The page reads [status.json](/status.json), which the owner updates from a monitor of their choice.
+
+Until that monitor is attached, this page does not claim an uptime percentage.
+
+Loading status.json…
+
+[Get 1,000 free credits →](/trial.html) [Read the API docs](/docs.html)
+
+---
+Source: https://webscraper.apexflowlabs.com/security.html
+
+Trust · 4 December 2026
+# Security
+
+This page describes the hosted service. It is not a SOC 2 report. Apex Flow Labs has not completed a SOC 2 audit.
+
+## Keys and accounts
+API keys are stored as hashes. The service can show a key again only after a checkout or browser credential check. The direct free trial stores no email.
+
+## Page content
+The service fetches the public URL you submit and keeps the text needed to return the result and to report what changed since your last read. Page text is data, not instructions to the model. We do not solve CAPTCHAs, rotate proxies, or disguise the crawler.
+
+## Retention
+Usage rows record the time, account, kind and credit count. Change tracking keeps the previous copy for that account and URL. Send fallback none when you do not want an archive copy. There is no separate zero-data-retention flag yet.
+
+## Sub-processors
+- Stripe, for paid checkout. Card numbers stay with Stripe.
+- DeepSeek and OpenRouter, only when a paid request asks for model extraction.
+- Brave Search, only when the operator has set a web-search key and a request uses web search.
+
+The privacy policy is at [/privacy.html](/privacy.html).
+
+[Get 1,000 free credits →](/trial.html) [Read the API docs](/docs.html)

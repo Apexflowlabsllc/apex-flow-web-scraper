@@ -1,0 +1,69 @@
+[Integrations](/integrations/) / Coding assistants
+
+# Web scraping for Codex CLI.
+
+One command registers the scraper for every Codex session. Your assistant gets 19 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
+
+-
+### Get a key
+1,000 free credits, no card, no email. [Open the free trial](/trial.html), save the key, and put it in an environment variable named APEX_SCRAPER_API_KEY.
+
+-
+### Add the server from your terminalCopy
+codex mcp add apex-scraper --url https://webscraper.apexflowlabs.com/v1/mcp \
+  --bearer-token-env-var APEX_SCRAPER_API_KEY
+-
+### Or add this to ~/.codex/config.tomlCopy
+[mcp_servers.apex-scraper]
+url = "https://webscraper.apexflowlabs.com/v1/mcp"
+bearer_token_env_var = "APEX_SCRAPER_API_KEY"
+
+-
+### Try it
+- Read https://example.com/pricing and list the plans as a table.
+- Map docs.example.com, then read the five pages about authentication.
+- Check these three pages again and show me only what changed.
+- What has the house price trend been in Sacramento, CA over five years?
+
+Codex reads the key from the APEX_SCRAPER_API_KEY environment variable each time it connects.
+
+Checked against [the Codex CLI documentation](https://developers.openai.com/codex/config-reference) on 21 November 2026. If your version differs, follow its documentation and use the address and header shown here.
+
+## What your assistant can do
+
+Tool | What it does |
+scrape_page | Read one page as clean Markdown, with a source receipt and what changed since your last read. |
+scrape_batch | Read up to ten pages in parallel. |
+check_changes | Re-read pages and get back only the lines that changed. |
+map_site | List a site's pages from its sitemaps. |
+crawl_site | Start a background crawl of one site's own pages. |
+crawl_status | Read a crawl's progress and its pages as Markdown. |
+web_search | Search the web and return links, titles and snippets. |
+search_saved | Search the pages your account has already read. No credits. |
+house_prices | House price index and trend for a US metro, from federal housing data. |
+home_report | House price trend, rent by bedroom count and mortgage rates for a US metro, in one answer. |
+rent_prices | Monthly rent for a studio to a 4-bedroom in any US metro or county. |
+job_pay | Pay for a job in a US metro: median, mean and 10th to 90th percentile. |
+company_jobs | A company's open jobs from its own public job board, with pay where published. |
+mortgage_rates | This week's 30- and 15-year fixed mortgage rates. |
+npr_news | Latest NPR headlines for a topic, with links. |
+track_store | Snapshot a Shopify store's public catalog and report what changed. |
+rising_products | Rank a tracked store's products by recent change signals. |
+tracked_stores | List the stores your account tracks. No credits. |
+credit_balance | Remaining credits, plan, limits and where to add more. |
+
+## QuestionsWhat does it cost?
+A plain page is 1 credit and a rendered page is 3. The free trial is 1,000 credits once, with no card. After that it is $5 once for 35,000 credits or $15 a month for 110,000. Failed pages return their credits and there are no automatic overage charges.Where do I get the key?
+At webscraper.apexflowlabs.com/trial.html. The key is shown once in your browser, so save it in a password manager and put it in an environment variable or your tool's secret store.What will it not do?
+It does not solve CAPTCHAs, rotate proxies or disguise requests. Crawls obey robots.txt and Crawl-delay. A page that refuses a live read comes back as a dated Internet Archive copy, labelled as such.
+
+[Get 1,000 free credits →](/trial.html) [Read the API docs](/docs.html)
+
+## Other ways to connect
+[Claude Code](/integrations/claude-code.html)[Claude Desktop](/integrations/claude-desktop.html)[Cursor](/integrations/cursor.html)[VS Code and GitHub Copilot](/integrations/vs-code.html)[Windsurf (Devin Local)](/integrations/windsurf.html)[Cline](/integrations/cline.html)[Gemini CLI](/integrations/gemini-cli.html)[Zed](/integrations/zed.html)[LM Studio](/integrations/lm-studio.html)[Roo Code](/integrations/roo-code.html)[Warp](/integrations/warp.html)[Claude API](/integrations/claude-api.html)[OpenAI Responses API](/integrations/openai-responses.html)[OpenAI Agents SDK](/integrations/openai-agents.html)[LangChain and LangGraph](/integrations/langchain.html)[Vercel AI SDK](/integrations/vercel-ai-sdk.html)[Pydantic AI](/integrations/pydantic-ai.html)[Google Agent Development Kit](/integrations/google-adk.html)[Mastra](/integrations/mastra.html)[REST API: curl, Python, Node](/integrations/rest-api.html)[OpenAPI: custom GPTs, Postman and API tools](/integrations/openapi.html)[n8n, Make and Zapier](/integrations/automation.html)[Agent skill file](/integrations/agent-skill.html)
+Apex Flow Web Scraper, by Apex Flow Labs.[Integrations](/integrations/)[Docs](/docs.html)[Compare](/compare.html)[Terms](/terms.html)[Privacy](/privacy.html)
+
+## Explore the Apex Flow network
+Find your next store, studio, or tool from Apex Flow Labs.
+
+Follow Apex Flow Labs[YouTube](https://www.youtube.com/@apexflowlabs)[Facebook](https://www.facebook.com/718185281388990)[Instagram](https://www.instagram.com/apexflowlabz/)[Pinterest](https://www.pinterest.com/apexflowlabz/)

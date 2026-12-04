@@ -1,0 +1,148 @@
+{
+  "name": "Apex Flow Web Scraper",
+  "description": "Web data for AI agents: scrape any public page, PDF or DOCX into clean Markdown, batch and crawl sites, map URLs, track changes with diffs, fit pages into a token budget, and read labelled archive copies when a site refuses. Failed pages are free.",
+  "homepage": "https://webscraper.apexflowlabs.com",
+  "documentation": "https://webscraper.apexflowlabs.com/docs.html",
+  "llms": "https://webscraper.apexflowlabs.com/llms.txt",
+  "openapi": "https://webscraper.apexflowlabs.com/openapi.json",
+  "pricing": "https://webscraper.apexflowlabs.com/pricing.md",
+  "skill": "https://webscraper.apexflowlabs.com/SKILL.md",
+  "registry": "io.github.Apexflowlabsllc/apex-flow-web-scraper",
+  "remote": {
+    "url": "https://webscraper.apexflowlabs.com/v1/mcp",
+    "transport": "streamable-http",
+    "authentication": {
+      "bearer_methods_supported": [
+        "header"
+      ],
+      "api_key": {
+        "description": "Send your key as `Authorization: Bearer <key>`. Get 1,000 free credits, no card, at https://webscraper.apexflowlabs.com/trial.html",
+        "required": true
+      }
+    }
+  },
+  "firecrawl_compatible": {
+    "api_v1": "https://webscraper.apexflowlabs.com/v1",
+    "api_v2": "https://webscraper.apexflowlabs.com/v2",
+    "tool_aliases": [
+      "firecrawl_scrape",
+      "firecrawl_crawl",
+      "firecrawl_map",
+      "firecrawl_search",
+      "firecrawl_batch_scrape",
+      "firecrawl_check_crawl_status",
+      "firecrawl_check_batch_status",
+      "firecrawl_cancel_crawl"
+    ]
+  },
+  "tools": [
+    {
+      "name": "scrape_page",
+      "description": "Fetch a page and source receipt for 1 or 3 credits. Use outputs=[\"markdown\"] for reading or [\"data\",\"evidence\"] with CSS fields for extraction. The reply's change.status says new, unchanged or changed since your last read; add \"diff\" to out"
+    },
+    {
+      "name": "scrape_batch",
+      "description": "Scrape up to ten public URLs in parallel (six at once on paid plans), returning each status, change status and the remaining balance."
+    },
+    {
+      "name": "check_changes",
+      "description": "Re-read up to ten URLs and return only what changed since this account last read them: a status (new, unchanged, changed) and the changed lines, without the page body. 1 credit per plain page, 3 per rendered page."
+    },
+    {
+      "name": "map_site",
+      "description": "Discover up to 1,000 public sitemap URLs. A nonempty map costs one credit."
+    },
+    {
+      "name": "crawl_site",
+      "description": "Start a background crawl of one site's own pages (up to 10 on the trial, 100 on Pass and Starter, 500 on Growth, 1,000 on Scale). Returns a job id at once; read pages with crawl_status. Each page costs the usual 1 or 3 credits and failed pa"
+    },
+    {
+      "name": "crawl_status",
+      "description": "Read a crawl's progress and its next pages as Markdown. Pass the reply's next_offset as offset to continue; next_offset is null when everything has been read."
+    },
+    {
+      "name": "web_search",
+      "description": "Search the whole web and return result links, titles and snippets for 70 credits. Pass a result url to scrape_page to read it."
+    },
+    {
+      "name": "search_saved",
+      "description": "Search the pages this account has already scraped (latest 100 on the trial, 1,000 on paid plans). Uses no credits."
+    },
+    {
+      "name": "house_prices",
+      "description": "House price index for a US metro such as \"Sacramento, CA\": the latest quarter, one-year and five-year change and a quarterly series, from the Federal Housing Finance Agency (U.S. government, public domain). It is an index, not a dollar pric"
+    },
+    {
+      "name": "home_report",
+      "description": "Everything about housing in a US metro such as \"Sacramento, CA\" in one answer: house price trend with one- and five-year change (FHFA), monthly rent for a studio to a 4-bedroom (HUD FY2026), and this week's 30- and 15-year mortgage rates (F"
+    },
+    {
+      "name": "rent_prices",
+      "description": "Monthly rent for a studio, 1, 2, 3 and 4 bedrooms in any US metro, county or town such as \"Austin, TX\", from HUD Fair Market Rents FY2026 (public domain). One credit."
+    },
+    {
+      "name": "job_pay",
+      "description": "Pay for a job title in a US metro, for example job=\"registered nurse\", region=\"Seattle, WA\": median, mean and 10th to 90th percentile annual pay and how many people hold the job, from the U.S. Bureau of Labor Statistics (May 2024, public do"
+    },
+    {
+      "name": "company_jobs",
+      "description": "A company's open jobs from its own public job board on Greenhouse or Lever, for example company=\"stripe\", query=\"engineer\", location=\"New York\": title, team, location, link and pay where published. One credit; nothing is charged when no boa"
+    },
+    {
+      "name": "mortgage_rates",
+      "description": "This week's national average 30- and 15-year fixed mortgage rates, the rate a year ago and the last 8 weeks, from Freddie Mac's Primary Mortgage Market Survey. One credit."
+    },
+    {
+      "name": "npr_news",
+      "description": "Latest NPR headlines for a topic with summaries and links, from NPR's public feed. One credit. Pass a story link to scrape_page to read it."
+    },
+    {
+      "name": "track_store",
+      "description": "Save a snapshot of a Shopify store's public catalog (every product, price and stock flag) and return what changed since this account's last snapshot of it: new products, price drops and rises, sold out, restocked, variant activity. One cred"
+    },
+    {
+      "name": "rising_products",
+      "description": "Products in a tracked Shopify store ranked by the changes seen between this account's snapshots over the last `days`. A ranking of change signals, not a sales or revenue figure. Needs at least two snapshots taken at different times. Uses no"
+    },
+    {
+      "name": "tracked_stores",
+      "description": "List the Shopify stores this account tracks, with snapshot count, last snapshot time and catalog size. Uses no credits."
+    },
+    {
+      "name": "credit_balance",
+      "description": "Return remaining credits, plan, limits, renewal date, recent daily usage and the link for buying more."
+    },
+    {
+      "name": "firecrawl_scrape",
+      "description": "Firecrawl-compatible scrape. formats may be markdown, links, screenshot, or json. Unsupported formats and actions return an error instead of being dropped. json needs a schema via the HTTP API; this tool returns markdown unless formats says"
+    },
+    {
+      "name": "firecrawl_map",
+      "description": "Firecrawl-compatible map of public URLs from robots.txt, sitemaps, and the start page. sitemap is include, skip, or only."
+    },
+    {
+      "name": "firecrawl_search",
+      "description": "Firecrawl-compatible web search. Costs the hosted web-search price when a provider is configured; otherwise the error code is not_configured. News and image sources are not supported."
+    },
+    {
+      "name": "firecrawl_crawl",
+      "description": "Start a Firecrawl-compatible crawl and poll for up to 8 seconds. If it is still running, call firecrawl_check_crawl_status with the id. Crawls obey robots.txt."
+    },
+    {
+      "name": "firecrawl_check_crawl_status",
+      "description": "Read a Firecrawl-compatible crawl (or the id returned by firecrawl_crawl). status is scraping, completed, failed, or cancelled."
+    },
+    {
+      "name": "firecrawl_cancel_crawl",
+      "description": "Cancel a running Firecrawl-compatible crawl or batch job."
+    },
+    {
+      "name": "firecrawl_batch_scrape",
+      "description": "Start a Firecrawl-compatible batch of up to 10 URLs and poll for up to 8 seconds. Continue with firecrawl_check_batch_status."
+    },
+    {
+      "name": "firecrawl_check_batch_status",
+      "description": "Read a Firecrawl-compatible batch scrape job."
+    }
+  ]
+}

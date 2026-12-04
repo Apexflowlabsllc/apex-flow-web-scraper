@@ -6,7 +6,7 @@
 <link rel="preload" as="image" href="/assets/hero-poster-mobile.webp" media="(max-width: 900px)" fetchpriority="high">
 <title>Apex Flow Web Scraper — web scraper API, URL to clean Markdown</title>
 <meta name="description" content="Apex Flow Web Scraper turns public web pages, PDF or DOCX into clean Markdown for AI and data teams. A hosted API from $15/month, a free 1,000-credit trial, and a self-hosted edition you can run yourself.">
-<link rel="canonical" href="https://webscraper.apexflowlabs.com/"><meta name="theme-color" content="#050d13"><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Apex Flow Web Scraper","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","description":"Web scraper that converts public web pages, PDFs and DOCX files to clean Markdown.","publisher":{"@type":"Organization","name":"Apex Flow Labs"}}</script>
+<link rel="canonical" href="https://webscraper.apexflowlabs.com/"><meta name="theme-color" content="#050d13">
 <style>
 :root{--bg:#050d13;--bg2:#08161f;--card:#0a1a24;--line:#16323e;--ink:#f2fbff;--mute:#9eb9c5;--v:#19d9ee;--p:#38a9ff;--o:#d7f75d;color-scheme:dark}
 *{box-sizing:border-box}html{scroll-behavior:auto}
@@ -205,7 +205,7 @@ nav[aria-label="Primary"]>a:first-child i{flex:none}
 <meta name="twitter:description" content="Apex Flow Web Scraper turns public web pages, PDF or DOCX into clean Markdown for AI and data teams. A hosted API from $15/month, a free 1,000-credit trial, and a self-hosted edition you can run yourself.">
 <meta name="twitter:image" content="https://webscraper.apexflowlabs.com/assets/og-scraper-2026-11-22.jpg">
 <meta name="twitter:image:alt" content="Crawler robots walking across a web page and filling a structured dataset">
-</head>
+<link rel="alternate" type="text/markdown" href="/index.md"><script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://webscraper.apexflowlabs.com/#org","name":"Apex Flow Labs","url":"https://apexflowlabs.com","logo":"https://webscraper.apexflowlabs.com/assets/favicon.svg","sameAs":["https://github.com/Apexflowlabsllc","https://registry.modelcontextprotocol.io/v0/servers?search=io.github.Apexflowlabsllc/apex-flow-web-scraper"]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://webscraper.apexflowlabs.com/#app","name":"Apex Flow Web Scraper","alternateName":["Apex Scraper","Apex Flow Scraper"],"url":"https://webscraper.apexflowlabs.com/","applicationCategory":"DeveloperApplication","applicationSubCategory":"Web scraping API","operatingSystem":"Any (hosted API); Windows, macOS, Linux (self-hosted)","description":"Web scraping API and MCP server for AI agents. Turns public web pages, PDFs and DOCX files into clean Markdown, crawls and maps sites, tracks changes with diffs and fits pages into a token budget. Failed pages are free; no automatic overage.","featureList":["URL to Markdown","JavaScript rendering","Batch scrape","Site crawl","Site map","Change tracking with diffs","Token-budget reads","Internet Archive fallback","CSS field extraction","JSON Schema extraction","Hosted MCP server","OpenAPI 3.1"],"publisher":{"@id":"https://webscraper.apexflowlabs.com/#org"},"offers":[{"@type":"Offer","name":"Free trial","price":"0","priceCurrency":"USD","description":"1,000 credits, no card"},{"@type":"Offer","name":"Project Pass","price":"5","priceCurrency":"USD","description":"35,000 credits, one time, valid 30 days"},{"@type":"Offer","name":"Starter","price":"15","priceCurrency":"USD","priceSpecification":{"@type":"UnitPriceSpecification","price":"15","priceCurrency":"USD","billingDuration":"P1M"},"description":"110,000 credits per month"},{"@type":"Offer","name":"Growth","price":"79","priceCurrency":"USD","description":"850,000 credits per month"},{"@type":"Offer","name":"Scale","price":"299","priceCurrency":"USD","description":"3,750,000 credits per month"}],"softwareHelp":{"@type":"CreativeWork","url":"https://webscraper.apexflowlabs.com/docs.html"}}</script></head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="hero">
@@ -213,11 +213,15 @@ nav[aria-label="Primary"]>a:first-child i{flex:none}
 <div class="hero-art" aria-hidden="true"></div><canvas id="crawl-scene" aria-hidden="true"></canvas><div class="hero-scrim" aria-hidden="true"></div>
 <div class="wrap">
 <nav aria-label="Primary"><a class="logo" href="#"><i aria-hidden="true"></i>APEX FLOW WEB SCRAPER</a>
-<div class="links desktop-nav"><a class="hide" href="#features">Features</a><a href="/docs.html">Docs</a><a class="hide" href="/integrations/">Integrations</a><a class="hide" href="/compare.html">Compare</a><a class="hide" href="#pricing">Pricing</a><a class="hide" href="https://github.com/Apexflowlabsllc/apex-flow-web-scraper" rel="noopener">GitHub</a><a class="btn ghost" href="/dashboard.html" style="padding:9px 16px">Dashboard</a></div><details class="mobile-nav">
+<div class="links desktop-nav"><a class="hide" href="#features">Features</a><a href="/docs.html">Docs</a><a class="hide" href="/faq.html">FAQ</a><a class="hide" href="/integrations/">Integrations</a><a class="hide" href="/compare.html">Compare</a><a class="hide" href="#pricing">Pricing</a><a class="hide" href="https://github.com/Apexflowlabsllc/apex-flow-web-scraper" rel="noopener">GitHub</a><a class="btn ghost" href="/dashboard.html" style="padding:9px 16px">Dashboard</a></div><details class="mobile-nav">
   <summary>Menu</summary>
   <div class="mobile-nav-links">
     <a href="/#features">Features</a>
     <a href="/docs.html">Docs</a>
+    <a href="/faq.html">FAQ</a>
+    <a href="/apex-vs-firecrawl.html">Vs Firecrawl</a>
+    <a href="/migrate-from-firecrawl.html">Migrate</a>
+    <a href="/web-scraping-api-for-ai-agents.html">For agents</a>
     <a href="/integrations/">Integrations</a>
     <a href="/compare.html">Compare</a>
     <a href="/#pricing">Pricing</a>
@@ -465,7 +469,7 @@ rainbo-scrape index https://example.com/ &amp;&amp; rainbo-scrape search <span c
 <p class="lede" style="margin:0 auto">Try your sources with 1,000 free credits. Upgrade when your pipeline is ready.</p>
 <div class="cta" style="justify-content:center"><a class="btn" href="/trial.html">Get started free →</a><a class="btn ghost" href="/docs.html">Explore the docs</a></div></section>
 </main>
-<footer><div>Apex Flow Web Scraper · by Apex Flow Labs · Owned infrastructure, no hosted scraping calls.</div><div><a href="https://github.com/Apexflowlabsllc/apex-flow-web-scraper" rel="noopener">GitHub</a> · <a href="/docs.html">Docs</a> · <a href="/integrations/">Integrations</a> · <a href="/openapi.json">OpenAPI</a> · <a href="/compare.html">Compare</a> · <a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="mailto:apexflowlabs@gmail.com">Support</a> · <a href="https://pulse.apexflowlabs.com">Apex Flow Pulse</a> · <a href="https://www.apexflowlabs.com">Apex Flow Labs</a></div></footer>
+<footer><div>Apex Flow Web Scraper · by Apex Flow Labs · Owned infrastructure, no hosted scraping calls.</div><div><a href="https://github.com/Apexflowlabsllc/apex-flow-web-scraper" rel="noopener">GitHub</a> · <a href="/docs.html">Docs</a> · <a href="/integrations/">Integrations</a> · <a href="/openapi.json">OpenAPI</a> · <a href="/compare.html">Compare</a> · <a href="/faq.html">FAQ</a> · <a href="/apex-vs-firecrawl.html">Vs Firecrawl</a> · <a href="/migrate-from-firecrawl.html">Migrate</a> · <a href="/web-scraping-api-for-ai-agents.html">For agents</a> · <a href="/changelog.html">Changelog</a> · <a href="/status.html">Status</a> · <a href="/security.html">Security</a> · <a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="mailto:apexflowlabs@gmail.com">Support</a> · <a href="https://pulse.apexflowlabs.com">Apex Flow Pulse</a> · <a href="https://www.apexflowlabs.com">Apex Flow Labs</a></div></footer>
 <p data-apex-pulse-account="auto" hidden style="max-width:1180px;margin:0 auto;padding:1rem 20px;color:#9aa4b2;font-size:12px;display:none">Apex Flow Pulse</p>
 <aside class="pulse-preview" aria-labelledby="pulse-preview-title">
   <h2 id="pulse-preview-title">Apex Flow Pulse</h2>

@@ -125,26 +125,16 @@ Entry paid plans, per 1,000 basic credits: Scrapfly $0.15 ($30 a month); Scrapin
     return text
 
 
-def render_llms_full():
-    parts = [render_llms().rstrip(), "", "# Pricing", "", render_pricing().rstrip(), "", "# Switch from Firecrawl", ""]
-    parts.append("Point any Firecrawl SDK or HTTP client at " + SITE + " and use an Apex key.")
-    parts.append("")
-    parts.append("## Compatible")
-    parts.extend("- " + item for item in COMPATIBLE)
-    parts.append("")
-    parts.append("## Not yet, and not ignored")
-    parts.extend("- " + item for item in NOT_YET)
-    parts.append("")
-    parts.append(f"The human page is {SWITCH_URL}.")
-    parts.append("")
-    return "\n".join(parts)
-
-
 def render_switch_page():
     compatible = "".join(f"<li>{item}</li>" for item in COMPATIBLE)
     missing = "".join(f"<li>{item}</li>" for item in NOT_YET)
+    org = (ROOT / "site/jsonld/organization.json").read_text(encoding="utf-8").strip().replace("{", "{{").replace("}", "}}")
+    app = (ROOT / "site/jsonld/software-application.json").read_text(encoding="utf-8").strip().replace("{", "{{").replace("}", "}}")
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Switch from Firecrawl in one line · {PRODUCT}</title><meta name="description" content="Point a Firecrawl SDK, HTTP client, or MCP config at Apex Flow Web Scraper by changing the base URL. Same scrape, crawl, map, batch, and search shapes."><link rel="canonical" href="{SWITCH_URL}"><link rel="stylesheet" href="/app.css">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="text/markdown" href="/switch-from-firecrawl.md">
+<script type="application/ld+json">{org}</script>
+<script type="application/ld+json">{app}</script>
 <meta property="og:title" content="Switch from Firecrawl in one line · {PRODUCT}">
 <meta property="og:description" content="Change the Firecrawl base URL to {SITE}. Keep the SDK call and your Authorization header.">
 <meta property="og:url" content="{SWITCH_URL}">
@@ -197,12 +187,20 @@ const doc = await app.scrape("https://example.com", {{ formats: ["markdown"] }})
 """
 
 
+def render_llms_full(root=SITE_DIR):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("build_llms_full", ROOT / "scripts" / "build_llms_full.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.build(root)
+
+
 def write(root=SITE_DIR):
     root = Path(root)
     (root / "llms.txt").write_text(render_llms(), encoding="utf-8")
-    (root / "llms-full.txt").write_text(render_llms_full(), encoding="utf-8")
     (root / "pricing.md").write_text(render_pricing(), encoding="utf-8")
     (root / "switch-from-firecrawl.html").write_text(render_switch_page(), encoding="utf-8")
+    (root / "llms-full.txt").write_text(render_llms_full(root), encoding="utf-8")
 
 
 def main():
