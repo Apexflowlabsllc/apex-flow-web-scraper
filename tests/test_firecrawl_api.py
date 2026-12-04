@@ -23,8 +23,9 @@ async def fake_scrape(url, **options):
             "metadata": {"description": "About"}}
 
 
-async def fake_search(query, limit):
-    return [{"url": "https://example.com/found", "title": "Found", "description": query}][:limit]
+async def fake_search(query, limit, source="web"):
+    return [{"url": "https://example.com/" + source, "title": source, "description": query,
+             **({"image": "https://example.com/pic.png"} if source == "images" else {})}][:limit]
 
 
 async def fake_map(url, limit, search, mode):
@@ -98,9 +99,11 @@ async def test_crawl_cancel_map_search_and_batch(api):
     assert mapped["success"] and mapped["links"][0]["url"].rstrip("/") == "https://example.com"
     found = await (await client.post("/v2/search", json={"query": "widgets", "limit": 2, "origin": "python-sdk@test"}, headers=auth(key))).json()
     assert found["data"]["web"][0]["description"] == "widgets"
-    missing = await client.post("/v2/search", json={"query": "widgets", "sources": ["news"]}, headers=auth(key))
-    problem = await missing.json()
-    assert missing.status == 400 and "news" in problem["error"].lower()
+    typed = await (await client.post("/v2/search", json={"query": "widgets", "sources": ["news", "images"]}, headers=auth(key))).json()
+    assert typed["data"]["news"][0]["description"] == "widgets"
+    assert typed["data"]["images"][0]["image"] == "https://example.com/pic.png"
+    rejected = await client.post("/v2/search", json={"query": "widgets", "sources": ["research"]}, headers=auth(key))
+    assert rejected.status == 400 and "sources" in (await rejected.json())["error"]
     batch = await (await client.post("/v2/batch/scrape", json={"urls": ["https://example.com/a", "https://example.com/b"], "formats": ["markdown"]}, headers=auth(key))).json()
     for _ in range(50):
         status = await (await client.get("/v2/batch/scrape/" + batch["id"], headers=auth(key))).json()
