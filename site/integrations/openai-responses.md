@@ -2,7 +2,7 @@
 
 # Web scraping for OpenAI Responses API.
 
-Add the scraper as a remote MCP tool in a Responses API call. Your assistant gets 19 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
+Add the scraper as a remote MCP tool in a Responses API call. Your assistant gets 27 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
 
 -
 ### Get a key

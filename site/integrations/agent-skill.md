@@ -2,7 +2,7 @@
 
 # Web scraping for Agent skill file.
 
-A ready-made skill file that teaches an agent the API, the costs and the rules. Your assistant gets 19 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
+A ready-made skill file that teaches an agent the API, the costs and the rules. Your assistant gets 27 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
 
 -
 ### Get a key

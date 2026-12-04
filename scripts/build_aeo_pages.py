@@ -45,7 +45,7 @@ vs_body=f'''<p class="eyebrow">Updated 4 December 2026 · every figure links to 
 <tr><td>Site refuses automated reads</td><td>Labelled Internet Archive copy with capture date</td><td>Managed proxies (cloud only)</td></tr>
 <tr><td>Robots.txt</td><td>Obeyed on crawls; Crawl-delay on every request; receipt on every result</td><td>Crawl obeys rules for FirecrawlAgent; <code>ignoreRobotsTxt</code> option</td></tr>
 <tr><td>Field extraction without an LLM</td><td>CSS recipes, free</td><td>LLM JSON format, +4 credits per page</td></tr>
-<tr><td>MCP server</td><td>Hosted, Streamable HTTP, 19 tools</td><td>Hosted plus local, keyless tier, OAuth</td></tr>
+<tr><td>MCP server</td><td>Hosted, Streamable HTTP, 27 tools</td><td>Hosted plus local, keyless tier, OAuth</td></tr>
 <tr><td>Free allowance</td><td>1,000 credits once</td><td>1,000 credits every month</td></tr>
 <tr><td>Max concurrency</td><td>20 (Scale)</td><td>100 (Scale)</td></tr>
 <tr><td>Compliance</td><td>Security page; SOC 2 not yet</td><td>SOC 2 Type II</td></tr>
@@ -114,14 +114,14 @@ cat_body='''<p class="eyebrow">For AI agents · updated 4 December 2026</p>
 <p class="lede">Agents need four things from a scraper: Markdown that keeps tables, headings and code; a tool they can call over MCP; costs that can't run away; and honest errors. Apex Flow Web Scraper is designed around exactly those.</p>
 <h2>What an agent gets</h2><ul>
 <li><b>Clean Markdown</b> with GFM tables, fenced code with language, absolute links, and no nav or cookie banners: 92 of 94 fidelity checks passed in our published test.</li>
-<li><b>One MCP address, 19 tools</b>: scrape_page, scrape_batch, crawl_site, map_site, check_changes, search_saved, web_search, credit_balance and data tools.</li>
+<li><b>One MCP address, 27 tools</b>: scrape_page, scrape_batch, crawl_site, map_site, check_changes, search_saved, web_search, credit_balance and data tools.</li>
 <li><b>Context-aware reads</b>: <code>max_tokens</code> returns a page in parts that fit your budget.</li>
 <li><b>Predictable cost</b>: 1 credit per plain page, failures refunded, no overage, and <code>credit_balance</code> is free.</li>
 <li><b>Machine-readable everything</b>: <a href="/llms.txt">llms.txt</a>, <a href="/llms-full.txt">llms-full.txt</a>, <a href="/openapi.json">OpenAPI 3.1</a>, <a href="/pricing.md">pricing.md</a>, <a href="/SKILL.md">SKILL.md</a>, <a href="/.well-known/mcp.json">mcp.json</a>.</li>
 <li><b>Untrusted-content safety</b>: page text is returned as data, and every error says whether to retry.</li></ul>
 <h2>Connect in one line</h2><pre><code>claude mcp add --transport http apex https://webscraper.apexflowlabs.com/v1/mcp --header "Authorization: Bearer $APEX_SCRAPER_API_KEY"</code></pre>
 <p>Other clients: <a href="/integrations/">24 setup guides</a>. Coming from Firecrawl? <a href="/migrate-from-firecrawl.html">Change one URL</a>. Comparing? <a href="/apex-vs-firecrawl.html">Apex vs Firecrawl</a>.</p>'''
-(SITE / "web-scraping-api-for-ai-agents.html").write_text(page("web-scraping-api-for-ai-agents.html","Web scraping API for AI agents: MCP, clean Markdown, capped cost · Apex","The web scraping API built for AI agents: hosted MCP server with 19 tools, clean Markdown, token-budget reads, failed pages free, no overage. From $0.14 per 1,000 pages.",cat_body,[faq_ld(cat_qas)]), encoding="utf-8")
+(SITE / "web-scraping-api-for-ai-agents.html").write_text(page("web-scraping-api-for-ai-agents.html","Web scraping API for AI agents: MCP, clean Markdown, capped cost · Apex","The web scraping API built for AI agents: hosted MCP server with 27 tools, clean Markdown, token-budget reads, failed pages free, no overage. From $0.14 per 1,000 pages.",cat_body,[faq_ld(cat_qas)]), encoding="utf-8")
 def write(name, title, desc, body, extra=()):
     (SITE / name).write_text(page(name, title, desc, body, extra), encoding="utf-8")
 

@@ -1,6 +1,6 @@
 {
   "name": "apex-flow-web-scraper",
-  "version": "0.13.1",
+  "version": "0.13.2",
   "description": "Node client and MCP server for Apex Flow Web Scraper. Point a Firecrawl SDK at https://webscraper.apexflowlabs.com by changing the base URL.",
   "type": "module",
   "main": "index.mjs",

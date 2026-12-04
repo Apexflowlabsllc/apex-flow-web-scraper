@@ -2,7 +2,7 @@
 
 # Web scraping for OpenAI Agents SDK.
 
-Attach the scraper to an agent as a Streamable HTTP server. Your assistant gets 19 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
+Attach the scraper to an agent as a Streamable HTTP server. Your assistant gets 27 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
 
 -
 ### Get a key

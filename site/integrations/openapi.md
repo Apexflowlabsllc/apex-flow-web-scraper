@@ -2,7 +2,7 @@
 
 # Web scraping for OpenAPI: custom GPTs, Postman and API tools.
 
-Import one file and every endpoint is described for you. Your assistant gets 19 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
+Import one file and every endpoint is described for you. Your assistant gets 27 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
 
 -
 ### Get a key

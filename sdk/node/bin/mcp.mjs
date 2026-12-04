@@ -17,7 +17,7 @@ async function onMessage(message) {
   const reply = (result) => send({ jsonrpc: "2.0", id, result });
   const fail = (code, error) => send({ jsonrpc: "2.0", id, error: { code, message: error } });
   if (message.method === "initialize") {
-    return reply({ protocolVersion: VERSION, capabilities: { tools: {} }, serverInfo: { name: "Apex Flow Web Scraper", version: "0.13.1" }, instructions: "Public pages to Markdown. Firecrawl tool names call the same hosted API." });
+    return reply({ protocolVersion: VERSION, capabilities: { tools: {} }, serverInfo: { name: "Apex Flow Web Scraper", version: "0.13.2" }, instructions: "Public pages to Markdown. Firecrawl tool names call the same hosted API." });
   }
   if (message.method === "ping") return reply({});
   if (message.method === "tools/list") return reply({ tools: TOOLS });

@@ -44,9 +44,7 @@ def install(app, billing, operations, site):
         if method == "ping":
             return reply({})
         if method == "tools/list":
-            from .hosted_search import configured
-            return reply({"tools": [tool.model_dump(mode="json", exclude_none=True) for tool in await mcp.list_tools()
-                                    if tool.name != "web_search" or configured() or "/websearch_enabled" in operations]})
+            return reply({"tools": [tool.model_dump(mode="json", exclude_none=True) for tool in await mcp.list_tools()]})
         if method != "tools/call":
             return reply(code=-32601, error="Unknown method")
         from .access import KEYLESS_TOOLS, is_anonymous

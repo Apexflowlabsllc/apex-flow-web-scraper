@@ -2,7 +2,7 @@
 
 # Web scraping for Codex CLI.
 
-One command registers the scraper for every Codex session. Your assistant gets 19 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
+One command registers the scraper for every Codex session. Your assistant gets 27 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
 
 -
 ### Get a key

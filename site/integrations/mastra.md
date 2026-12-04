@@ -2,7 +2,7 @@
 
 # Web scraping for Mastra.
 
-Register the scraper in an MCPClient and give its tools to your agents. Your assistant gets 19 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
+Register the scraper in an MCPClient and give its tools to your agents. Your assistant gets 27 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
 
 -
 ### Get a key

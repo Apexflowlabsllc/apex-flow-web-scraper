@@ -189,7 +189,8 @@ class Hosted:
 
         async def health(request):
             self.db.execute("SELECT 1").fetchone()
-            return web.json_response({"ok": True, "checkout": bool(self.stripe_key and self.webhook_secret), "version": "0.13.1"})
+            from .product_facts import VERSION
+            return web.json_response({"ok": True, "checkout": bool(self.stripe_key and self.webhook_secret), "version": VERSION})
 
         async def checkout(request):
             ip = self.limit(request, "checkout", 12)

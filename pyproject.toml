@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "apex-flow-web-scraper"
-version = "0.13.1"
+version = "0.13.2"
 description = "Apex Flow Web Scraper: web pages, PDFs and DOCX to clean Markdown; hosted API client, MCP server and self-hosted engine. Firecrawl-compatible when you change the base URL."
 readme = "README.md"
 # Business Source License 1.1 (BUSL-1.1). Not an open-source license. See LICENSE.

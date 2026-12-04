@@ -2,7 +2,7 @@
 
 # Web scraping for n8n, Make and Zapier.
 
-Use the HTTP step every automation tool already has. Your assistant gets 19 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
+Use the HTTP step every automation tool already has. Your assistant gets 27 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
 
 -
 ### Get a key

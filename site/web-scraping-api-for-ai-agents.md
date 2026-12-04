@@ -8,7 +8,7 @@ Agents need four things from a scraper: Markdown that keeps tables, headings and
 
 - Clean Markdown with GFM tables, fenced code with language, absolute links, and no nav or cookie banners: 92 of 94 fidelity checks passed in our published test.
 
-- One MCP address, 19 tools: scrape_page, scrape_batch, crawl_site, map_site, check_changes, search_saved, web_search, credit_balance and data tools.
+- One MCP address, 27 tools: scrape_page, scrape_batch, crawl_site, map_site, check_changes, search_saved, web_search, credit_balance and data tools.
 
 - Context-aware reads: max_tokens returns a page in parts that fit your budget.
 

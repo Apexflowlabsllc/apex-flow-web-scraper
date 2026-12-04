@@ -2,7 +2,7 @@
 
 # Web scraping for Claude Code.
 
-One command in your terminal, or one entry in .mcp.json for the whole team. Your assistant gets 19 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
+One command in your terminal, or one entry in .mcp.json for the whole team. Your assistant gets 27 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
 
 -
 ### Get a key

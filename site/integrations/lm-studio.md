@@ -2,7 +2,7 @@
 
 # Web scraping for LM Studio.
 
-Give a local model the live web: one entry in mcp.json. Your assistant gets 19 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
+Give a local model the live web: one entry in mcp.json. Your assistant gets 27 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
 
 -
 ### Get a key
