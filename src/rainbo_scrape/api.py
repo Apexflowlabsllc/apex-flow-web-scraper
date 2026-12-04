@@ -11,7 +11,7 @@ from .billing import Billing, QuotaExceeded, cost_of
 from .client import ascrape
 from .policy import ScrapeError
 
-ALLOWED = {"url", "render", "chunks", "extract", "max_age", "screenshot", "wait_selector", "recipe", "outputs", "page", "fallback", "max_tokens"}
+ALLOWED = {"url", "render", "chunks", "extract", "max_age", "screenshot", "wait_selector", "recipe", "outputs", "page", "fallback", "max_tokens", "scrolls"}
 LIMIT = 262144  # hosted response budget in bytes
 OUTPUTS = {"markdown", "text", "data", "evidence", "chunks", "links", "structured_data", "diff"}
 SOURCE_FIELDS = {"url", "title", "receipt", "warnings", "untrusted_source", "validation_errors", "archive", "extracted"}
@@ -147,7 +147,7 @@ def make_app(billing, scrape_fn=ascrape, hosted=None, snapshot_fn=find_snapshot,
 
     @web.middleware
     async def guard(request, handler):
-        if hosted and not request.path.startswith("/v1/"):
+        if hosted and not request.path.startswith(("/v1/", "/v2/")):
             return await handler(request)
         header = request.headers.get("Authorization", "")
         key = header[7:] if header.startswith("Bearer ") else ""
@@ -187,6 +187,9 @@ def make_app(billing, scrape_fn=ascrape, hosted=None, snapshot_fn=find_snapshot,
         if request.content_type != "application/json":
             raise web.HTTPUnsupportedMediaType()
         body = await request.json()
+        from .firecrawl_api import is_firecrawl_request, handle_scrape
+        if is_firecrawl_request(body):
+            return await handle_scrape(request, body, version=1)
         return await perform(request["account"], body)
 
     async def perform(account, body, named=True):
@@ -311,8 +314,9 @@ def make_app(billing, scrape_fn=ascrape, hosted=None, snapshot_fn=find_snapshot,
         if not isinstance(body, dict):
             raise ValueError("Expected a JSON object")
         urls = body.pop("urls", None)
-        if not isinstance(urls, list) or not 1 <= len(urls) <= 10 or any(not isinstance(u,str) for u in urls) or set(body) - (ALLOWED - {"url"}):
-            raise ValueError("Supply 1–10 urls and supported scrape options")
+        from .product_facts import BATCH_URLS
+        if not isinstance(urls, list) or not 1 <= len(urls) <= BATCH_URLS or any(not isinstance(u, str) for u in urls) or set(body) - (ALLOWED - {"url"}):
+            raise ValueError(f"Supply 1–{BATCH_URLS} urls and supported scrape options")
         # Run as many pages at once as the plan allows; results stay in the order the URLs were given.
         slots = max(1, min(len(urls), billing.limits(account)["concurrency"]))
         done = {}
@@ -379,7 +383,12 @@ def make_app(billing, scrape_fn=ascrape, hosted=None, snapshot_fn=find_snapshot,
         operations.update(hosted_packages.install(hosted, app, package_loader))
         from . import hosted_stores
         operations.update(hosted_stores.install(hosted, app, store_reader))
+        from .firecrawl_api import install as install_firecrawl
+        operations.update(install_firecrawl(app, billing, perform, search_provider, apex_v1=True))
         install(app, billing, operations, hosted.site)
+    else:
+        from .firecrawl_api import install as install_firecrawl
+        install_firecrawl(app, billing, perform, search_provider, apex_v1=False)
     return app
 
 

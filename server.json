@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Apexflowlabsllc/apex-flow-web-scraper",
   "title": "Apex Flow Web Scraper",
-  "description": "Scrape, crawl and monitor public pages as Markdown, with house-price and news data tools.",
+  "description": "Apex Flow Web Scraper. Scrape, crawl and monitor public pages as Markdown. Firecrawl-compatible /v1 and /v2 API: change only the base URL.",
   "version": "0.13.1",
   "websiteUrl": "https://webscraper.apexflowlabs.com",
   "repository": {

@@ -1,0 +1,112 @@
+# Apex Flow Web Scraper
+
+> Convert accessible public web pages, PDF and DOCX documents into clean Markdown. Hosted API with prepaid credits, or open-source self-hosting. Built by Apex Flow Labs. Product version 0.13.1.
+
+## Switch from Firecrawl in one line
+- Change only the API base URL to https://webscraper.apexflowlabs.com. Keep the Firecrawl SDK call and send your Apex key as Authorization: Bearer. Python: Firecrawl(api_key=..., api_url="https://webscraper.apexflowlabs.com"). JavaScript: new Firecrawl({ apiKey, apiUrl: "https://webscraper.apexflowlabs.com" }). Guide: https://webscraper.apexflowlabs.com/switch-from-firecrawl.html.
+- /v2/scrape, /v2/crawl, /v2/map, /v2/search, and /v2/batch/scrape speak the Firecrawl shapes. The same shapes are on /v1 when the body carries origin or any Firecrawl field. A body that only has Apex fields (render, outputs, recipe, fallback) stays the Apex API.
+- Compatible: POST /v2/scrape and POST /v1/scrape return {success, data} with markdown, links, screenshot, and json. JSON needs a schema and costs the hosted extraction price. maxAge, timeout up to 90 seconds, onlyMainContent true, and storeInCache. Actions wait (with a CSS selector), scroll, and screenshot. Crawl start, status, cancel, and errors: limit, maxDepth, includePaths, excludePaths, scrapeOptions, sitemap include/skip/only, delay, and allowSubdomains. Map from robots.txt, sitemaps, and links on the start page. Batch scrape of up to 10 URLs, with status and cancel. Web search when an operator search provider is configured. Otherwise the response code is not_configured. Authorization: Bearer with an Apex key. Current Firecrawl Python and JavaScript SDKs need only the API base URL changed.
+- Not supported yet, and rejected instead of ignored: Formats html, rawHtml, summary, branding, images, audio, and video. includeTags and excludeTags. onlyMainContent set to false. waitFor in milliseconds, and actions click, write, press, executeJavascript, pdf, and scrape. Full-page screenshots. Mobile emulation, custom request headers, country or language location, stealth or enhanced proxy, and skipping TLS verification. ignoreRobotsTxt, webhooks, and zeroDataRetention. News and image search sources, and a natural-language crawl prompt. CAPTCHA solving and bot-wall evasion, which this service does not offer.
+
+## What it does
+- Converts pages to Markdown with headings, GFM tables, fenced code with language, absolute links; removes navigation, cookie banners and hidden elements.
+- Renders JavaScript pages in an isolated Brave browser, with screenshots on request.
+- Reads PDF, DOCX, RSS/Atom feeds and JSON.
+- Housing and pay packages (hosted, 1 credit an answer): POST /v1/packages/home, /rent, /pay, /mortgage-rates, and /jobs. MCP tools: home_report, rent_prices, job_pay, mortgage_rates, company_jobs.
+- Data packages (hosted, 1 credit an answer): POST /v1/packages/housing and POST /v1/packages/npr. GET /v1/packages lists them. MCP tools: house_prices, npr_news.
+- Store watch (hosted, 1 credit per 250 products read): POST /v1/stores/track, /rising, and /forget. Free trial tracks 3 stores, paid plans 50. MCP tools: track_store, rising_products, tracked_stores.
+- Maps sites (robots.txt, nested and gzip sitemaps), crawls with durable jobs, change tracking with diffs.
+- Owned full-text search (SQLite FTS5, BM25) over everything scraped.
+- JSON-Schema extraction using DeepSeek first, OpenRouter second. Hosted AI extraction costs 150 extra credits on paid plans.
+- MCP tools for agents: fetch, map, crawl, search, compare, plus Firecrawl names firecrawl_scrape, firecrawl_crawl, firecrawl_map, firecrawl_search, firecrawl_batch_scrape, firecrawl_check_crawl_status, firecrawl_check_batch_status, and firecrawl_cancel_crawl.
+- Crawls and maps obey robots.txt; all requests obey Crawl-delay. A page requested by exact address is read even where robots.txt disallows it (receipt.robots_txt is then disallowed_read_on_request). A refused live read returns the Internet Archive copy by default, labelled; send "fallback":"none" for the error instead. Firecrawl-shaped scrapes of a named URL use that same archive rule.
+- Fetches public addresses only. No CAPTCHA solving and no bot-wall evasion.
+
+## Hosted service and limits
+- Hosted API: https://webscraper.apexflowlabs.com/v1 and Firecrawl-compatible https://webscraper.apexflowlabs.com/v2. OpenAPI 3.1: https://webscraper.apexflowlabs.com/openapi.json. Human enrollment: https://webscraper.apexflowlabs.com/trial.html. Free trial: 1,000 credits once, subject to network and daily capacity. Project Pass: $5 once for 35,000 credits valid for 30 days. Monthly plans: $15 for 110,000; $79 for 850,000; $299 for 3,750,000 credits. Plain pages cost 1, rendered pages 3, AI extraction 150 more. No automatic overages.
+- Hosted: page scraping, JavaScript rendering, CSS field extraction, parallel batches of up to 10 URLs (pages at once: 2 on the trial, 6 on Pass and Starter, 12 on Growth, 20 on Scale), change tracking, sitemap mapping, and account-scoped search over your latest scraped URLs (100 on the trial, 1000 on paid plans). A nonempty map costs 1 credit. Saved-page search costs no credits. Web search, when the operator has enabled it, costs 70 credits.
+- Hosted responses: 256 KiB per response. Longer documents are returned in consecutive parts (pagination.next_page; request with page). Concurrent page scrapes per account: 2 on the trial, 6 on Pass and Starter, 12 on Growth, 20 on Scale. Shared service limits: twenty active page scrapes and two simultaneous browser renders. Source crawl delays apply. Attempts, including failures, are capped at twice the plan's credits per period. Failed scrapes return reserved credits.
+- AI extraction on paid plans: add extract {schema, prompt} to a scrape for 150 extra credits; result.extracted holds data, valid and errors. CSS recipes are free on every plan. Documentation: https://webscraper.apexflowlabs.com/docs.html.
+- Crawl page limits: 10 trial, 100 Pass and Starter, 500 Growth, 1000 Scale. POST /v1/crawl starts an Apex crawl. POST /v2/crawl starts a Firecrawl-shaped crawl. Each successful page costs 1 or 3 credits.
+
+## For agents
+- Change tracking: every Apex scrape response includes change.status (new, unchanged or changed). Add "diff" to outputs to receive the changed lines. Firecrawl changeTracking maps to that hosted copy.
+- Errors are JSON. Apex errors use error, code, and retryable. Firecrawl errors add success: false and details pointing at the switch guide. A 402 includes credits_left and buy_url. A 429 includes retry_after seconds.
+- Machine-readable pricing: https://webscraper.apexflowlabs.com/pricing.md. Full text for agents: https://webscraper.apexflowlabs.com/llms-full.txt. Switch guide: https://webscraper.apexflowlabs.com/switch-from-firecrawl.html.
+- Remote MCP: https://webscraper.apexflowlabs.com/v1/mcp (Streamable HTTP, Authorization: Bearer YOUR_API_KEY). The same server lists the Apex tools and the firecrawl_* aliases.
+
+## Not claimed
+- No CAPTCHA solving or bot-wall evasion.
+- Search of the open web runs only when the operator has configured a search provider. Saved-page search covers sites you have indexed.
+- We do not claim universal competitor superiority, the lowest price for every workload, or guaranteed availability on every source.
+
+## Usage
+Python: `from rainbo_scrape import scrape; scrape("https://example.com").markdown`
+Firecrawl SDK: `from firecrawl import Firecrawl; Firecrawl(api_key=KEY, api_url="https://webscraper.apexflowlabs.com").scrape("https://example.com", formats=["markdown"])`
+CLI: `rainbo-scrape fetch https://example.com`
+Hosted MCP over stdio, once the package is published: `uvx --from apex-flow-web-scraper apex-scraper-mcp` with APEX_SCRAPER_API_KEY set. Node: `npx apex-flow-web-scraper`. Publishing is a manual workflow; until then install from the git repository.
+
+# Pricing
+
+# Apex Flow Web Scraper: pricing (machine-readable)
+
+Generated from the billing tables in the repository. Hosted API: https://webscraper.apexflowlabs.com/v1. Firecrawl-compatible base URL: https://webscraper.apexflowlabs.com. Docs: https://webscraper.apexflowlabs.com/docs.html. Switch guide: https://webscraper.apexflowlabs.com/switch-from-firecrawl.html.
+
+## Plans (USD)
+| Plan | Price | Credits | Notes |
+|---|---|---|---|
+| Free trial | $0 once | 1,000 credits, one time | Limited daily capacity, one per network. No card. |
+| Project Pass | $5 once | 35,000 credits, valid 30 days | No subscription, no renewal. |
+| Starter | $15 / month | 110,000 credits | Cancel any time in the dashboard. |
+| Growth | $79 / month | 850,000 credits |  |
+| Scale | $299 / month | 3,750,000 credits |  |
+
+## Credit costs
+- Plain page: 1 credit. Data package answer (house prices by metro, NPR headlines, home, rent, pay, mortgage rates, company jobs): 1 credit. JavaScript-rendered page: 3 credits. AI schema extraction: 150 extra credits (paid plans only). CSS field extraction: free. Non-empty site map: 1 credit. Saved-page search: free. Web search, when enabled by the operator: 70 credits.
+- Failed scrapes return the reserved credits. No automatic overages: when credits run out, requests stop; you are never billed extra.
+
+## Effective price per 1,000 plain pages
+- Starter $0.14. Growth $0.09. Scale $0.08. Project Pass $0.14.
+
+## Limits
+- 256 KiB per response (longer documents come back in consecutive parts). Concurrent page scrapes: 2 on the trial, 6 on Pass and Starter, 12 on Growth, 20 on Scale. Batches of up to 10 URLs.
+- Crawl page caps: 10 on the trial, 100 on Pass and Starter, 500 on Growth, 1000 on Scale.
+- Crawls obey robots.txt and every request obeys Crawl-delay. A page you name is read even where robots.txt disallows it; a refused page returns a labelled archive copy. We do not solve CAPTCHAs, rotate proxies or disguise requests.
+
+## Compared with Firecrawl (their public pricing page, read 13 November 2026)
+Firecrawl bills credits per page too. Their list: Free 1,000 credits a month; Hobby $19 monthly ($16 billed yearly) for 5,000; Standard $99 ($83 yearly) for 100,000; Growth $399 ($333 yearly) for 500,000; Scale $749 ($599 yearly) for 1,000,000; pay-as-you-go in $5 increments on paid plans. They charge 1 credit for a page that returns an error status such as 403 or 404. Their paid plans have higher concurrency (5, 25, 50, 100). Per 1,000 plain pages at monthly billing: Hobby $3.80, Standard $0.99, Growth $0.80, Scale $0.75. Credit definitions differ between vendors, so compare your own workload.
+
+Where we are cheaper per page at the same monthly billing: Starter $0.14 vs Hobby $3.80 and Standard $0.99; Scale $0.08 vs $0.75. Where they are ahead: a free allowance every month, higher concurrency, search at scale, more integrations and company size. See https://webscraper.apexflowlabs.com/compare.html.
+
+## For agents
+- Hosted MCP tools and REST, including Firecrawl tool names on https://webscraper.apexflowlabs.com/v1/mcp. A human creates the account once at https://webscraper.apexflowlabs.com/trial.html; the key is then used as a Bearer token. To point Firecrawl code here, change the base URL to https://webscraper.apexflowlabs.com. Skill file: https://webscraper.apexflowlabs.com/agent-onboarding/SKILL.md.
+
+## Other scraping APIs (their public pricing pages, read 13 November 2026)
+Entry paid plans, per 1,000 basic credits: Scrapfly $0.15 ($30 a month); ScrapingBee $0.25 ($19 for 75,000) and $0.099 ($99 for 1,000,000); ScraperAPI $0.49 ($49 for 100,000) and $0.10 ($299 for 3,000,000). Apex: $0.14 on Starter ($15), $0.09 on Growth ($79), $0.08 on Scale ($299). Each vendor counts credits differently and charges several credits for rendered or protected pages, so compare your own workload.
+
+# Switch from Firecrawl
+
+Point any Firecrawl SDK or HTTP client at https://webscraper.apexflowlabs.com and use an Apex key.
+
+## Compatible
+- POST /v2/scrape and POST /v1/scrape return {success, data} with markdown, links, screenshot, and json. JSON needs a schema and costs the hosted extraction price.
+- maxAge, timeout up to 90 seconds, onlyMainContent true, and storeInCache.
+- Actions wait (with a CSS selector), scroll, and screenshot.
+- Crawl start, status, cancel, and errors: limit, maxDepth, includePaths, excludePaths, scrapeOptions, sitemap include/skip/only, delay, and allowSubdomains.
+- Map from robots.txt, sitemaps, and links on the start page.
+- Batch scrape of up to 10 URLs, with status and cancel.
+- Web search when an operator search provider is configured. Otherwise the response code is not_configured.
+- Authorization: Bearer with an Apex key. Current Firecrawl Python and JavaScript SDKs need only the API base URL changed.
+
+## Not yet, and not ignored
+- Formats html, rawHtml, summary, branding, images, audio, and video.
+- includeTags and excludeTags.
+- onlyMainContent set to false.
+- waitFor in milliseconds, and actions click, write, press, executeJavascript, pdf, and scrape.
+- Full-page screenshots.
+- Mobile emulation, custom request headers, country or language location, stealth or enhanced proxy, and skipping TLS verification.
+- ignoreRobotsTxt, webhooks, and zeroDataRetention.
+- News and image search sources, and a natural-language crawl prompt.
+- CAPTCHA solving and bot-wall evasion, which this service does not offer.
+
+The human page is https://webscraper.apexflowlabs.com/switch-from-firecrawl.html.

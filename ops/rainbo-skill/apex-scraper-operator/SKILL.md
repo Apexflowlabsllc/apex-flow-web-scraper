@@ -44,7 +44,9 @@ Sections 4 and 5 need server shell access. If your registered tools cannot do a 
 6. Verify within 20 seconds: local `/api/status` shows the new version. If not, roll back at once (section 5).
 7. Verify the changed behaviour through the public address with a labelled internal QA account that you revoke afterwards (pattern: `scripts/verify-hosted.py` in the repo). Internal QA accounts use the email internal-qa@apexflowlabs.com so reports exclude them.
 8. Website: the Vercel project builds from this GitHub repository with root directory `site`. Deploy production from `main` after merging (Vercel deployment with Git source, target production), then check the live pages.
-9. MCP Registry: bump `server.json`, then `gh workflow run publish-mcp.yml --ref main`.
+9. MCP Registry: bump `server.json` (title Apex Flow Web Scraper, version matching `product_facts.VERSION`), then `gh workflow run publish-mcp.yml --ref main`. Do not run it from a feature branch; it publishes only from main.
+10. PyPI, only when Brian asks: `gh workflow run publish-pypi.yml --ref main`. The workflow uses the `PYPI_API_TOKEN` secret and uploads the `apex-flow-web-scraper` package. It does not run on push.
+11. npm, only when Brian asks: `gh workflow run publish-npm.yml --ref main`. The workflow uses the `NPM_TOKEN` secret and publishes `sdk/node`. It does not run on push.
 
 ## 5. Rollback (one minute)
 Delete the newest drop-in in `/etc/systemd/system/apex-webscraper.service.d/`, then `systemctl daemon-reload && systemctl restart apex-webscraper`, then check `/api/status`. The previous release starts. The database is forward-compatible; do not restore a backup unless data is actually damaged, and ask Brian first.

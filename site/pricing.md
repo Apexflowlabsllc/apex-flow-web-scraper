@@ -1,6 +1,6 @@
 # Apex Flow Web Scraper: pricing (machine-readable)
 
-Last checked: 13 November 2026. Hosted API: https://webscraper.apexflowlabs.com/v1. Docs: https://webscraper.apexflowlabs.com/docs.html. OpenAPI: https://webscraper.apexflowlabs.com/openapi.json.
+Generated from the billing tables in the repository. Hosted API: https://webscraper.apexflowlabs.com/v1. Firecrawl-compatible base URL: https://webscraper.apexflowlabs.com. Docs: https://webscraper.apexflowlabs.com/docs.html. Switch guide: https://webscraper.apexflowlabs.com/switch-from-firecrawl.html.
 
 ## Plans (USD)
 | Plan | Price | Credits | Notes |
@@ -8,11 +8,11 @@ Last checked: 13 November 2026. Hosted API: https://webscraper.apexflowlabs.com/
 | Free trial | $0 once | 1,000 credits, one time | Limited daily capacity, one per network. No card. |
 | Project Pass | $5 once | 35,000 credits, valid 30 days | No subscription, no renewal. |
 | Starter | $15 / month | 110,000 credits | Cancel any time in the dashboard. |
-| Growth | $79 / month | 850,000 credits | |
-| Scale | $299 / month | 3,750,000 credits | |
+| Growth | $79 / month | 850,000 credits |  |
+| Scale | $299 / month | 3,750,000 credits |  |
 
 ## Credit costs
-- Plain page: 1 credit. Data package answer (house prices by metro, NPR headlines): 1 credit. JavaScript-rendered page: 3 credits. AI schema extraction: 150 extra credits (paid plans only). CSS field extraction: free. Non-empty site map: 1 credit. Saved-page search: free.
+- Plain page: 1 credit. Data package answer (house prices by metro, NPR headlines, home, rent, pay, mortgage rates, company jobs): 1 credit. JavaScript-rendered page: 3 credits. AI schema extraction: 150 extra credits (paid plans only). CSS field extraction: free. Non-empty site map: 1 credit. Saved-page search: free. Web search, when enabled by the operator: 70 credits.
 - Failed scrapes return the reserved credits. No automatic overages: when credits run out, requests stop; you are never billed extra.
 
 ## Effective price per 1,000 plain pages
@@ -20,6 +20,7 @@ Last checked: 13 November 2026. Hosted API: https://webscraper.apexflowlabs.com/
 
 ## Limits
 - 256 KiB per response (longer documents come back in consecutive parts). Concurrent page scrapes: 2 on the trial, 6 on Pass and Starter, 12 on Growth, 20 on Scale. Batches of up to 10 URLs.
+- Crawl page caps: 10 on the trial, 100 on Pass and Starter, 500 on Growth, 1000 on Scale.
 - Crawls obey robots.txt and every request obeys Crawl-delay. A page you name is read even where robots.txt disallows it; a refused page returns a labelled archive copy. We do not solve CAPTCHAs, rotate proxies or disguise requests.
 
 ## Compared with Firecrawl (their public pricing page, read 13 November 2026)
@@ -28,7 +29,7 @@ Firecrawl bills credits per page too. Their list: Free 1,000 credits a month; Ho
 Where we are cheaper per page at the same monthly billing: Starter $0.14 vs Hobby $3.80 and Standard $0.99; Scale $0.08 vs $0.75. Where they are ahead: a free allowance every month, higher concurrency, search at scale, more integrations and company size. See https://webscraper.apexflowlabs.com/compare.html.
 
 ## For agents
-- Hosted MCP tools and REST. A human creates the account once at https://webscraper.apexflowlabs.com/trial.html; the key is then used as a Bearer token. Skill file: https://webscraper.apexflowlabs.com/agent-onboarding/SKILL.md.
+- Hosted MCP tools and REST, including Firecrawl tool names on https://webscraper.apexflowlabs.com/v1/mcp. A human creates the account once at https://webscraper.apexflowlabs.com/trial.html; the key is then used as a Bearer token. To point Firecrawl code here, change the base URL to https://webscraper.apexflowlabs.com. Skill file: https://webscraper.apexflowlabs.com/agent-onboarding/SKILL.md.
 
 ## Other scraping APIs (their public pricing pages, read 13 November 2026)
 Entry paid plans, per 1,000 basic credits: Scrapfly $0.15 ($30 a month); ScrapingBee $0.25 ($19 for 75,000) and $0.099 ($99 for 1,000,000); ScraperAPI $0.49 ($49 for 100,000) and $0.10 ($299 for 3,000,000). Apex: $0.14 on Starter ($15), $0.09 on Growth ($79), $0.08 on Scale ($299). Each vendor counts credits differently and charges several credits for rendered or protected pages, so compare your own workload.

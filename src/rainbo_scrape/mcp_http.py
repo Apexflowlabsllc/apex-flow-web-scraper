@@ -5,6 +5,8 @@ from aiohttp import web
 from mcp.server.fastmcp.exceptions import ToolError
 from .hosted_mcp import local_dispatch, mcp
 
+from .product_facts import VERSION as PRODUCT_VERSION
+
 VERSION = "2025-06-18"
 
 
@@ -37,7 +39,7 @@ def install(app, billing, operations, site):
             return reply(code=-32602, error="Expected an object for params")
         if method == "initialize":
             return reply({"protocolVersion": VERSION, "capabilities": {"tools": {}},
-                          "serverInfo": {"name": "Apex Flow Web Scraper", "version": "0.13.1"},
+                          "serverInfo": {"name": "Apex Flow Web Scraper", "version": PRODUCT_VERSION},
                           "instructions": mcp.instructions})
         if method == "ping":
             return reply({})

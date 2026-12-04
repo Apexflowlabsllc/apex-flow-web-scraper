@@ -23,6 +23,15 @@ curl https://webscraper.apexflowlabs.com/v1/scrape \
 
 3. Or give it to your agent (Claude Code, Codex, VS Code): [one-step MCP setup](https://webscraper.apexflowlabs.com/docs.html#agents).
 
+## Switch from Firecrawl
+
+Change the base URL to `https://webscraper.apexflowlabs.com` and use an Apex key. The `/v2` routes and the `firecrawl_*` MCP tools match Firecrawl's shapes. [Switch guide](https://webscraper.apexflowlabs.com/switch-from-firecrawl.html).
+
+```python
+from firecrawl import Firecrawl
+Firecrawl(api_key=key, api_url="https://webscraper.apexflowlabs.com").scrape("https://example.com", formats=["markdown"])
+```
+
 ## Price per page
 
 Apex prices are live on the [pricing page](https://webscraper.apexflowlabs.com/#pricing). Firecrawl figures are its annual-billing prices from firecrawl.dev/pricing, re-read on 13 November 2026 (monthly billing is $19 / $99 / $399); check theirs for current figures.
