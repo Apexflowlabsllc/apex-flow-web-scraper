@@ -12,7 +12,7 @@ Generated from the billing tables in the repository. Hosted API: https://webscra
 | Scale | $299 / month | 3,750,000 credits |  |
 
 ## Credit costs
-- Plain page: 1 credit. Data package answer (house prices by metro, NPR headlines, home, rent, pay, mortgage rates, company jobs): 1 credit. JavaScript-rendered page: 3 credits. AI schema extraction: 150 extra credits (paid plans only). CSS field extraction: free. Non-empty site map: 1 credit. Saved-page search: free. Web search, when enabled by the operator: 70 credits.
+- Plain page: 1 credit. Data package answer (house prices by metro, NPR headlines, home, rent, pay, mortgage rates, company jobs): 1 credit. JavaScript-rendered page: 3 credits. AI schema extraction: 150 extra credits (paid plans only). CSS field extraction: free. Non-empty site map: 1 credit. Saved-page search: free. Web, news, and image search, when enabled by the operator: 1 credit per source for up to 10 results, then 1 more credit per source for each further 10. Scraping the results is extra and only when requested.
 - Failed scrapes return the reserved credits. No automatic overages: when credits run out, requests stop; you are never billed extra.
 
 ## Proposal for the owner (not a published price change)

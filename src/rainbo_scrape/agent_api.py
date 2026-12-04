@@ -12,7 +12,7 @@ import os
 from aiohttp import web
 
 from .billing import QuotaExceeded
-from .hosted_search import CREDITS as SEARCH_CREDITS
+from .hosted_search import search_credits
 from .product_facts import EXTRACT_CREDITS_PROPOSED
 
 
@@ -99,13 +99,14 @@ async def _run(app, job, account, goal, urls, schema, cap, provider):
     spent = 0
     try:
         if not urls:
-            if spent + SEARCH_CREDITS > cap:
+            search_cost = search_credits(3, 1)
+            if spent + search_cost > cap:
                 job["status"] = "failed"
-                job["error"] = f"Search costs {SEARCH_CREDITS} credits and maxCredits is {cap}. Pass urls, or raise the cap up to {max_cap()}."
+                job["error"] = f"Search costs {search_cost} credits and maxCredits is {cap}. Pass urls, or raise the cap up to {max_cap()}."
                 job["steps"] = steps
                 return
             try:
-                billing.reserve(account, SEARCH_CREDITS)
+                billing.reserve(account, search_cost)
             except QuotaExceeded as exc:
                 job["status"] = "failed"
                 job["error"] = str(exc)
@@ -114,20 +115,20 @@ async def _run(app, job, account, goal, urls, schema, cap, provider):
             try:
                 found = await provider(goal, 3)
             except Exception:
-                billing.refund(account, SEARCH_CREDITS)
+                billing.refund(account, search_cost)
                 job["status"] = "failed"
                 job["error"] = "Search failed. The search credits were returned."
                 job["steps"] = steps
                 return
             urls = [item["url"] for item in found or [] if isinstance(item, dict) and isinstance(item.get("url"), str)][:3]
             if not urls:
-                billing.refund(account, SEARCH_CREDITS)
+                billing.refund(account, search_cost)
                 job["status"] = "failed"
                 job["error"] = "Search returned no pages."
                 job["steps"] = steps
                 return
-            spent += SEARCH_CREDITS
-            steps.append({"type": "search", "query": goal, "urls": urls, "credits": SEARCH_CREDITS})
+            spent += search_cost
+            steps.append({"type": "search", "query": goal, "urls": urls, "credits": search_cost})
         pages = []
         for url in urls:
             if spent + 1 > cap:

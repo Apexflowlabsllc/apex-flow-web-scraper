@@ -151,8 +151,8 @@ def install(h, app):
 
     async def search(request):
         body = await request.json()
-        from .firecrawl_api import is_firecrawl_request, handle_search
-        if is_firecrawl_request(body):
+        from .firecrawl_api import handle_search, live_search_request
+        if live_search_request(body):
             return await handle_search(request, body, version=1)
         return await search_for(request["account"], body)
 

@@ -7,7 +7,7 @@ from pathlib import Path
 from .billing import price_per_1000
 from .firecrawl_api import COMPATIBLE, NOT_YET
 from .product_facts import (BATCH_URLS, COSTS, EXTRACT_CREDITS_PROPOSED, EXTRACT_MAX_CHARS, PACKAGE_CREDITS,
-                            PAGE_LIMITS, PAID_STORES, PLANS, PRODUCT, RESPONSE_BYTES, SEARCH_CREDITS, SITE,
+                            PAGE_LIMITS, PAID_STORES, PLANS, PRODUCT, RESPONSE_BYTES, SITE,
                             STORE_LIMITS, SWITCH_PATH, SWITCH_URL, VERSION)
 
 
@@ -52,7 +52,7 @@ def render_llms():
         "",
         "## Hosted service and limits",
         f"- Hosted API: {SITE}/v1 and Firecrawl-compatible {SITE}/v2. OpenAPI 3.1: {SITE}/openapi.json. Human enrollment: {SITE}/trial.html. Free trial: {_credits('free')} credits once, subject to network and daily capacity. Project Pass: ${PLANS['pass']['price']} once for {_credits('pass')} credits valid for 30 days. Monthly plans: ${PLANS['starter']['price']} for {_credits('starter')}; ${PLANS['growth']['price']} for {_credits('growth')}; ${PLANS['scale']['price']} for {_credits('scale')} credits. Plain pages cost {page}, rendered pages {render}, AI extraction {extract} more. No automatic overages.",
-        f"- Hosted: page scraping, JavaScript rendering, CSS field extraction, parallel batches of up to {BATCH_URLS} URLs (pages at once: {PLANS['free']['concurrency']} on the trial, {PLANS['starter']['concurrency']} on Pass and Starter, {PLANS['growth']['concurrency']} on Growth, {PLANS['scale']['concurrency']} on Scale), change tracking, sitemap mapping, and account-scoped search over your latest scraped URLs ({PLANS['free']['saved_pages']} on the trial, {PLANS['starter']['saved_pages']} on paid plans). A nonempty map costs 1 credit. Saved-page search costs no credits. Web search, when the operator has enabled it, costs {SEARCH_CREDITS} credits.",
+        f"- Hosted: page scraping, JavaScript rendering, CSS field extraction, parallel batches of up to {BATCH_URLS} URLs (pages at once: {PLANS['free']['concurrency']} on the trial, {PLANS['starter']['concurrency']} on Pass and Starter, {PLANS['growth']['concurrency']} on Growth, {PLANS['scale']['concurrency']} on Scale), change tracking, sitemap mapping, and account-scoped search over your latest scraped URLs ({PLANS['free']['saved_pages']} on the trial, {PLANS['starter']['saved_pages']} on paid plans). A nonempty map costs 1 credit. Saved-page search costs no credits. Web, news, and image search, when the operator has enabled it, costs 1 credit per source for up to 10 results and 1 more credit per source for each further 10. Reading those pages costs the usual page price and is charged only when the request asks for page content.",
         f"- Hosted responses: {RESPONSE_BYTES // 1024} KiB per response. Longer documents are returned in consecutive parts (pagination.next_page; request with page). Concurrent page scrapes per account: {PLANS['free']['concurrency']} on the trial, {PLANS['pass']['concurrency']} on Pass and Starter, {PLANS['growth']['concurrency']} on Growth, {PLANS['scale']['concurrency']} on Scale. Shared service limits: twenty active page scrapes and two simultaneous browser renders. Source crawl delays apply. Attempts, including failures, are capped at twice the plan's credits per period. Failed scrapes return reserved credits.",
         f"- AI extraction on paid plans: add extract {{schema, prompt}} to a scrape for {extract} extra credits; result.extracted holds data, valid and errors. CSS recipes are free on every plan. Documentation: {SITE}/docs.html.",
         f"- Crawl page limits: {PAGE_LIMITS['free']} trial, {PAGE_LIMITS['pass']} Pass and Starter, {PAGE_LIMITS['growth']} Growth, {PAGE_LIMITS['scale']} Scale. POST /v1/crawl starts an Apex crawl. POST /v2/crawl starts a Firecrawl-shaped crawl. Each successful page costs {page} or {render} credits.",
@@ -97,7 +97,7 @@ Generated from the billing tables in the repository. Hosted API: {SITE}/v1. Fire
 {chr(10).join(table)}
 
 ## Credit costs
-- Plain page: {page} credit. Data package answer (house prices by metro, NPR headlines, home, rent, pay, mortgage rates, company jobs): {PACKAGE_CREDITS} credit. JavaScript-rendered page: {render} credits. AI schema extraction: {extract} extra credits (paid plans only). CSS field extraction: free. Non-empty site map: 1 credit. Saved-page search: free. Web search, when enabled by the operator: {SEARCH_CREDITS} credits.
+- Plain page: {page} credit. Data package answer (house prices by metro, NPR headlines, home, rent, pay, mortgage rates, company jobs): {PACKAGE_CREDITS} credit. JavaScript-rendered page: {render} credits. AI schema extraction: {extract} extra credits (paid plans only). CSS field extraction: free. Non-empty site map: 1 credit. Saved-page search: free. Web, news, and image search, when enabled by the operator: 1 credit per source for up to 10 results, then 1 more credit per source for each further 10. Scraping the results is extra and only when requested.
 - Failed scrapes return the reserved credits. No automatic overages: when credits run out, requests stop; you are never billed extra.
 
 ## Proposal for the owner (not a published price change)
@@ -180,7 +180,7 @@ const doc = await app.scrape("https://example.com", {{ formats: ["markdown"] }})
 <p>These are rejected with HTTP 400, <code>success: false</code>, and <code>code: unsupported_feature</code>. The field is not dropped and the call is not billed as if it had worked.</p>
 <ul>{missing}</ul>
 <h2>Credits</h2>
-<p>A plain page is {COSTS["page"]} credit, a rendered page is {COSTS["render"]}, and JSON schema extraction is {COSTS["extract"]} more on paid plans. A nonempty map is 1 credit. Web search, when the operator has enabled it, is {SEARCH_CREDITS} credits. A batch accepts at most {BATCH_URLS} URLs. Failed scrapes return the reserved credits. There is no automatic overage. A named page the live site refuses can come back as a labelled Internet Archive copy, which is the same rule as the Apex API.</p>
+<p>A plain page is {COSTS["page"]} credit, a rendered page is {COSTS["render"]}, and JSON schema extraction is {COSTS["extract"]} more on paid plans. A nonempty map is 1 credit. Web, news, and image search, when the operator has enabled it, is 1 credit per source for up to 10 results. A batch accepts at most {BATCH_URLS} URLs. Failed scrapes return the reserved credits. There is no automatic overage. A named page the live site refuses can come back as a labelled Internet Archive copy, which is the same rule as the Apex API.</p>
 <p>Crawls and maps obey robots.txt. A page you name in a single scrape is read even where robots.txt disallows it, and the receipt says so. <code>ignoreRobotsTxt</code> is rejected.</p>
 <p><a class="button" href="/trial.html">Get an Apex key →</a> <a class="button secondary" href="/firecrawl-alternative.html">Price comparison</a></p>
 </main></body></html>
