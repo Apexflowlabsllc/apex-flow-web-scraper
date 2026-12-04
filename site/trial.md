@@ -1,0 +1,18 @@
+# Start with 1,000 free credits.
+
+Use your one-time allowance for up to 1,000 plain pages or 333 JavaScript-rendered pages. A plain page uses one credit. A JavaScript-rendered page uses three.
+
+Getting a key in your browser requires JavaScript. [Read the API docs](/docs.html) or [contact support](mailto:apexflowlabs@gmail.com).
+## Get a free API key
+
+No email or card required. Your key and dashboard open in this browser. Save your key for future use.
+I agree to the [terms](/terms.html) and have read the [privacy policy](/privacy.html).
+Get my free key →
+
+One trial per network, subject to daily availability. Already have a key? [Open your dashboard](/dashboard.html).
+[Pricing](/#pricing)[Developer docs](/docs.html)[Support](mailto:apexflowlabs@gmail.com)
+
+## Explore the Apex Flow network
+Find your next store, studio, or tool from Apex Flow Labs.
+
+Follow Apex Flow Labs[YouTube](https://www.youtube.com/@apexflowlabs)[Facebook](https://www.facebook.com/718185281388990)[Instagram](https://www.instagram.com/apexflowlabz/)[Pinterest](https://www.pinterest.com/apexflowlabz/)

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>Apex Flow Web Scraper changelog</title>
+<link>https://webscraper.apexflowlabs.com/changelog.html</link>
+<description>Source changes. Not a production deploy log.</description>
+<item><title>4 December 2026</title><link>https://webscraper.apexflowlabs.com/changelog.html</link><pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate><description>Business Source License, Firecrawl-compatible API in review, and machine-readable site files.</description></item>
+</channel></rss>
