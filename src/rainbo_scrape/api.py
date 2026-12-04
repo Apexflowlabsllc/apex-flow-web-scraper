@@ -11,7 +11,7 @@ from .billing import Billing, QuotaExceeded, cost_of
 from .client import ascrape
 from .policy import ScrapeError
 
-ALLOWED = {"url", "render", "chunks", "extract", "max_age", "screenshot", "wait_selector", "recipe", "outputs", "page", "fallback", "max_tokens", "scrolls", "actions"}
+ALLOWED = {"url", "render", "chunks", "extract", "max_age", "screenshot", "wait_selector", "recipe", "outputs", "page", "fallback", "max_tokens", "scrolls", "actions", "mobile", "headers", "only_main", "include_tags", "exclude_tags", "keep_source"}
 LIMIT = 262144  # hosted response budget in bytes
 OUTPUTS = {"markdown", "text", "data", "evidence", "chunks", "links", "structured_data", "diff"}
 SOURCE_FIELDS = {"url", "title", "receipt", "warnings", "untrusted_source", "validation_errors", "archive", "extracted"}
@@ -159,7 +159,8 @@ def make_app(billing, scrape_fn=ascrape, hosted=None, snapshot_fn=find_snapshot,
         from .access import KEYLESS_HTTP, anonymous_account, is_anonymous, keyless_enabled, keyless_rpm, prepare
         if key and not account:
             extra = {"docs": hosted.site + "/docs.html", "get_key_url": hosted.site + "/trial.html"} if hosted else {}
-            return fail(401, "missing or invalid API key", **extra)
+            headers = {"WWW-Authenticate": 'Bearer resource_metadata="' + hosted.site + '/.well-known/oauth-protected-resource"'} if hosted else None
+            return fail(401, "missing or invalid API key", headers=headers, **extra)
         if not account and hosted and keyless_enabled() and request.path in KEYLESS_HTTP:
             account = anonymous_account(billing, request)
         if not account:
@@ -415,6 +416,8 @@ def make_app(billing, scrape_fn=ascrape, hosted=None, snapshot_fn=find_snapshot,
         install(app, billing, operations, hosted.site)
         from .access import install as install_access
         install_access(hosted, app)
+        from .mcp_oauth import install as install_oauth
+        install_oauth(hosted, app)
     else:
         from .firecrawl_api import install as install_firecrawl
         install_firecrawl(app, billing, perform, search_provider, apex_v1=False)
@@ -422,6 +425,8 @@ def make_app(billing, scrape_fn=ascrape, hosted=None, snapshot_fn=find_snapshot,
     from .monitor import install as install_monitor
     install_extract(app, perform)
     install_monitor(app, billing, perform)
+    from .parse_api import install as install_parse
+    install_parse(app)
     return app
 
 

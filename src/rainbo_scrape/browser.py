@@ -110,13 +110,17 @@ async def _run_actions(page, actions):
     return done
 
 
-async def render(fetcher, url, wait_selector=None, scrolls=0, screenshot=False, actions=None):
+async def render(fetcher, url, wait_selector=None, scrolls=0, screenshot=False, actions=None, mobile=False, extra_headers=None):
     started = time.monotonic()
     count = transferred = 0
     failures = []
     browser = await get_browser(fetcher)
-    context = await browser.new_context(service_workers="block", accept_downloads=False,
-                                        user_agent=fetcher.settings.user_agent)
+    context_options = {"service_workers": "block", "accept_downloads": False, "user_agent": fetcher.settings.user_agent}
+    if mobile:
+        context_options.update(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+    if extra_headers:
+        context_options["extra_http_headers"] = {str(key): str(value) for key, value in extra_headers.items()}
+    context = await browser.new_context(**context_options)
     try:
         async def guarded(route):
             nonlocal count, transferred

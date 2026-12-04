@@ -62,9 +62,13 @@ async def test_firecrawl_v2_scrape_and_unsupported_format(api):
     assert response.status == 200 and body["success"] and body["data"]["markdown"].startswith("# Hi")
     assert body["data"]["links"] == ["https://example.com/next"]
     assert body["data"]["metadata"]["sourceURL"].rstrip("/") == "https://example.com"
-    rejected = await client.post("/v2/scrape", json={"url": "https://example.com", "formats": ["html"]}, headers=auth(key))
+    accepted = await client.post("/v2/scrape", json={"url": "https://example.com", "formats": ["html", "summary"], "checkPromptInjection": True}, headers=auth(key))
+    extra = await accepted.json()
+    assert accepted.status == 200 and extra["success"] and "html" in extra["data"] and "summary" in extra["data"]
+    assert extra["data"]["safety"]["promptInjection"]["flagged"] is False
+    rejected = await client.post("/v2/scrape", json={"url": "https://example.com", "formats": ["audio"]}, headers=auth(key))
     problem = await rejected.json()
-    assert rejected.status == 400 and problem["success"] is False and "html" in problem["error"] and problem["code"] == "unsupported_feature"
+    assert rejected.status == 400 and problem["success"] is False and "audio" in problem["error"] and problem["code"] == "unsupported_feature"
 
 
 async def test_v1_origin_uses_firecrawl_and_plain_crawl_stays_apex_only_when_hosted(api):
@@ -104,8 +108,10 @@ async def test_crawl_cancel_map_search_and_batch(api):
             break
         await asyncio.sleep(0.05)
     assert status["completed"] == 2 and len(status["data"]) == 2
-    too_many = await client.post("/v2/batch/scrape", json={"urls": [f"https://example.com/{i}" for i in range(11)]}, headers=auth(key))
-    assert too_many.status == 400 and "10" in (await too_many.json())["error"]
+    accepted = await client.post("/v2/batch/scrape", json={"urls": [f"https://example.com/{i}" for i in range(11)]}, headers=auth(key))
+    assert accepted.status == 200 and "id" in await accepted.json()
+    too_many = await client.post("/v2/batch/scrape", json={"urls": [f"https://example.com/{i}" for i in range(1001)]}, headers=auth(key))
+    assert too_many.status == 400 and "1000" in (await too_many.json())["error"]
 
 
 def _python_sdk(base, key):
@@ -113,12 +119,8 @@ def _python_sdk(base, key):
     app = Firecrawl(api_key=key, api_url=base)
     doc = app.scrape("https://example.com", formats=["markdown", "links"])
     assert "Hi" in (doc.markdown or "") and doc.links and (doc.metadata_typed.source_url or "").rstrip("/") == "https://example.com"
-    try:
-        app.scrape("https://example.com", formats=["rawHtml"])
-    except Exception as exc:
-        assert "rawHtml" in str(exc)
-    else:
-        raise AssertionError("rawHtml should be rejected")
+    raw = app.scrape("https://example.com", formats=["rawHtml"])
+    assert raw is not None
     started = app.start_crawl("https://example.com", limit=1)
     deadline = __import__("time").time() + 15
     while __import__("time").time() < deadline:
@@ -176,10 +178,12 @@ async def test_official_js_sdk(api, tmp_path):
         const doc = await app.scrape("https://example.com", { formats: ["markdown"] });
         if (!String(doc.markdown || "").includes("Hi")) throw new Error("markdown missing");
         if (!doc.metadata || !doc.metadata.sourceURL) throw new Error("metadata missing " + JSON.stringify(doc.metadata));
+        const htmlDoc = await app.scrape("https://example.com", { formats: ["html"] });
+        if (htmlDoc.error) throw new Error("html format " + JSON.stringify(htmlDoc));
         let failed = false;
-        try { await app.scrape("https://example.com", { formats: ["html"] }); }
-        catch (e) { failed = String(e).toLowerCase().includes("html"); }
-        if (!failed) throw new Error("html format was accepted");
+        try { await app.scrape("https://example.com", { formats: ["audio"] }); }
+        catch (e) { failed = String(e).toLowerCase().includes("audio"); }
+        if (!failed) throw new Error("audio format was accepted");
         const started = await app.startCrawl("https://example.com", { limit: 1 });
         const deadline = Date.now() + 15000;
         let job;

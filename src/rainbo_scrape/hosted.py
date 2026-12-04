@@ -167,7 +167,7 @@ class Hosted:
         async def errors(request, handler):
             try:
                 gateway = os.environ.get("SCRAPER_GATEWAY_SECRET", "")
-                api = request.path.startswith(("/v1/", "/v2/"))
+                api = request.path.startswith(("/v1/", "/v2/", "/oauth/", "/.well-known/"))
                 if gateway and not api and request.path not in {"/api/status", "/api/stripe/webhook"} and not hmac.compare_digest(request.headers.get("X-Scraper-Gateway", ""), gateway):
                     raise web.HTTPForbidden()
                 if request.method == "POST" and request.path != "/api/stripe/webhook" and request.headers.get("Origin") not in ORIGINS | {self.site}:
