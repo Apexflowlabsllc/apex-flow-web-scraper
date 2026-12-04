@@ -138,3 +138,12 @@
 /* Apex Flow Shield badge: the skull marks the link to the network's security site. */
 .afl-network-footer a[href="https://shield.apexflowlabs.com"]{display:inline-flex;align-items:center;gap:8px}
 .afl-network-footer a[href="https://shield.apexflowlabs.com"] img{width:36px;height:36px;flex:none;object-fit:cover;object-position:left}
+
+/* Brand social links (2026-12-03) */
+.afl-network-footer [data-afl-part="social"]{display:flex;flex-wrap:wrap;gap:.25rem .6rem;margin-top:.2rem;font-size:.78em;opacity:.85}
+.afl-network-footer [data-afl-part="social"] a{text-decoration:underline;text-underline-offset:2px}
+.afl-network-footer [data-afl-part="follow"]{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem 1rem;margin:1rem 0 .5rem}
+.afl-network-footer [data-afl-part="follow"] [data-afl-part="social"]{margin-top:0;font-size:.9em;opacity:1}
+.apex-family-social{display:flex;flex-wrap:wrap;gap:.35rem .75rem;margin-top:.3rem;font-size:.8em}
+.apex-family-social a{text-decoration:underline;text-underline-offset:2px}
+.apex-family-follow{display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem 1rem;margin:1rem 0 .5rem}
