@@ -18,4 +18,9 @@ nav[aria-label="Primary"]>a:first-child i{flex:none}
   .mobile-nav{display:block;flex:none;margin:0;padding:0;border:0}
 }
 
+html{overflow-x:clip}body{max-width:100%}
+main{min-width:0}
+main pre{max-width:100%;overflow:auto}
+@media(max-width:800px){body{overflow-x:clip}main{overflow-x:auto}}
+@media(max-width:480px){nav[aria-label="Primary"]>a:first-child{font-size:12.5px;letter-spacing:.01em;line-height:1.2}}
 @media(max-width:590px){main table{font-size:14px}main th,main td{padding:8px;overflow-wrap:anywhere}}

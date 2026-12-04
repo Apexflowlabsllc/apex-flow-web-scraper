@@ -36,8 +36,9 @@ function setChapter(index) {
 function measure() {
   heroTop = hero.offsetTop;
   span = Math.max(1, hero.offsetHeight - stage.offsetHeight);
-  sceneWidth = stage.clientWidth;
-  sceneHeight = ready ? stage.clientHeight : Math.max(540, window.innerHeight);
+  const box = canvas.getBoundingClientRect();
+  sceneWidth = Math.max(1, box.width || stage.clientWidth);
+  sceneHeight = Math.max(1, box.height || Math.min(stage.clientHeight, window.innerHeight));
   return {
     cssW: sceneWidth,
     cssH: sceneHeight,
@@ -81,6 +82,10 @@ function syncMotion() {
   if (!paused) queueUpdate();
 }
 
+function tell(name) {
+  window.dispatchEvent(new CustomEvent(name));
+}
+
 function stop(message) {
   clearTimeout(timeout);
   cancelAnimationFrame(requestedFrame);
@@ -94,10 +99,11 @@ function stop(message) {
   resetCursor?.();
   robot.hidden = true;
   robot.setAttribute('aria-pressed', 'false');
-  hero.classList.remove('immersive');
+  const showing = canvas.classList.contains('on');
   canvas.classList.remove('on');
+  tools.hidden = true;
   if (message) {
-    motion.textContent = 'Still view';
+    motion.textContent = 'Play crawl';
     motion.setAttribute('aria-disabled', 'true');
     status.textContent = message;
   } else {
@@ -106,10 +112,13 @@ function stop(message) {
     status.textContent = '';
   }
   chapterLinks.forEach(link => link.removeAttribute('aria-current'));
+  if (!showing) {
+    hero.classList.remove('immersive');
+    tell('crawl-fallback');
+  }
 }
 
 function start() {
-  motion.textContent = 'Loading crawl…';
   status.textContent = '';
   const nextCanvas = canvas.cloneNode(false);
   canvas.replaceWith(nextCanvas);
@@ -120,28 +129,41 @@ function start() {
     worker = new Worker(new URL('./scene-worker.js', import.meta.url), { type: 'module' });
     const size = measure();
     const compact = size.cssW < 900 || size.cssW / size.cssH < 1.05;
-    const weak = compact || (navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4;
+    const weak = compact || (navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4 || matchMedia('(pointer: coarse)').matches;
     const unavailable = () => stop('The animated crawl is unavailable. All four chapters are shown below.');
     worker.addEventListener('error', event => { event.preventDefault(); unavailable(); }, { once: true });
     worker.addEventListener('message', ({ data }) => {
+      if (data.t === 'mark') {
+        const step = { context: 36, 'shaders-sent': 48, 'art-ready': 62, 'shaders-ready': 74, textures: 82, geometry: 90, wired: 94, targets: 96, settled: 98 }[data.name];
+        if (step) window.dispatchEvent(new CustomEvent('crawl-progress', { detail: step }));
+        return;
+      }
       if (data.t === 'fail') { unavailable(); return; }
       if (data.t !== 'on' || ready) return;
+      if (!document.documentElement.classList.contains('booting')) { unavailable(); return; }
       clearTimeout(timeout);
       ready = true;
-      hero.classList.add('immersive');
       canvas.classList.add('on');
       setChapter(0);
       worker.postMessage({ t: 'size', ...measure() });
+      tools.hidden = false;
       motion.textContent = 'Pause motion';
+      status.textContent = 'Crawl animation is playing.';
       robot.hidden = !finePointer.matches;
+      tell('crawl-ready');
       performance.mark('crawl:first-picture');
       syncMotion();
     });
     worker.postMessage({ t: 'init', canvas: surface, cfg: { ...size, compact, weak } }, [surface]);
-    timeout = setTimeout(unavailable, 12000);
+    timeout = setTimeout(unavailable, 25000);
   } catch {
     stop('The animated crawl is unavailable. All four chapters are shown below.');
   }
+}
+
+export function startScene() {
+  if (reducedMotion.matches || worker || motion.hasAttribute('aria-disabled')) return;
+  start();
 }
 
 export function toggleMotion() {

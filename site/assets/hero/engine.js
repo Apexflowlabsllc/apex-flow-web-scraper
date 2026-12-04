@@ -41,10 +41,10 @@ export async function run(canvas, cfg, post) {
   if (!gl) throw new Error('WebGL2 is not available');
   mark('context');
   const info = gl.getExtension('WEBGL_debug_renderer_info');
-  if (info && /swiftshader|llvmpipe|software|basic render/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))) throw new Error('no graphics hardware, showing the still picture');
+  const software = !!(info && /swiftshader|llvmpipe|software|basic render/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)));
   if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) throw new Error('no high-range colour buffers, showing the still picture');
-  const dprCap = compact ? 1.5 : 3, pixelCap = compact ? 1.05e6 : 8.4e6, mirror = !compact;
-  let quality = 1, W = 2, H = 2, scene = null, half = null, soft = null, refl = null, b1 = null, b1b = null, b2 = null, b2b = null, pop = null, popB = null;
+  const dprCap = software ? 1 : compact ? 1.35 : 2, pixelCap = software ? 0.85e6 : compact ? 0.9e6 : 4.2e6, mirror = !compact && !software;
+  let quality = weak || compact ? 0.8 : 0.62, W = 2, H = 2, scene = null, half = null, soft = null, refl = null, b1 = null, b1b = null, b2 = null, b2b = null, pop = null, popB = null;
 
   /* Shaders build in the browser's compiler threads while the art and meshes are made here. */
   const building = [['bot', S.BOT_VS, S.BOT_FS], ['depth', S.DEPTH_VS, S.DEPTH_FS], ['contact', S.CONTACT_VS, S.CONTACT_FS], ['page', S.PAGE_VS, S.PAGE_FS],
@@ -100,7 +100,7 @@ export async function run(canvas, cfg, post) {
 
   /* World, swarm and geometry. */
   const world = makeWorld(elements, compact);
-  const count = compact ? 340 : weak ? 1000 : 1700, heroes = compact ? 4 : 7;
+  const count = compact ? 280 : (weak || software) ? 640 : 1200, heroes = compact ? 4 : 6;
   const swarm = new Swarm(world, count, heroes);
   const packets = new Packets();
   const recordEl = []; elements.forEach((e, i) => { if (e.record >= 0) recordEl[e.record] = i; });
@@ -201,21 +201,10 @@ export async function run(canvas, cfg, post) {
     G.mul(mvp, proj, mview); meye[0] = eye[0]; meye[1] = -eye[1]; meye[2] = eye[2];
     window_(Math.max(0, eased));
   }
-  /* The screen the scene comes out of: a window in a wall. Its sill lies on the page, so the page's near corner and the
-     robots on it pass through. As the visitor scrolls on, the window opens until the scene fills the whole view. */
+  /* Keep the crawl in full view. A closed intro window hid the robots until the visitor scrolled. */
   const win = { on: false, rect: new Float32Array(4), plane: 0, z: 0, s: 1 };
-  function window_(v) {
-    const open = calm ? 1 : Math.min(1, Math.max(0, (v - 0.012) / 0.15)), e = open * open * (3 - 2 * open), k = W / cssW, far = 90 * k;
-    const side = compact ? 8 : Math.min(44, Math.max(18, cssW * 0.02)), top = topPx, sill = sillPx || cssH * 0.22;
-    const at = (a, b) => a + (b - a) * e;
-    win.rect.set([at(side * k, -far), at(sill * k, -far), at(W - side * k, W + far), at(H - top * k, H + far)]);
-    win.s = k * (compact ? 0.62 : 1); win.on = false; win.plane = 0;
-    if (e > 0.999) return;
-    const hit = pick(0, (win.rect[1] / H) * 2 - 1, 0);
-    if (!hit) return;
-    const dP = (hit[0] - eye[0]) * fwd[0] + (hit[1] - eye[1]) * fwd[1] + (hit[2] - eye[2]) * fwd[2];
-    if (dP < 0.8) return;
-    win.on = true; win.plane = dP; win.z = (-proj[10] * dP + proj[14]) / dP;
+  function window_() {
+    win.on = false;
   }
   /* Where a point of the picture (x and y from -1 to 1, y up) meets the plane y = planeY. */
   function pick(nx, ny, planeY) {
@@ -397,7 +386,7 @@ export async function run(canvas, cfg, post) {
   mark('settled');
   anchor = cfg.anchor || null;
   camera(0); aimCollector(); direct(0);
-  let last = 0, raf = 0, visible = true, ema = 16, frames = 0, steady = 0, raises = 0;
+  let last = 0, raf = 0, visible = true, ema = 16, frames = 0, steady = 0, raises = 0, shown = false;
   const report = () => post({ t: 'stats', fps: stats.fps, ms: stats.ms, cpu: stats.cpu, draws: stats.draws, tris: stats.tris, bots: stats.bots, size: [W, H], quality, pagePx, hero: !!model[0] });
   function frame(now) {
     raf = 0;
@@ -411,7 +400,16 @@ export async function run(canvas, cfg, post) {
       if (ema > 21.5) { steady = 0; if (detail < 2.4) detail *= 1.35; else if (quality > 0.56) { quality *= 0.86; resize(); } else if (swarm.n > 420) { swarm.n = (swarm.n * 0.75) | 0; stats.bots = swarm.n; } }
       else if (ema < 17.6 && quality < 1 && raises < 2 && ++steady > 10) { quality = Math.min(1, quality * 1.1); steady = 0; raises++; resize(); }
     }
-    if (frames === 2) post({ t: 'on' });
+    if (frames === 1 || (frames === 4 && !shown)) {
+      const px = new Uint8Array(4);
+      let lit = 0;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      for (const [x, y] of [[0.68, 0.42], [0.58, 0.58], [0.5, 0.5]]) {
+        gl.readPixels((W * x) | 0, (H * y) | 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        lit = Math.max(lit, px[0] + px[1] + px[2]);
+      }
+      if (lit > 18 || frames === 4) { shown = true; post({ t: 'on' }); }
+    }
     if (frames % 30 === 2) report();
     if (visible && !calm) raf = requestAnimationFrame(frame);
   }
