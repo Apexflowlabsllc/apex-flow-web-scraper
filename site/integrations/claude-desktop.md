@@ -2,7 +2,7 @@
 
 # Web scraping for Claude Desktop.
 
-Add the scraper to the Claude desktop app through the open-source mcp-remote bridge. Your assistant gets 19 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
+Add the scraper to the Claude desktop app through the open-source mcp-remote bridge. Your assistant gets 27 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
 
 -
 ### Get a key

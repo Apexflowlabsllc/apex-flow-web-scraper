@@ -8,7 +8,7 @@ Source: https://webscraper.apexflowlabs.com/llms.txt
 
 # Apex Flow Web Scraper
 
-> Convert accessible public web pages, PDF and DOCX documents into clean Markdown. Hosted API with prepaid credits, or self-hosting under the Business Source License 1.1 (not an open-source license; a competing hosted scraping service is not allowed). Built by Apex Flow Labs. Product version 0.13.1.
+> Convert accessible public web pages, PDF and DOCX documents into clean Markdown. Hosted API with prepaid credits, or self-hosting under the Business Source License 1.1 (not an open-source license; a competing hosted scraping service is not allowed). Built by Apex Flow Labs. Product version 0.13.2.
 
 ## Switch from Firecrawl in one line
 - Change only the API base URL to https://webscraper.apexflowlabs.com. Keep the Firecrawl SDK call and send your Apex key as Authorization: Bearer. Python: Firecrawl(api_key=..., api_url="https://webscraper.apexflowlabs.com"). JavaScript: new Firecrawl({ apiKey, apiUrl: "https://webscraper.apexflowlabs.com" }). Guide: https://webscraper.apexflowlabs.com/switch-from-firecrawl.html.
@@ -446,7 +446,7 @@ Robots.txt | Obeyed on crawls; Crawl-delay on every request; receipt on every re
 
 Field extraction without an LLM | CSS recipes, free | LLM JSON format, +4 credits per page |
 
-MCP server | Hosted, Streamable HTTP, 19 tools | Hosted plus local, keyless tier, OAuth |
+MCP server | Hosted, Streamable HTTP, 27 tools | Hosted plus local, keyless tier, OAuth |
 
 Free allowance | 1,000 credits once | 1,000 credits every month |
 
@@ -545,7 +545,7 @@ Agents need four things from a scraper: Markdown that keeps tables, headings and
 
 - Clean Markdown with GFM tables, fenced code with language, absolute links, and no nav or cookie banners: 92 of 94 fidelity checks passed in our published test.
 
-- One MCP address, 19 tools: scrape_page, scrape_batch, crawl_site, map_site, check_changes, search_saved, web_search, credit_balance and data tools.
+- One MCP address, 27 tools: scrape_page, scrape_batch, crawl_site, map_site, check_changes, search_saved, web_search, credit_balance and data tools.
 
 - Context-aware reads: max_tokens returns a page in parts that fit your budget.
 
@@ -728,7 +728,7 @@ MCP serverhttps://webscraper.apexflowlabs.com/v1/mcpCopy
 ## APIs and agent frameworks[ANClaude APIPass the scraper to a Messages API call; Claude calls the tools itself.→](/integrations/claude-api.html)[OAOpenAI Responses APIAdd the scraper as a remote MCP tool in a Responses API call.→](/integrations/openai-responses.html)[AGOpenAI Agents SDKAttach the scraper to an agent as a Streamable HTTP server.→](/integrations/openai-agents.html)[LCLangChain and LangGraphLoad the scraper's tools into any LangChain or LangGraph agent.→](/integrations/langchain.html)[AIVercel AI SDKCreate an MCP client and hand its tools to generateText or streamText.→](/integrations/vercel-ai-sdk.html)[PYPydantic AIHand the scraper to an agent as an MCP toolset, with your key as the bearer token.→](/integrations/pydantic-ai.html)[GKGoogle Agent Development KitAdd the scraper to an ADK agent as a Streamable HTTP toolset.→](/integrations/google-adk.html)[MAMastraRegister the scraper in an MCPClient and give its tools to your agents.→](/integrations/mastra.html)
 ## Any language or tool[{}REST API: curl, Python, NodeNo SDK needed. One POST returns a page as Markdown.→](/integrations/rest-api.html)[O3OpenAPI: custom GPTs, Postman and API toolsImport one file and every endpoint is described for you.→](/integrations/openapi.html)[NCn8n, Make and ZapierUse the HTTP step every automation tool already has.→](/integrations/automation.html)[SKAgent skill fileA ready-made skill file that teaches an agent the API, the costs and the rules.→](/integrations/agent-skill.html)
 
-## One address, 19 tools
+## One address, 27 tools
 
 - scrape_pageRead one page as clean Markdown, with a source receipt and what changed since your last read.
 - scrape_batchRead up to ten pages in parallel.

@@ -2,7 +2,7 @@
 
 # Web scraping for Windsurf (Devin Local).
 
-One entry in the MCP config file for Windsurf's local agent. Your assistant gets 19 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
+One entry in the MCP config file for Windsurf's local agent. Your assistant gets 27 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
 
 -
 ### Get a key

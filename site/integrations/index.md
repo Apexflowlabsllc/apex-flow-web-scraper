@@ -9,7 +9,7 @@ MCP serverhttps://webscraper.apexflowlabs.com/v1/mcpCopy
 ## APIs and agent frameworks[ANClaude APIPass the scraper to a Messages API call; Claude calls the tools itself.→](/integrations/claude-api.html)[OAOpenAI Responses APIAdd the scraper as a remote MCP tool in a Responses API call.→](/integrations/openai-responses.html)[AGOpenAI Agents SDKAttach the scraper to an agent as a Streamable HTTP server.→](/integrations/openai-agents.html)[LCLangChain and LangGraphLoad the scraper's tools into any LangChain or LangGraph agent.→](/integrations/langchain.html)[AIVercel AI SDKCreate an MCP client and hand its tools to generateText or streamText.→](/integrations/vercel-ai-sdk.html)[PYPydantic AIHand the scraper to an agent as an MCP toolset, with your key as the bearer token.→](/integrations/pydantic-ai.html)[GKGoogle Agent Development KitAdd the scraper to an ADK agent as a Streamable HTTP toolset.→](/integrations/google-adk.html)[MAMastraRegister the scraper in an MCPClient and give its tools to your agents.→](/integrations/mastra.html)
 ## Any language or tool[{}REST API: curl, Python, NodeNo SDK needed. One POST returns a page as Markdown.→](/integrations/rest-api.html)[O3OpenAPI: custom GPTs, Postman and API toolsImport one file and every endpoint is described for you.→](/integrations/openapi.html)[NCn8n, Make and ZapierUse the HTTP step every automation tool already has.→](/integrations/automation.html)[SKAgent skill fileA ready-made skill file that teaches an agent the API, the costs and the rules.→](/integrations/agent-skill.html)
 
-## One address, 19 tools
+## One address, 27 tools
 
 - scrape_pageRead one page as clean Markdown, with a source receipt and what changed since your last read.
 - scrape_batchRead up to ten pages in parallel.

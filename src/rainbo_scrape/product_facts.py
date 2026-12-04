@@ -8,7 +8,7 @@ from .hosted_packages import CREDITS as PACKAGE_CREDITS
 from .hosted_search import CREDITS as SEARCH_CREDITS
 from .hosted_stores import PAID_STORES, STORE_LIMITS
 
-VERSION = "0.13.1"
+VERSION = "0.13.2"
 # Owner has not accepted this as the published price. The API on this branch charges it
 # so the cost can be reviewed. Plan tables stay on COSTS["extract"] (150) until then.
 EXTRACT_CREDITS_PROPOSED = 4

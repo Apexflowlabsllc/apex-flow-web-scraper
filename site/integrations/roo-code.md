@@ -2,7 +2,7 @@
 
 # Web scraping for Roo Code.
 
-One entry in Roo Code's MCP settings, for one project or all of them. Your assistant gets 19 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
+One entry in Roo Code's MCP settings, for one project or all of them. Your assistant gets 27 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
 
 -
 ### Get a key

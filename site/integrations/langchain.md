@@ -2,7 +2,7 @@
 
 # Web scraping for LangChain and LangGraph.
 
-Load the scraper's tools into any LangChain or LangGraph agent. Your assistant gets 19 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
+Load the scraper's tools into any LangChain or LangGraph agent. Your assistant gets 27 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
 
 -
 ### Get a key

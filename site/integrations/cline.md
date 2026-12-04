@@ -2,7 +2,7 @@
 
 # Web scraping for Cline.
 
-One command, or one entry in Cline's MCP settings. Your assistant gets 19 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
+One command, or one entry in Cline's MCP settings. Your assistant gets 27 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
 
 -
 ### Get a key

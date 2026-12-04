@@ -2,7 +2,7 @@
 
 # Web scraping for Claude API.
 
-Pass the scraper to a Messages API call; Claude calls the tools itself. Your assistant gets 19 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
+Pass the scraper to a Messages API call; Claude calls the tools itself. Your assistant gets 27 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
 
 -
 ### Get a key

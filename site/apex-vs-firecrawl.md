@@ -37,7 +37,7 @@ Robots.txt | Obeyed on crawls; Crawl-delay on every request; receipt on every re
 
 Field extraction without an LLM | CSS recipes, free | LLM JSON format, +4 credits per page |
 
-MCP server | Hosted, Streamable HTTP, 19 tools | Hosted plus local, keyless tier, OAuth |
+MCP server | Hosted, Streamable HTTP, 27 tools | Hosted plus local, keyless tier, OAuth |
 
 Free allowance | 1,000 credits once | 1,000 credits every month |
 

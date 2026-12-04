@@ -2,7 +2,7 @@
 
 # Web scraping for VS Code and GitHub Copilot.
 
-VS Code asks for your key once and keeps it out of the workspace file. Your assistant gets 19 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
+VS Code asks for your key once and keeps it out of the workspace file. Your assistant gets 27 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
 
 -
 ### Get a key

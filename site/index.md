@@ -328,7 +328,7 @@ No for the hosted API: any HTTP client works. The self-hosted edition needs Pyth
 Try your sources with 1,000 free credits. Upgrade when your pipeline is ready.
 [Get started free →](/trial.html)[Explore the docs](/docs.html)
 
-Apex Flow Web Scraper · by Apex Flow Labs · Owned infrastructure, no hosted scraping calls.[GitHub](https://github.com/Apexflowlabsllc/apex-flow-web-scraper) · [Docs](/docs.html) · [Integrations](/integrations/) · [OpenAPI](/openapi.json) · [Compare](/compare.html) · [FAQ](/faq.html) · [Vs Firecrawl](/apex-vs-firecrawl.html) · [Migrate](/migrate-from-firecrawl.html) · [For agents](/web-scraping-api-for-ai-agents.html) · [Changelog](/changelog.html) · [Status](/status.html) · [Security](/security.html) · [Terms](/terms.html) · [Privacy](/privacy.html) · [Support](mailto:apexflowlabs@gmail.com) · [Apex Flow Pulse](https://pulse.apexflowlabs.com) · [Apex Flow Labs](https://www.apexflowlabs.com)
+Apex Flow Web Scraper · by Apex Flow Labs · Owned infrastructure, no hosted scraping calls.[GitHub](https://github.com/Apexflowlabsllc/apex-flow-web-scraper) · [Glama](https://glama.ai/mcp/servers/Apexflowlabsllc/apex-flow-web-scraper) · [Docs](/docs.html) · [Integrations](/integrations/) · [OpenAPI](/openapi.json) · [Compare](/compare.html) · [FAQ](/faq.html) · [Vs Firecrawl](/apex-vs-firecrawl.html) · [Migrate](/migrate-from-firecrawl.html) · [For agents](/web-scraping-api-for-ai-agents.html) · [Changelog](/changelog.html) · [Status](/status.html) · [Security](/security.html) · [Terms](/terms.html) · [Privacy](/privacy.html) · [Support](mailto:apexflowlabs@gmail.com) · [Apex Flow Pulse](https://pulse.apexflowlabs.com) · [Apex Flow Labs](https://www.apexflowlabs.com)
 
 Apex Flow Pulse
 

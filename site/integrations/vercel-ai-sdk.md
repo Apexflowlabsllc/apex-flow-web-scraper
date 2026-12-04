@@ -2,7 +2,7 @@
 
 # Web scraping for Vercel AI SDK.
 
-Create an MCP client and hand its tools to generateText or streamText. Your assistant gets 19 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
+Create an MCP client and hand its tools to generateText or streamText. Your assistant gets 27 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
 
 -
 ### Get a key

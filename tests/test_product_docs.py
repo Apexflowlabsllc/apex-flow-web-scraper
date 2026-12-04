@@ -26,6 +26,7 @@ def test_generated_docs_match_the_files_and_the_billing_tables():
     package = json.loads((ROOT / "sdk/node/package.json").read_text(encoding="utf-8"))
     pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     assert server["title"] == "Apex Flow Web Scraper" and "3D" not in server["title"]
+    assert len(server["description"]) <= 100
     assert server["version"] == VERSION == package["version"]
     assert f'version = "{VERSION}"' in pyproject and 'name = "apex-flow-web-scraper"' in pyproject
     assert "apex-scraper-mcp" in pyproject and not package.get("private")

@@ -2,7 +2,7 @@
 
 # Web scraping for REST API: curl, Python, Node.
 
-No SDK needed. One POST returns a page as Markdown. Your assistant gets 19 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
+No SDK needed. One POST returns a page as Markdown. Your assistant gets 27 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
 
 -
 ### Get a key

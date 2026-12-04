@@ -2,7 +2,7 @@
 
 # Web scraping for Cursor.
 
-Add one entry to mcp.json and Cursor's agent can read, crawl and watch the web. Your assistant gets 19 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
+Add one entry to mcp.json and Cursor's agent can read, crawl and watch the web. Your assistant gets 27 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
 [Install in Cursor](cursor://anysphere.cursor-deeplink/mcp/install?name=apex-scraper&config=eyJ1cmwiOiJodHRwczovL3dlYnNjcmFwZXIuYXBleGZsb3dsYWJzLmNvbS92MS9tY3AifQ==). The link adds the hosted MCP server. You still set APEX_SCRAPER_API_KEY.
 
 -

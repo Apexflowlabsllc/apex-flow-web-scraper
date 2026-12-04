@@ -2,7 +2,7 @@
 
 # Web scraping for Pydantic AI.
 
-Hand the scraper to an agent as an MCP toolset, with your key as the bearer token. Your assistant gets 19 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
+Hand the scraper to an agent as an MCP toolset, with your key as the bearer token. Your assistant gets 27 tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.
 
 -
 ### Get a key

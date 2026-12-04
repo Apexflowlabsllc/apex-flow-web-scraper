@@ -15,9 +15,11 @@
     {"source":"/migrate-from-firecrawl","destination":"/migrate-from-firecrawl.html"},
     {"source":"/security","destination":"/security.html"},
     {"source":"/benchmarks","destination":"/benchmarks.html"},
+    {"source":"/switch-from-firecrawl","destination":"/switch-from-firecrawl.html"},
     {"source":"/SKILL.md","destination":"/agent-onboarding/SKILL.md"},
     {"source":"/:file(.*).html","has":[{"type":"header","key":"accept","value":".*text/markdown.*"}],"destination":"/:file.md"},
     {"source": "/v1/:path*", "destination": "https://webscraper-api.159.223.109.53.nip.io/v1/:path*"},
+    {"source": "/v2/:path*", "destination": "https://webscraper-api.159.223.109.53.nip.io/v2/:path*"},
     {"source": "/api/:path((?!gateway).*)", "destination": "/api/gateway?route=api/:path"}
   ],
   "headers": [{"source": "/(.*)", "headers": [
