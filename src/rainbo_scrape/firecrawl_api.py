@@ -73,7 +73,8 @@ COMPATIBLE = (
     "Crawl start, status, cancel, and errors: limit, maxDepth, includePaths, excludePaths, scrapeOptions, sitemap include/skip/only, delay, and allowSubdomains.",
     "Map from robots.txt, sitemaps, and links on the start page.",
     f"Synchronous batch of up to {BATCH_URLS} URLs. The Firecrawl batch job accepts up to the operator cap APEX_ASYNC_BATCH_MAX (default 1000).",
-    "Web search when an operator search provider is configured. Otherwise the response code is not_configured.",
+    "Web, news, and image search when an operator search provider is configured. Otherwise the response code is not_configured.",
+    "POST /v1/agent and POST /v2/agent take a prompt or goal, optional urls and schema, and maxCredits. The job searches only when urls are omitted, then scrapes and extracts, and stops at the credit cap. Status is GET /v1/agent/{id}.",
     "Authorization: Bearer with an Apex key. Current Firecrawl Python and JavaScript SDKs need only the API base URL changed.",
 )
 NOT_YET = (
@@ -83,7 +84,7 @@ NOT_YET = (
     "Sending the request from a chosen country. location only sets Accept-Language.",
     "Stealth or enhanced proxy, skipping TLS verification, and headers that would hide the crawler or forward a user's cookie.",
     "ignoreRobotsTxt and zeroDataRetention.",
-    "News and image search sources, and a natural-language crawl prompt.",
+    "A natural-language crawl prompt.",
     "CAPTCHA solving and bot-wall evasion, which this service does not offer.",
 )
 
@@ -455,7 +456,7 @@ def _purge(app):
 
 def _new_job(app, account, kind, url, limit, version):
     _purge(app)
-    ident = ("fb_" if kind == "batch" else "fc_") + secrets.token_hex(8)
+    ident = {"batch": "fb_", "agent": "ag_"}.get(kind, "fc_") + secrets.token_hex(8)
     job = {"id": ident, "account": account, "kind": kind, "version": version, "url": url, "status": "scraping",
            "limit": limit, "completed": 0, "failed": 0, "credits": 0, "data": [], "errors": [], "robots": [],
            "cancel": False, "warning": None, "created": time.time(),
@@ -887,10 +888,17 @@ def _search_sources(body):
     kinds = []
     for item in raw:
         kind = item if isinstance(item, str) else item.get("type") if isinstance(item, dict) else None
-        if kind != "web":
-            raise Unsupported("Only the web search source is supported. News and image sources are not.")
-        kinds.append(kind)
+        if kind not in {"web", "news", "images"}:
+            raise Unsupported("sources must be web, news, or images.", "invalid_request")
+        if kind not in kinds:
+            kinds.append(kind)
     return kinds
+
+
+async def _search_call(provider, query, limit, source):
+    if source == "web":
+        return await provider(query, limit)
+    return await provider(query, limit, source)
 
 
 async def handle_search(request, body, version):
@@ -907,7 +915,7 @@ async def handle_search(request, body, version):
         limit = _int(body, "limit", 1, SEARCH_LIMIT) or min(5, SEARCH_LIMIT)
         if "limit" not in body:
             limit = min(5, SEARCH_LIMIT)
-        _search_sources(body)
+        sources = _search_sources(body)
         for key, message in (
             ("tbs", "tbs time filters are not supported."),
             ("location", "Search location is not supported."),
@@ -948,37 +956,44 @@ async def handle_search(request, body, version):
         billing.reserve(account, SEARCH_CREDITS)
     except QuotaExceeded as exc:
         return fc_error(402, str(exc), "insufficient_credits")
+    grouped = {}
     try:
-        found = await provider(query, limit)
+        for source in sources:
+            found = await _search_call(provider, query, limit, source)
+            rows = []
+            for item in found or []:
+                if not isinstance(item, dict) or not isinstance(item.get("url"), str):
+                    continue
+                host = urlsplit(item["url"]).hostname or ""
+                if include and not any(host == name or host.endswith("." + name) for name in include):
+                    continue
+                if exclude and any(host == name or host.endswith("." + name) for name in exclude):
+                    continue
+                row = {"url": item["url"], "title": item.get("title") or item.get("name") or "",
+                       "description": item.get("description") or item.get("snippet") or ""}
+                if item.get("image"):
+                    row["image"] = item["image"]
+                rows.append(row)
+            grouped[source] = rows
     except Exception:
         billing.refund(account, SEARCH_CREDITS)
         logging.exception("firecrawl search")
         return fc_error(502, "Web search failed. The search credits were returned.", "source_failed")
-    rows = []
-    for item in found or []:
-        if not isinstance(item, dict) or not isinstance(item.get("url"), str):
-            continue
-        host = urlsplit(item["url"]).hostname or ""
-        if include and not any(host == name or host.endswith("." + name) for name in include):
-            continue
-        if exclude and any(host == name or host.endswith("." + name) for name in exclude):
-            continue
-        rows.append({"url": item["url"], "title": item.get("title") or item.get("name") or "",
-                     "description": item.get("description") or item.get("snippet") or ""})
-    if not rows:
+    if not any(grouped.values()):
         billing.refund(account, SEARCH_CREDITS)
     if scrape_spec:
         apex, formats, warnings, timeout = scrape_spec
-        for row in rows:
-            options = dict(apex)
-            options["url"] = row["url"]
-            payload, failed = await _perform(app, account, options, True, timeout)
-            if failed is None:
-                doc = document_from_result(payload.get("result") or {}, formats, warnings, payload.get("change"), payload.get("credits_used"), row["url"])
-                row.update({key: value for key, value in doc.items() if key != "metadata"})
-    if version == 1:
-        return web.json_response({"success": True, "data": rows})
-    return web.json_response({"success": True, "data": {"web": rows}})
+        for rows in grouped.values():
+            for row in rows:
+                options = dict(apex)
+                options["url"] = row["url"]
+                payload, failed = await _perform(app, account, options, True, timeout)
+                if failed is None:
+                    doc = document_from_result(payload.get("result") or {}, formats, warnings, payload.get("change"), payload.get("credits_used"), row["url"])
+                    row.update({key: value for key, value in doc.items() if key != "metadata"})
+    if version == 1 and sources == ["web"]:
+        return web.json_response({"success": True, "data": grouped["web"]})
+    return web.json_response({"success": True, "data": grouped})
 
 
 async def handle_map(request, body, version):
@@ -1198,6 +1213,8 @@ def install(app, billing, perform, search_provider, *, apex_v1):
         body = body if isinstance(body, dict) else {}
         return await handle_job_status(None, body.get("id"), 2, account=account, skip=body.get("skip") or 0, app=app)
 
+    from .agent_api import install as install_agent
+    install_agent(app)
     return {"/fc/scrape": op_scrape, "/fc/map": op_map, "/fc/search": op_search, "/fc/crawl": op_crawl,
             "/fc/crawl/status": op_status, "/fc/crawl/cancel": op_cancel, "/fc/batch": op_batch,
             "/fc/batch/status": op_batch_status}
