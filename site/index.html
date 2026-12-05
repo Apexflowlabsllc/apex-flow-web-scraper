@@ -54,7 +54,7 @@ h1 em,.chapter h2 em{font-style:normal;background:linear-gradient(100deg,var(--v
 .hero-art picture,.hero-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:62% center}
 .hero-art::after{content:"";position:absolute;left:0;right:0;height:28%;top:-32%;background:linear-gradient(180deg,transparent,rgba(150,252,255,.42),transparent);animation:hero-scan 4.2s linear infinite;pointer-events:none;mix-blend-mode:screen}
 @keyframes hero-scan{to{top:108%}}
-#crawl-scene{height:min(100%,100svh);opacity:0}
+#crawl-scene{height:min(100%,100svh);opacity:0;transition:opacity .6s ease}
 #crawl-scene.on{opacity:1}
 .hero-scrim{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#03090d 0%,#03090df5 9%,transparent 21%),linear-gradient(90deg,#03090d 0%,#03090df4 36%,#03090d55 65%,transparent 84%),linear-gradient(0deg,#03090d 0%,transparent 25%);height:min(100%,100svh)}
 .chapters{position:relative;flex:1}

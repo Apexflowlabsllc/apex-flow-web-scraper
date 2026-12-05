@@ -43,8 +43,8 @@ export async function run(canvas, cfg, post) {
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   const software = !!(info && /swiftshader|llvmpipe|software|basic render/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)));
   if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) throw new Error('no high-range colour buffers, showing the still picture');
-  const dprCap = software ? 1 : compact ? 1.35 : 2, pixelCap = software ? 0.85e6 : compact ? 0.9e6 : 4.2e6, mirror = !compact && !software;
-  let quality = weak || compact ? 0.8 : 0.62, W = 2, H = 2, scene = null, half = null, soft = null, refl = null, b1 = null, b1b = null, b2 = null, b2b = null, pop = null, popB = null;
+  const dprCap = software ? 1 : compact ? 2 : 2, pixelCap = software ? 0.85e6 : compact ? 1.6e6 : 8.4e6, mirror = !compact && !software;
+  let quality = weak || compact ? 0.8 : 0.85, W = 2, H = 2, scene = null, half = null, soft = null, refl = null, b1 = null, b1b = null, b2 = null, b2b = null, pop = null, popB = null;
 
   /* Shaders build in the browser's compiler threads while the art and meshes are made here. */
   const building = [['bot', S.BOT_VS, S.BOT_FS], ['depth', S.DEPTH_VS, S.DEPTH_FS], ['contact', S.CONTACT_VS, S.CONTACT_FS], ['page', S.PAGE_VS, S.PAGE_FS],
@@ -398,7 +398,7 @@ export async function run(canvas, cfg, post) {
     ema += (raw - ema) * 0.06; stats.ms = ema; stats.fps = 1000 / ema; stats.cpu += (performance.now() - t0 - stats.cpu) * 0.06;
     if (frames > 90 && frames % 45 === 0) {     // ease resolution, then robot count, before frames drop
       if (ema > 21.5) { steady = 0; if (detail < 2.4) detail *= 1.35; else if (quality > 0.56) { quality *= 0.86; resize(); } else if (swarm.n > 420) { swarm.n = (swarm.n * 0.75) | 0; stats.bots = swarm.n; } }
-      else if (ema < 17.6 && quality < 1 && raises < 2 && ++steady > 10) { quality = Math.min(1, quality * 1.1); steady = 0; raises++; resize(); }
+      else if (ema < 17.6 && quality < 1 && raises < 4 && ++steady > 10) { quality = Math.min(1, quality * 1.1); steady = 0; raises++; resize(); }
     }
     if (frames === 1 || (frames === 4 && !shown)) {
       const px = new Uint8Array(4);
