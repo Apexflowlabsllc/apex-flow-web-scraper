@@ -8,7 +8,7 @@ function offer(text, withPass) {
   message.textContent = text + ' ';
   const add = (label, href) => { const a = document.createElement('a'); a.href = href; a.textContent = label; message.append(a, ' '); };
   if (saved) add('Open my key page →', '/thanks.html?session_id=' + encodeURIComponent(saved));
-  if (withPass) add('Or get the $5 pass: 35,000 credits, no subscription →', '/#pricing');
+  if (withPass) add('Or get the $5 pass: 10,000 credits, no subscription →', '/#pricing');
 }
 if (saved) offer('You already have a key from this browser.', false);
 trialForm.addEventListener('submit', async event => {

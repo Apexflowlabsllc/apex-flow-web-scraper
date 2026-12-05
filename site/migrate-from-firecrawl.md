@@ -2,7 +2,7 @@ Migration guide · about 5 minutes · ships with the Firecrawl-compatible API
 
 # Switch from Firecrawl to Apex in one line
 
-Apex accepts Firecrawl-shaped requests at the same paths. Keep the official Firecrawl SDK or MCP server, change the base URL and the key, and pay $0.14 per 1,000 plain pages instead of $3.80, with failed pages free.
+Apex accepts Firecrawl-shaped requests at the same paths. Keep the official Firecrawl SDK or MCP server, change the base URL and the key, and pay $49 a month for 100,000 plain pages instead of $99, with failed pages free.
 
 ## Python
 from firecrawl import Firecrawl

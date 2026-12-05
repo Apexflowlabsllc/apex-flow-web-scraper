@@ -2,7 +2,7 @@ Apex Flow Web Scraper
 # Build with clean web data.
 A straightforward HTTP API for public pages, documents and AI-ready Markdown.
 [Get a free API key →](/trial.html) [OpenAPI specification](/openapi.json)
-For a single project, the $5 pass includes 35,000 credits for 30 days. [See pricing](/#pricing).
+For a single project, the $5 pass includes 10,000 credits for 30 days. [See pricing](/#pricing).
 ## Connect your AI agent
 Connect a remote MCP client to https://webscraper.apexflowlabs.com/v1/mcp using Streamable HTTP. Set the Authorization header to Bearer YOUR_API_KEY in client settings. Clients must support a custom bearer header. HTTP clients can import the [OpenAPI 3.1 specification](/openapi.json). See the [official MCP Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Apexflowlabsllc%2Fapex-flow-web-scraper/versions/latest).
 

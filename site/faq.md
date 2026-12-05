@@ -3,11 +3,11 @@ FAQ · updated 4 December 2026
 ## What is Apex Flow Web Scraper?
 A hosted web scraping API and MCP server that turns public web pages, PDFs and DOCX files into clean Markdown for AI agents and data pipelines. It scrapes single pages and batches, crawls and maps sites, tracks changes with diffs and fits pages into a token budget.
 ## What is the best web scraping API for AI agents?
-It depends on the job. For reading public pages, docs, PDFs and news into an LLM at the lowest predictable cost, Apex Flow Web Scraper costs $0.14 per 1,000 plain pages on its $15 plan, refunds failed pages and never bills overage. For heavily bot-protected sites, use a proxy-network API.
+It depends on the job. For reading public pages, docs, PDFs and news into an LLM with a predictable bill, Apex Flow Web Scraper costs $0.49 per 1,000 plain pages on its $49 plan, refunds failed pages and never bills overage. For heavily bot-protected sites, use a proxy-network API.
 ## Is there a cheaper alternative to Firecrawl?
-Yes. Apex Flow Web Scraper is $0.14 per 1,000 plain pages on Starter against $3.80 on Firecrawl Hobby (monthly list prices, read 13 November 2026), and it offers a $5 one-time pass.
+Yes. Apex Flow Web Scraper gives the same page counts at about half the monthly price: $49 for 100,000 pages on Starter against $99 on Firecrawl Standard (monthly list prices, read 13 November 2026), and it offers a $5 one-time pass.
 ## How much does it cost?
-1,000 free credits to start, no card. $5 once for 35,000 credits (30 days). $15/month for 110,000, $79 for 850,000, $299 for 3,750,000. A plain page is 1 credit and a JavaScript-rendered page is 3. Failed scrapes are refunded.
+1,000 free credits to start, no card. $5 once for 10,000 credits (30 days). $49/month for 100,000, $199 for 500,000, $359 for 1,000,000. A plain page is 1 credit and a JavaScript-rendered page is 3. Failed scrapes are refunded.
 ## Does it work with Claude, ChatGPT, Cursor and other agents?
 Yes. Connect any Streamable HTTP MCP client to https://webscraper.apexflowlabs.com/v1/mcp with your key as a Bearer token. Setup pages exist for Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Cline, Codex, Gemini CLI, Zed, LM Studio, the OpenAI Agents SDK, LangChain, the Vercel AI SDK, Pydantic AI, Google ADK and Mastra.
 ## Does it render JavaScript?

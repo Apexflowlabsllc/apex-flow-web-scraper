@@ -31,7 +31,7 @@ Separate calls: /v1/packages/housing, /v1/packages/rent, /v1/packages/mortgage-r
 ## QuestionsCan I scrape Zillow with it?
 A Zillow page you name is fetched like any page, but Zillow's terms forbid automated use and reuse, and it often refuses automated readers. The home package gives you the numbers people go to Zillow for, from sources whose terms allow it.Is this a Zestimate?
 No. The house price figure is an index of how prices in the metro moved (compare periods), not a value for one house. Rents are dollar figures by bedroom count.What does it cost?
-One credit an answer: about $0.00014 on the $15 Starter plan. A list of possible place names, when your question matches more than one, is free.
+One credit an answer: about $0.00049 on the $49 Starter plan. A list of possible place names, when your question matches more than one, is free.
 
 [Get 1,000 free credits →](/trial.html) [Read the package docs](/docs.html#packages)
 Apex Flow Web Scraper, by Apex Flow Labs.[Integrations](/integrations/)[Docs](/docs.html)[Compare](/compare.html)[Terms](/terms.html)[Privacy](/privacy.html)

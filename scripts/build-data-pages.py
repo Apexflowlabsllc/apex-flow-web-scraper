@@ -22,7 +22,7 @@ PAGES = [
          endpoints="Separate calls: <code>/v1/packages/housing</code>, <code>/v1/packages/rent</code>, <code>/v1/packages/mortgage-rates</code>. MCP tools: <code>home_report</code>, <code>rent_prices</code>, <code>mortgage_rates</code>, <code>house_prices</code>.",
          faq=[("Can I scrape Zillow with it?", "A Zillow page you name is fetched like any page, but Zillow's terms forbid automated use and reuse, and it often refuses automated readers. The home package gives you the numbers people go to Zillow for, from sources whose terms allow it."),
               ("Is this a Zestimate?", "No. The house price figure is an index of how prices in the metro moved (compare periods), not a value for one house. Rents are dollar figures by bedroom count."),
-              ("What does it cost?", "One credit an answer: about $0.00014 on the $15 Starter plan. A list of possible place names, when your question matches more than one, is free.")]),
+              ("What does it cost?", "One credit an answer: about $0.00049 on the $49 Starter plan. A list of possible place names, when your question matches more than one, is free.")]),
     dict(slug="glassdoor-salary-api", title="Glassdoor salary data alternative: pay by job and city by API",
          h1="Pay for any job, <em>in any US metro.</em>",
          lede="Glassdoor sits behind a bot wall and its terms forbid scraping. Our pay package returns pay for about 800 jobs in every US metro from the government's own employer survey, which you may use and resell: median, mean, the 10th to 90th percentile and how many people do the job.",

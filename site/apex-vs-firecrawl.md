@@ -2,15 +2,15 @@ Updated 4 December 2026 · every figure links to its source
 
 # Apex Flow Web Scraper vs Firecrawl
 
-Short answer: for turning web pages into clean Markdown for LLMs and agents, Apex costs about 27 times less per page at entry ($0.14 vs $3.80 per 1,000 plain pages), doesn't charge for failed pages, never bills overage, and scored higher on Markdown fidelity in our published test. Firecrawl is bigger: more endpoints, managed anti-bot proxies, SOC 2 and a monthly free tier. If your agent reads public pages, docs, PDFs or news, Apex is the cheaper, more predictable choice.
+Short answer: for turning web pages into clean Markdown for LLMs and agents, Apex gives the same page counts at about half the monthly price ($49 vs $99 for 100,000 plain pages), doesn't charge for failed pages, never bills overage, and scored higher on Markdown fidelity in our published test. Firecrawl is bigger: more endpoints, managed anti-bot proxies, SOC 2 and a monthly free tier. If your agent reads public pages, docs, PDFs or news, Apex is the cheaper, more predictable choice.
 
 ## Price per 1,000 plain pages
 
 Plan | Price | Credits | Per 1,000 plain pages |
-Apex Project Pass | $5 once | 35,000 (30 days) | $0.14 |
-Apex Starter | $15 / mo | 110,000 | $0.14 |
-Apex Growth | $79 / mo | 850,000 | $0.09 |
-Apex Scale | $299 / mo | 3,750,000 | $0.08 |
+Apex Project Pass | $5 once | 10,000 (30 days) | $0.50 |
+Apex Starter | $49 / mo | 100,000 | $0.49 |
+Apex Growth | $199 / mo | 500,000 | $0.40 |
+Apex Scale | $359 / mo | 1,000,000 | $0.36 |
 Firecrawl Hobby | $19 / mo | 5,000 | $3.80 |
 Firecrawl Standard | $99 / mo | 100,000 | $0.99 |
 Firecrawl Growth | $399 / mo | 500,000 | $0.80 |
@@ -25,7 +25,7 @@ Failed pages | Free (credits returned) | 403/404 pages cost 1 credit |
 
 Overage | None; requests stop | Pay-as-you-go top-ups in $5 steps |
 
-One-time purchase | $5 for 35,000 credits | Subscription only |
+One-time purchase | $5 for 10,000 credits | Subscription only |
 
 Change tracking | On every scrape, free | changeTracking format; Monitor at 1 credit per page per check |
 
@@ -52,7 +52,7 @@ Compliance | Security page; SOC 2 not yet | SOC 2 Type II |
 ## Common questions
 
 ### Is Apex Flow Web Scraper cheaper than Firecrawl?
-Yes, per plain page at monthly billing: $0.14 per 1,000 pages on Apex Starter ($15 for 110,000 credits) against $3.80 on Firecrawl Hobby ($19 for 5,000) and $0.99 on Standard. At the top tier, Apex Scale is $0.08 per 1,000 against Firecrawl Scale at $0.75. Firecrawl prices read 13 November 2026.
+Yes, at monthly billing. For the same page counts Apex costs about half: $49 against $99 for 100,000 pages (Starter and Standard), $199 against $399 for 500,000 (both Growth) and $359 against $749 for 1,000,000 (both Scale). Per 1,000 plain pages that is $0.49 against $0.99, $0.40 against $0.80 and $0.36 against $0.75. Firecrawl prices read 13 November 2026.
 ### Does Firecrawl charge for failed pages?
 Firecrawl states that a page responding with an error status such as 403 or 404 still costs 1 credit. Apex returns the reserved credits for any failed scrape.
 ### Which gives better Markdown?

@@ -66,7 +66,7 @@ tracked_stores | List the stores your account tracks. No credits. |
 credit_balance | Remaining credits, plan, limits and where to add more. |
 
 ## QuestionsWhat does it cost?
-A plain page is 1 credit and a rendered page is 3. The free trial is 1,000 credits once, with no card. After that it is $5 once for 35,000 credits or $15 a month for 110,000. Failed pages return their credits and there are no automatic overage charges.Where do I get the key?
+A plain page is 1 credit and a rendered page is 3. The free trial is 1,000 credits once, with no card. After that it is $5 once for 10,000 credits or $49 a month for 100,000. Failed pages return their credits and there are no automatic overage charges.Where do I get the key?
 At webscraper.apexflowlabs.com/trial.html. The key is shown once in your browser, so save it in a password manager and put it in an environment variable or your tool's secret store.What will it not do?
 It does not solve CAPTCHAs, rotate proxies or disguise requests. Crawls obey robots.txt and Crawl-delay. A page that refuses a live read comes back as a dated Internet Archive copy, labelled as such.
 

@@ -8,13 +8,13 @@ Choose a scraper for your sources, workload and budget. Here is what we have mea
 - Batch requests, sitemap discovery and search over your saved pages.
 - A self-hosted engine you can run yourself when hosted limits do not fit (Business Source License 1.1; a competing hosted scraping service is not allowed).
 - Fixed monthly subscriptions, explicit credit costs and no automatic overage bills.[Try your sources free →](/trial.html)[Inspect the API](/docs.html)
-## 35,000 basic pages for $5
-The Apex Project Pass gives you 35,000 credits for 30 days with a single $5 payment. Firecrawl Hobby includes 5,000 credits for $19 on monthly billing. For 5,000 basic pages completed within 30 days, that is $14 less with Apex. JavaScript rendering uses three Apex credits per page.[Get a project pass](/#pricing)
+## 10,000 basic pages for $5
+The Apex Project Pass gives you 10,000 credits for 30 days with a single $5 payment. Firecrawl Hobby includes 5,000 credits for $19 on monthly billing. For 5,000 basic pages completed within 30 days, that is $14 less with Apex. JavaScript rendering uses three Apex credits per page.[Get a project pass](/#pricing)
 ## Monthly plans, compared
 USD, billed monthly. Public prices checked November 12, 2026. Credit definitions differ; this table does not claim identical functionality.
 
 Service | Monthly price | Included credits | Plain extraction |
-Apex Starter | $15 | 110,000 | 1 credit per page |
+Apex Starter | $49 | 100,000 | 1 credit per page |
 [Firecrawl Hobby](https://www.firecrawl.dev/pricing) | $19 | 5,000 | 1 credit per basic page |
 [ScrapingBee Hobby](https://www.scrapingbee.com/pricing/) | $19 | 75,000 | 1 credit without JS; 5 with JS |
 [ScraperAPI Hobby](https://www.scraperapi.com/pricing/) | $49 | 100,000 | 20 concurrent threads on this plan |
@@ -29,7 +29,7 @@ See the [hosted plan limits](/#pricing) for simultaneous scrapes, rate limits an
 ## Your workload is the deciding test.
 Start with public sources you actually need, compare the returned content, and check the credit cost. Our free trial includes 1,000 credits once, without a payment card.[Start with your own pages →](/trial.html)
 ## Price check, 13 November 2026
-We re-read Firecrawl's public pricing page. Per 1,000 plain pages at monthly billing: Firecrawl Hobby $3.80, Standard $0.99, Growth $0.80, Scale $0.75; Apex Starter $0.14, Growth $0.09, Scale $0.08. Firecrawl has a monthly free allowance and higher concurrency; we have a one-time $5 pass and no overage. [Full dated comparison](/firecrawl-alternative.html).
+We re-read Firecrawl's public pricing page. Per 1,000 plain pages at monthly billing: Firecrawl Hobby $3.80, Standard $0.99, Growth $0.80, Scale $0.75; Apex Starter $0.49, Growth $0.40, Scale $0.36. Firecrawl has a monthly free allowance and higher concurrency; we have a one-time $5 pass and no overage. [Full dated comparison](/firecrawl-alternative.html).
 ## Dated price comparisons, one per service
 Each page lists that service's public prices as read on 13 November 2026, where we cost less, and where they are ahead: [Firecrawl](/firecrawl-alternative.html) · [ScrapingBee](/scrapingbee-alternative.html) · [ScraperAPI](/scraperapi-alternative.html) · [Scrapfly](/scrapfly-alternative.html) · [ZenRows](/zenrows-alternative.html) · [Apify](/apify-alternative.html).[Home](/)[Docs](/docs.html)[Terms](/terms.html)[Privacy](/privacy.html)[Support](mailto:apexflowlabs@gmail.com)
 
