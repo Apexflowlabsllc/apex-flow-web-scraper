@@ -1,10 +1,16 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="booting">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preload" as="image" href="/assets/hero-poster-desktop.7c36fc48.webp" media="(min-width: 901px)" fetchpriority="high">
-<link rel="preload" as="image" href="/assets/hero-poster-mobile.ddc1350d.webp" media="(max-width: 900px)" fetchpriority="high">
+<link rel="preload" as="image" href="/assets/hero-poster-desktop.webp" media="(min-width: 901px)" fetchpriority="high">
+<link rel="preload" as="image" href="/assets/hero-poster-mobile.webp" media="(max-width: 900px)" fetchpriority="high">
+<link rel="modulepreload" href="/assets/hero/launch.js">
+<link rel="modulepreload" href="/assets/hero/scene.js">
+<link rel="modulepreload" href="/assets/hero/scene-worker.js">
+<link rel="modulepreload" href="/assets/hero/engine.js">
+<link rel="modulepreload" href="/assets/hero/gl.js">
+<link rel="modulepreload" href="/assets/hero/shaders.js">
 <title>Apex Flow Web Scraper — web scraper API, URL to clean Markdown</title>
 <meta name="description" content="Apex Flow Web Scraper turns public web pages, PDF or DOCX into clean Markdown for AI and data teams. A hosted API from $15/month, a free 1,000-credit trial, and a self-hosted edition you can run yourself.">
 <link rel="canonical" href="https://webscraper.apexflowlabs.com/"><meta name="theme-color" content="#050d13">
@@ -12,7 +18,15 @@
 :root{--bg:#050d13;--bg2:#08161f;--card:#0a1a24;--line:#16323e;--ink:#f2fbff;--mute:#9eb9c5;--v:#19d9ee;--p:#38a9ff;--o:#d7f75d;color-scheme:dark}
 *{box-sizing:border-box}html{scroll-behavior:auto}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
-html{overflow-x:clip}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;max-width:100%}
+html{overflow-x:clip}html.booting,html.booting body{overflow:hidden}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;max-width:100%}
+#boot{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#050d13;color:#f2fbff;transition:opacity .55s ease}
+#boot.done{opacity:0;pointer-events:none}
+#boot[hidden]{display:none}
+.boot-logo{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.14em;font-size:15px}
+.boot-logo i{width:28px;height:28px;border-radius:8px;background:conic-gradient(from 200deg,#19d9ee,#38a9ff,#d7f75d,#19d9ee);display:block}
+.boot-track{width:min(220px,64vw);height:3px;border-radius:99px;background:#16323e;overflow:hidden}
+#boot-fill{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#19d9ee,#38a9ff);transition:width .28s ease}
+#boot-pct{margin:0;font:600 12px/1 ui-monospace,Consolas,monospace;letter-spacing:.16em;color:#9eb9c5}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60vw 50vh at 85% -5%,rgba(25,217,238,.32),transparent 70%),radial-gradient(50vw 45vh at 0% 30%,rgba(56,169,255,.16),transparent 70%),radial-gradient(40vw 40vh at 100% 90%,rgba(215,247,93,.07),transparent 70%)}
 a{color:inherit}.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
 .skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--v);color:#03161d;padding:8px 12px;z-index:99;border-radius:8px}
@@ -31,17 +45,17 @@ h1 em,.chapter h2 em{font-style:normal;background:linear-gradient(100deg,var(--v
 .lede{font-size:clamp(17px,1.5vw,20px);color:#c4dbe5;max-width:44ch}
 .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-/* The crawl is a CSS plane. The poster paints with the HTML; scroll only moves it. */
-.hero{--p:0;position:relative;background:#03090d}
+/* Poster-first hero. The worker scene pins only after the visitor starts it. */
+.hero{position:relative;background:#03090d}
 .stage{position:relative;isolation:isolate;background:#03090d}
 .stage>.wrap{width:100%;display:flex;flex-direction:column}
-.hero-art{position:absolute;inset:0;width:100%;height:min(100%,100svh);z-index:-2;pointer-events:none;overflow:hidden;background:#03090d;perspective:1100px}
-.plane{position:absolute;inset:-14%;transform-origin:62% 46%;transform:translate3d(calc(var(--p) * -3%),calc(var(--p) * -6%),0) scale(calc(1.08 + var(--p) * 0.16)) rotateX(calc(5deg - var(--p) * 3deg)) rotateZ(calc(-2deg + var(--p) * 4deg))}
-.plane picture,.plane img{display:block;width:100%;height:100%;object-fit:cover;object-position:62% center}
-.plane img{animation:hero-drift 18s ease-in-out infinite alternate}
-@keyframes hero-drift{to{transform:translate3d(-2.2%,-1.4%,0) scale(1.05)}}
+.hero-art,#crawl-scene{position:absolute;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none}
+.hero-art{height:min(100%,100svh);overflow:hidden;background:#03090d}
+.hero-art picture,.hero-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:62% center}
 .hero-art::after{content:"";position:absolute;left:0;right:0;height:28%;top:-32%;background:linear-gradient(180deg,transparent,rgba(150,252,255,.42),transparent);animation:hero-scan 4.2s linear infinite;pointer-events:none;mix-blend-mode:screen}
 @keyframes hero-scan{to{top:108%}}
+#crawl-scene{height:min(100%,100svh);opacity:0}
+#crawl-scene.on{opacity:1}
 .hero-scrim{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#03090d 0%,#03090df5 9%,transparent 21%),linear-gradient(90deg,#03090d 0%,#03090df4 36%,#03090d55 65%,transparent 84%),linear-gradient(0deg,#03090d 0%,transparent 25%);height:min(100%,100svh)}
 .chapters{position:relative;flex:1}
 .chapter{max-width:580px;padding:10px 0 24px}
@@ -70,10 +84,7 @@ h1 em,.chapter h2 em{font-style:normal;background:linear-gradient(100deg,var(--v
 .hero .chapter h2:focus{outline-offset:6px}
 @media(max-width:900px){
   .hero-art img{object-position:50% 42%}
-.plane .crawl{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;object-position:62% center;opacity:0;transition:opacity .5s ease;animation:hero-drift 18s ease-in-out infinite alternate}
-.plane .crawl.on{opacity:1}
-@media(max-width:900px){.plane .crawl{object-position:50% 60%;animation:none}}
-  .hero-scrim{background:linear-gradient(180deg,#03090df2 0%,#03090de8 40%,#03090d99 52%,#03090d1f 64%,transparent 82%,#03090dcc 100%)}
+  .hero-scrim{background:linear-gradient(180deg,#03090df5 0%,#03090df5 53%,#03090d70 73%,#03090d 100%)}
   .chapter:first-child{padding-top:12px;min-height:max(520px,calc(100svh - 88px));padding-bottom:20px}
   .hero.immersive .stage[data-ch] .chapter{padding-top:10px}
   .stages{gap:4px;font-size:10px}
@@ -92,7 +103,7 @@ h1 em,.chapter h2 em{font-style:normal;background:linear-gradient(100deg,var(--v
   .hero:not(.immersive) .stages{position:static}
   .hero:not(.immersive) .hero-tools{position:static}
 }
-@media(prefers-reduced-motion:reduce){.hero-tools{display:none}.hero-art::after,.plane img,.plane .crawl{animation:none}.plane{transform:none}.plane .crawl{display:none}}
+@media(prefers-reduced-motion:reduce){.hero-tools{display:none}.hero-art::after{animation:none;opacity:0}}
 
 /* stats */
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:36px 0 10px}
@@ -224,11 +235,16 @@ nav[aria-label="Primary"]>a:first-child i{flex:none}
 <meta name="twitter:image:alt" content="Crawler robots walking across a web page and filling a structured dataset">
 <link rel="alternate" type="text/markdown" href="/index.md"><script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://webscraper.apexflowlabs.com/#org","name":"Apex Flow Labs","url":"https://apexflowlabs.com","logo":"https://webscraper.apexflowlabs.com/assets/favicon.svg","sameAs":["https://github.com/Apexflowlabsllc","https://registry.modelcontextprotocol.io/v0/servers?search=io.github.Apexflowlabsllc/apex-flow-web-scraper"]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://webscraper.apexflowlabs.com/#app","name":"Apex Flow Web Scraper","alternateName":["Apex Scraper","Apex Flow Scraper"],"url":"https://webscraper.apexflowlabs.com/","applicationCategory":"DeveloperApplication","applicationSubCategory":"Web scraping API","operatingSystem":"Any (hosted API); Windows, macOS, Linux (self-hosted)","description":"Web scraping API and MCP server for AI agents. Turns public web pages, PDFs and DOCX files into clean Markdown, crawls and maps sites, tracks changes with diffs and fits pages into a token budget. Failed pages are free; no automatic overage.","featureList":["URL to Markdown","JavaScript rendering","Batch scrape","Site crawl","Site map","Change tracking with diffs","Token-budget reads","Internet Archive fallback","CSS field extraction","JSON Schema extraction","Hosted MCP server","OpenAPI 3.1"],"publisher":{"@id":"https://webscraper.apexflowlabs.com/#org"},"offers":[{"@type":"Offer","name":"Free trial","price":"0","priceCurrency":"USD","description":"1,000 credits, no card"},{"@type":"Offer","name":"Project Pass","price":"5","priceCurrency":"USD","description":"35,000 credits, one time, valid 30 days"},{"@type":"Offer","name":"Starter","price":"15","priceCurrency":"USD","priceSpecification":{"@type":"UnitPriceSpecification","price":"15","priceCurrency":"USD","billingDuration":"P1M"},"description":"110,000 credits per month"},{"@type":"Offer","name":"Growth","price":"79","priceCurrency":"USD","description":"850,000 credits per month"},{"@type":"Offer","name":"Scale","price":"299","priceCurrency":"USD","description":"3,750,000 credits per month"}],"softwareHelp":{"@type":"CreativeWork","url":"https://webscraper.apexflowlabs.com/docs.html"}}</script></head>
 <body>
-<noscript><style>.hero.immersive{height:auto}.hero.immersive .stage{position:static;height:auto;min-height:0}.hero.immersive .stage>.wrap{height:auto}.hero.immersive .stage[data-ch] .chapter{display:flex!important;position:static;opacity:1}</style></noscript>
+<div id="boot" role="status" aria-live="polite" aria-label="Loading Apex Flow Web Scraper">
+  <div class="boot-logo"><i aria-hidden="true"></i>APEX FLOW</div>
+  <div class="boot-track" aria-hidden="true"><span id="boot-fill"></span></div>
+  <p id="boot-pct">0%</p>
+</div>
+<noscript><style>#boot{display:none}html.booting,html.booting body{overflow:auto}</style></noscript>
 <a class="skip" href="#main">Skip to content</a>
-<header class="hero immersive">
+<header class="hero">
 <div class="stage" data-ch="0">
-<div class="hero-art" aria-hidden="true"><div class="plane"><picture><source media="(max-width: 900px)" srcset="/assets/hero-poster-mobile.ddc1350d.webp"><img src="/assets/hero-poster-desktop.7c36fc48.webp" alt="" width="1440" height="810" fetchpriority="high" decoding="async"></picture><video class="crawl" muted loop playsinline disablepictureinpicture disableremoteplayback preload="none" aria-hidden="true" tabindex="-1"></video><script>(function(){var v=document.currentScript.previousElementSibling;if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;var ph=matchMedia("(max-width: 900px)").matches,done=0;v.muted=true;v.defaultMuted=true;v.setAttribute("autoplay","");v.src="/assets/"+(ph?"crawl-phone.9c641ace.mp4":(screen.width*(devicePixelRatio||1)>=2560?"crawl-4k.ee42264e.mp4":"crawl-hd.88e4e9bb.mp4"));v.addEventListener("playing",function(){if(done)return;done=1;v.classList.add("on")});function still(){if(done)return;done=1;var i=new Image();i.alt="";i.setAttribute("aria-hidden","true");i.className="crawl";i.decoding="async";i.onload=function(){i.classList.add("on")};i.src="/assets/"+(ph?"crawl-phone.2cbbfec2.avif":"crawl-hd.4cd1d17d.avif");v.replaceWith(i)}var p=v.play();if(p&&p.catch)p.catch(function(e){if(e&&e.name==="NotAllowedError")still()});setTimeout(function(){if(!done&&v.paused)still()},6000)})();</script></div></div><div class="hero-scrim" aria-hidden="true"></div>
+<div class="hero-art" aria-hidden="true"><picture><source media="(max-width: 900px)" srcset="/assets/hero-poster-mobile.webp"><img src="/assets/hero-poster-desktop.webp" alt="" width="1440" height="810" fetchpriority="high" decoding="async"></picture></div><canvas id="crawl-scene" aria-hidden="true"></canvas><div class="hero-scrim" aria-hidden="true"></div>
 <div class="wrap">
 <nav aria-label="Primary"><a class="logo" href="#"><i aria-hidden="true"></i>APEX FLOW WEB SCRAPER</a>
 <div class="links desktop-nav"><a class="hide" href="#features">Features</a><a href="/docs.html">Docs</a><a class="hide" href="/faq.html">FAQ</a><a class="hide" href="/integrations/">Integrations</a><a class="hide" href="/compare.html">Compare</a><a class="hide" href="#pricing">Pricing</a><a class="hide" href="https://github.com/Apexflowlabsllc/apex-flow-web-scraper" rel="noopener">GitHub</a><a class="btn ghost" href="/dashboard.html" style="padding:9px 16px">Dashboard</a></div><details class="mobile-nav">
@@ -274,7 +290,12 @@ nav[aria-label="Primary"]>a:first-child i{flex:none}
 
 </div>
 <div class="hero-bar">
-<ol class="stages" aria-label="Crawl chapters"><li><a href="#deploy" aria-current="step">Deploy</a></li><li><a href="#discover">Discover</a></li><li><a href="#extract">Extract</a></li><li><a href="#structure">Structure</a></li></ol>
+<ol class="stages" aria-label="Crawl chapters"><li><a href="#deploy">Deploy</a></li><li><a href="#discover">Discover</a></li><li><a href="#extract">Extract</a></li><li><a href="#structure">Structure</a></li></ol>
+<div class="hero-tools" hidden>
+  <button type="button" id="crawl-motion">Play crawl</button>
+  <button type="button" id="robot-opt-in" aria-pressed="false" hidden>Robot cursor</button>
+  <span class="sr-only" id="motion-status" role="status"></span>
+</div>
 </div>
 </div>
 </div>
@@ -490,7 +511,7 @@ rainbo-scrape index https://example.com/ &amp;&amp; rainbo-scrape search <span c
   <a href="https://www.apexflowlabs.com/pulse/apex-flow-web-scraper/live">View live activity →</a>
 </aside>
 </div>
-<script src="/assets/hero/launch.js" defer></script>
+<script type="module" src="/assets/hero/launch.js"></script>
 <script defer src="/enhance.js"></script>
 <section class="afl-network-footer" data-afl-site="webscraper" data-afl-roster="2026-11-24.1" aria-label="Apex Flow Labs network">
   <div data-afl-part="inner">
