@@ -16,7 +16,6 @@ function setProgress(value) {
 function reveal() {
   if (revealed) return;
   revealed = true;
-  if (hero && !document.querySelector('#crawl-scene')?.classList.contains('on')) hero.classList.remove('immersive');
   setProgress(100);
   document.documentElement.classList.remove('booting');
   if (!boot) return;
@@ -34,15 +33,15 @@ function canDraw() {
 setProgress(8);
 const poster = document.querySelector('.hero-art img');
 if (poster) {
-  const seen = () => setProgress(30);
+  const seen = () => { setProgress(30); reveal(); };
   if (poster.complete && poster.naturalWidth) seen();
   else poster.addEventListener('load', seen, { once: true });
 }
 
 window.addEventListener('crawl-progress', (event) => setProgress(event.detail));
 window.addEventListener('crawl-ready', () => { setProgress(100); reveal(); });
-window.addEventListener('crawl-fallback', reveal);
-setTimeout(reveal, 4000);
+window.addEventListener('crawl-fallback', () => { hero?.classList.remove('immersive'); reveal(); });
+setTimeout(reveal, poster ? 1500 : 0);
 
 if (reducedMotion.matches || !hero || !canDraw()) {
   if (poster && poster.complete) reveal();

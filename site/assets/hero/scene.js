@@ -140,7 +140,6 @@ function start() {
       }
       if (data.t === 'fail') { unavailable(); return; }
       if (data.t !== 'on' || ready) return;
-      if (!document.documentElement.classList.contains('booting')) { unavailable(); return; }
       clearTimeout(timeout);
       ready = true;
       canvas.classList.add('on');
