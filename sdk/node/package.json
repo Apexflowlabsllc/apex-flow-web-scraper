@@ -5,9 +5,9 @@
   "type": "module",
   "main": "index.mjs",
   "bin": {
-    "apex-flow-web-scraper": "./bin/mcp.mjs",
-    "apex-scraper-mcp": "./bin/mcp.mjs",
-    "apex-scraper": "./bin/cli.mjs"
+    "apex-flow-web-scraper": "bin/mcp.mjs",
+    "apex-scraper-mcp": "bin/mcp.mjs",
+    "apex-scraper": "bin/cli.mjs"
   },
   "exports": {
     ".": "./index.mjs",

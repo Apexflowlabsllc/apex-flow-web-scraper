@@ -1,0 +1,11 @@
+{
+  "name": "apex-flow-web-scraper",
+  "version": "0.13.2",
+  "description": "Read public web pages, PDFs and Word files as clean Markdown, crawl and map sites, search the web and track page changes.",
+  "mcpServers": {
+    "apex-flow-web-scraper": {
+      "httpUrl": "https://webscraper.apexflowlabs.com/v1/mcp"
+    }
+  },
+  "contextFileName": "GEMINI.md"
+}
