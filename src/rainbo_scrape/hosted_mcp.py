@@ -319,6 +319,9 @@ def _annotate():
     """Claude and ChatGPT connector directories reject tools that omit these hints."""
     from mcp.types import ToolAnnotations
     writes = {"track_store"}
+    # Tools that only read this account's own state (credits, job status, saved lists) never reach the open web.
+    closed = {"credit_balance", "crawl_status", "tracked_stores", "search_saved",
+              "firecrawl_check_crawl_status", "firecrawl_cancel_crawl", "firecrawl_check_batch_status"}
     for tool in mcp._tool_manager._tools.values():
         title = tool.name.replace("_", " ")
         tool.title = title
@@ -326,6 +329,7 @@ def _annotate():
             title=title,
             readOnlyHint=tool.name not in writes,
             destructiveHint=False,
+            openWorldHint=tool.name not in closed,
         )
 
 
