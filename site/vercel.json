@@ -23,9 +23,6 @@
     {"source": "/api/:path((?!gateway).*)", "destination": "/api/gateway?route=api/:path"}
   ],
   "headers": [
-    {"source": "/assets/crawl-(.*).mp4", "headers": [
-      {"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}
-    ]},
     {"source": "/assets/hero-poster-(.*).webp", "headers": [
       {"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}
     ]},
