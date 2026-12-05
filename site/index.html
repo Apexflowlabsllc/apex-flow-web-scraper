@@ -70,9 +70,9 @@ h1 em,.chapter h2 em{font-style:normal;background:linear-gradient(100deg,var(--v
 .hero .chapter h2:focus{outline-offset:6px}
 @media(max-width:900px){
   .hero-art img{object-position:50% 42%}
-.plane .crawl{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;object-position:62% center;opacity:0;transition:opacity .5s ease;animation:hero-drift 18s ease-in-out infinite alternate}
-.plane .crawl.on{opacity:1}
-@media(max-width:900px){.plane .crawl{object-position:50% 60%;animation:none}}
+.plane video{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;object-position:62% center;opacity:0;transition:opacity .5s ease;animation:hero-drift 18s ease-in-out infinite alternate}
+.plane video.on{opacity:1}
+@media(max-width:900px){.plane video{object-position:50% 60%;animation:none}}
   .hero-scrim{background:linear-gradient(180deg,#03090df2 0%,#03090de8 40%,#03090d99 52%,#03090d1f 64%,transparent 82%,#03090dcc 100%)}
   .chapter:first-child{padding-top:12px;min-height:max(520px,calc(100svh - 88px));padding-bottom:20px}
   .hero.immersive .stage[data-ch] .chapter{padding-top:10px}
@@ -92,7 +92,7 @@ h1 em,.chapter h2 em{font-style:normal;background:linear-gradient(100deg,var(--v
   .hero:not(.immersive) .stages{position:static}
   .hero:not(.immersive) .hero-tools{position:static}
 }
-@media(prefers-reduced-motion:reduce){.hero-tools{display:none}.hero-art::after,.plane img,.plane .crawl{animation:none}.plane{transform:none}.plane .crawl{display:none}}
+@media(prefers-reduced-motion:reduce){.hero-tools{display:none}.hero-art::after,.plane img,.plane video{animation:none}.plane{transform:none}.plane video{display:none}}
 
 /* stats */
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:36px 0 10px}
@@ -228,7 +228,7 @@ nav[aria-label="Primary"]>a:first-child i{flex:none}
 <a class="skip" href="#main">Skip to content</a>
 <header class="hero immersive">
 <div class="stage" data-ch="0">
-<div class="hero-art" aria-hidden="true"><div class="plane"><picture><source media="(max-width: 900px)" srcset="/assets/hero-poster-mobile.ddc1350d.webp"><img src="/assets/hero-poster-desktop.7c36fc48.webp" alt="" width="1440" height="810" fetchpriority="high" decoding="async"></picture><video class="crawl" muted loop playsinline disablepictureinpicture disableremoteplayback preload="none" aria-hidden="true" tabindex="-1"></video><script>(function(){var v=document.currentScript.previousElementSibling;if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;var ph=matchMedia("(max-width: 900px)").matches,done=0;v.muted=true;v.defaultMuted=true;v.setAttribute("autoplay","");v.src="/assets/"+(ph?"crawl-phone.9c641ace.mp4":(screen.width*(devicePixelRatio||1)>=2560?"crawl-4k.ee42264e.mp4":"crawl-hd.88e4e9bb.mp4"));v.addEventListener("playing",function(){if(done)return;done=1;v.classList.add("on")});function still(){if(done)return;done=1;var i=new Image();i.alt="";i.setAttribute("aria-hidden","true");i.className="crawl";i.decoding="async";i.onload=function(){i.classList.add("on")};i.src="/assets/"+(ph?"crawl-phone.2cbbfec2.avif":"crawl-hd.4cd1d17d.avif");v.replaceWith(i)}var p=v.play();if(p&&p.catch)p.catch(function(e){if(e&&e.name==="NotAllowedError")still()});setTimeout(function(){if(!done&&v.paused)still()},6000)})();</script></div></div><div class="hero-scrim" aria-hidden="true"></div>
+<div class="hero-art" aria-hidden="true"><div class="plane"><picture><source media="(max-width: 900px)" srcset="/assets/hero-poster-mobile.ddc1350d.webp"><img src="/assets/hero-poster-desktop.7c36fc48.webp" alt="" width="1440" height="810" fetchpriority="high" decoding="async"></picture><video class="crawl" muted loop playsinline disablepictureinpicture disableremoteplayback preload="none" aria-hidden="true" tabindex="-1"></video><script>(function(){var v=document.currentScript.previousElementSibling,c=navigator.connection;if(matchMedia("(prefers-reduced-motion: reduce)").matches||(c&&c.saveData))return;v.src=matchMedia("(max-width: 900px)").matches?"/assets/crawl-phone.9c641ace.mp4":(screen.width*(devicePixelRatio||1)>=2560?"/assets/crawl-4k.ee42264e.mp4":"/assets/crawl-hd.88e4e9bb.mp4");v.addEventListener("playing",function(){v.classList.add("on")},{once:true});var p=v.play();if(p&&p.catch)p.catch(function(){});})();</script></div></div><div class="hero-scrim" aria-hidden="true"></div>
 <div class="wrap">
 <nav aria-label="Primary"><a class="logo" href="#"><i aria-hidden="true"></i>APEX FLOW WEB SCRAPER</a>
 <div class="links desktop-nav"><a class="hide" href="#features">Features</a><a href="/docs.html">Docs</a><a class="hide" href="/faq.html">FAQ</a><a class="hide" href="/integrations/">Integrations</a><a class="hide" href="/compare.html">Compare</a><a class="hide" href="#pricing">Pricing</a><a class="hide" href="https://github.com/Apexflowlabsllc/apex-flow-web-scraper" rel="noopener">GitHub</a><a class="btn ghost" href="/dashboard.html" style="padding:9px 16px">Dashboard</a></div><details class="mobile-nav">
