@@ -5,6 +5,11 @@
     {"source":"/:path*","has":[{"type":"host","value":"apex-flow-web-scraper-apex-flow-labs.vercel.app"}],"destination":"https://webscraper.apexflowlabs.com/:path*","permanent":true},
     {"source":"/docs","destination":"/docs.html","statusCode":301},
     {"source":"/pricing","destination":"/#pricing","statusCode":301},
+    {"source":"/","has":[{"type":"host","value":"apex-flow-web-scraper.vercel.app"}],"destination":"https://webscraper.apexflowlabs.com/","permanent":true},
+    {"source":"/encyclopedia","destination":"/web-scraping-api-for-ai-agents.html","statusCode":301},
+    {"source":"/encyclopedia/:path*","destination":"/web-scraping-api-for-ai-agents.html","statusCode":301},
+    {"source":"/facts.html","destination":"/faq.html","statusCode":301},
+    {"source":"/facts","destination":"/faq.html","statusCode":301},
     {"source":"/faq","destination":"/faq.html","statusCode":301},
     {"source":"/compare","destination":"/compare.html","statusCode":301},
     {"source":"/changelog","destination":"/changelog.html","statusCode":301},
@@ -22,7 +27,8 @@
     {"source": "/v2/:path*", "destination": "https://webscraper-api.159.223.109.53.nip.io/v2/:path*"},
     {"source": "/api/:path((?!gateway).*)", "destination": "/api/gateway?route=api/:path"}
   ],
-  "headers": [{"source": "/(.*)", "headers": [
+  "headers": [{"source": "/((?!agent-onboarding).*)\\.md", "headers": [{"key":"X-Robots-Tag","value":"noindex"}]},
+    {"source": "/(.*)", "headers": [
     {"key":"X-Content-Type-Options","value":"nosniff"},
     {"key":"X-Frame-Options","value":"DENY"},
     {"key":"Referrer-Policy","value":"no-referrer"},

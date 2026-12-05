@@ -228,8 +228,8 @@ resolved dependency set with hashes; review updates before deploying them.
 
 The commercial Geode marketing design is not part of this repository or license.
 Read the [documentation](https://webscraper.apexflowlabs.com/docs.html),
-[reference library](https://webscraper.apexflowlabs.com/encyclopedia/) and
-[current limitations](https://webscraper.apexflowlabs.com/facts.html).
+[reference library](https://webscraper.apexflowlabs.com/web-scraping-api-for-ai-agents.html) and
+[current limitations](https://webscraper.apexflowlabs.com/faq.html).
 
 ## Roadmap
 
