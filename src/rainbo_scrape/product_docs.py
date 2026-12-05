@@ -72,7 +72,7 @@ def render_llms():
         "Python: `from rainbo_scrape import scrape; scrape(\"https://example.com\").markdown`",
         "Firecrawl SDK: `from firecrawl import Firecrawl; Firecrawl(api_key=KEY, api_url=\"" + SITE + "\").scrape(\"https://example.com\", formats=[\"markdown\"])`",
         "CLI: `rainbo-scrape fetch https://example.com`",
-        "Hosted MCP over stdio, once the package is published: `uvx --from apex-flow-web-scraper apex-scraper-mcp` with APEX_SCRAPER_API_KEY set. Node: `npx apex-flow-web-scraper`. Publishing is a manual workflow; until then install from the git repository.",
+        "Python: `pip install apex-flow-web-scraper` (on PyPI). Hosted MCP over stdio: `uvx --from apex-flow-web-scraper apex-scraper-mcp` with APEX_SCRAPER_API_KEY set. Remote MCP needs no install: https://webscraper.apexflowlabs.com/v1/mcp. The Node package is not on npm yet; Node users can call the REST API or the remote MCP.",
         "",
     ]
     return "\n".join(lines)
