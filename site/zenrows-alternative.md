@@ -1,19 +1,19 @@
 Compared 13 November 2026
 # A ZenRows alternative with a one-time price.
 
-Apex Flow Web Scraper turns public web pages, PDFs and Word files into clean Markdown. Start with 1,000 free credits, or buy a $5 pass for 35,000 credits with no subscription. Here is how it differs from ZenRows, including where ZenRows is ahead.
+Apex Flow Web Scraper turns public web pages, PDFs and Word files into clean Markdown. Start with 1,000 free credits, or buy a $5 pass for 10,000 credits with no subscription. Here is how it differs from ZenRows, including where ZenRows is ahead.
 
 ## Price per 1,000 plain pages (monthly billing)
 
 Plan | Price | Credits | Per 1,000 |
 
-Apex Project Pass | $5 once | 35,000 (30 days) | $0.14 |
+Apex Project Pass | $5 once | 10,000 (30 days) | $0.50 |
 
-Apex Starter | $15 / mo | 110,000 | $0.14 |
+Apex Starter | $49 / mo | 100,000 | $0.49 |
 
-Apex Growth | $79 / mo | 850,000 | $0.09 |
+Apex Growth | $199 / mo | 500,000 | $0.40 |
 
-Apex Scale | $299 / mo | 3,750,000 | $0.08 |
+Apex Scale | $359 / mo | 1,000,000 | $0.36 |
 
 ZenRows Build | $16 / mo | 45,000 | $0.36 |
 
@@ -26,11 +26,11 @@ ZenRows Scale | $458 / mo | 5,000,000 | $0.09 |
 ZenRows figures from [its public pricing page](https://www.zenrows.com/pricing) on 13 November 2026. Each vendor counts credits differently, so measure your own workload.
 
 ## Is it cheaper than ZenRows?
-On the plans we compared, yes for plain pages on paid plans: $0.14 per 1,000 on our $15 Starter against $0.36 on ZenRows Build at $16, and $0.09 on our $79 Growth against $0.14 on ZenRows Growth at $166. ZenRows' free plan is larger than ours.
+No, not per plain page. ZenRows' listed plans cost less per basic credit: $0.36 per 1,000 on ZenRows Build at $16 against $0.49 on our $49 Starter, and $0.14 on ZenRows Growth at $166 against $0.40 on our $199 Growth. ZenRows' free plan is also larger than ours.
 
 ## Where we differ
 
-- A one-time pass. $5 for 35,000 credits, valid 30 days, no subscription and no renewal.
+- A one-time pass. $5 for 10,000 credits, valid 30 days, no subscription and no renewal.
 
 - No overage charges. When credits run out, requests stop. Failed scrapes return their credits.
 

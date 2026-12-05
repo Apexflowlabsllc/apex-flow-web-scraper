@@ -38,14 +38,14 @@ Firecrawl(api_key=key, api_url="https://webscraper.apexflowlabs.com").scrape("ht
 
 ## Price per page
 
-Apex prices are live on the [pricing page](https://webscraper.apexflowlabs.com/#pricing). Firecrawl figures are its annual-billing prices from firecrawl.dev/pricing, re-read on 13 November 2026 (monthly billing is $19 / $99 / $399); check theirs for current figures.
+Apex prices are live on the [pricing page](https://webscraper.apexflowlabs.com/#pricing). Firecrawl figures are its monthly-billing prices from firecrawl.dev/pricing, re-read on 13 November 2026 (annual billing is lower: $83 / $333 / $599); check theirs for current figures. Same page counts, about half the monthly price.
 
-| Monthly spend | Apex pages | Firecrawl pages |
+| Pages | Apex | Firecrawl |
 |---|---|---|
-| $5 once, no subscription | 35,000 | no one-time option listed |
-| about $15 | 110,000 ($15) | 5,000 ($16) |
-| about $80 | 850,000 ($79) | 100,000 ($83) |
-| about $300 | 3,750,000 ($299) | 500,000 ($333) |
+| 10,000 for one project (30 days) | $5 once, no subscription | no one-time option listed |
+| 100,000 a month | $49 (Starter) | $99 (Standard) |
+| 500,000 a month | $199 (Growth) | $399 (Growth) |
+| 1,000,000 a month | $359 (Scale) | $749 (Scale) |
 
 Field extraction by CSS selector costs no extra credits. Failed and blocked pages cost nothing. There are no automatic overage charges.
 
@@ -53,7 +53,7 @@ Field extraction by CSS selector costs no extra credits. Failed and blocked page
 
 | What you get | Detail |
 |---|---|
-| Price | $5 once for 35,000 credits, or $15 / $79 / $299 a month for 110,000 / 850,000 / 3,750,000. A plain page is 1 credit. Failed and blocked pages are free. No automatic overages. |
+| Price | $5 once for 10,000 credits, or $49 / $199 / $359 a month for 100,000 / 500,000 / 1,000,000. A plain page is 1 credit. Failed and blocked pages are free. No automatic overages. |
 | Whole-site crawl | One call, background job, up to 1,000 pages, results as they arrive. |
 | Parallel batches | Up to 20 pages at once on Scale. |
 | Change tracking on every read | `new`, `unchanged` or `changed`, plus a changes-only diff. |
@@ -78,7 +78,7 @@ Software is source-available under the Business Source License 1.1; compute, ban
 
 ## Hosted API for agents
 
-[Start a free browser trial](https://webscraper.apexflowlabs.com/trial.html) for 1,000 credits. A Project Pass is $5 once for 35,000 credits valid for 30 days. Starter is $15/month for 110,000 credits. A successful plain page costs one credit and a rendered page costs three.
+[Start a free browser trial](https://webscraper.apexflowlabs.com/trial.html) for 1,000 credits. A Project Pass is $5 once for 10,000 credits valid for 30 days. Starter is $49/month for 100,000 credits. A successful plain page costs one credit and a rendered page costs three.
 
 Connect a Streamable HTTP MCP client to `https://webscraper.apexflowlabs.com/v1/mcp` with a bearer API key. Its tools support page extraction, parallel batches, change checks, sitemap mapping, whole-site crawls, account-scoped search, house prices by metro, NPR headlines and credit balance. Local stdio clients can run the `apex-scraper-mcp` command with `APEX_SCRAPER_API_KEY` in their secret environment.
 

@@ -220,7 +220,7 @@ class Hosted:
             else:
                 form["customer_creation"] = "always"
                 form["line_items[0][price_data][product_data][name]"] = "Apex Flow Web Scraper Project Pass"
-                form["line_items[0][price_data][product_data][description]"] = "35,000 credits valid for 30 days from activation. One-time purchase."
+                form["line_items[0][price_data][product_data][description]"] = "10,000 credits valid for 30 days from activation. One-time purchase."
             data = await self.stripe("POST", "checkout/sessions", form, "webscraper-" + digest)
             from .hosted_features import event
             event(self, "checkout_created", plan)

@@ -31,7 +31,7 @@ Source: https://webscraper.apexflowlabs.com/llms.txt
 - Fetches public addresses only. No CAPTCHA solving and no bot-wall evasion.
 
 ## Hosted service and limits
-- Hosted API: https://webscraper.apexflowlabs.com/v1 and Firecrawl-compatible https://webscraper.apexflowlabs.com/v2. OpenAPI 3.1: https://webscraper.apexflowlabs.com/openapi.json. Human enrollment: https://webscraper.apexflowlabs.com/trial.html. Free trial: 1,000 credits once, subject to network and daily capacity. Project Pass: $5 once for 35,000 credits valid for 30 days. Monthly plans: $15 for 110,000; $79 for 850,000; $299 for 3,750,000 credits. Plain pages cost 1, rendered pages 3, AI extraction 150 more. No automatic overages.
+- Hosted API: https://webscraper.apexflowlabs.com/v1 and Firecrawl-compatible https://webscraper.apexflowlabs.com/v2. OpenAPI 3.1: https://webscraper.apexflowlabs.com/openapi.json. Human enrollment: https://webscraper.apexflowlabs.com/trial.html. Free trial: 1,000 credits once, subject to network and daily capacity. Project Pass: $5 once for 10,000 credits valid for 30 days. Monthly plans: $49 for 100,000; $199 for 500,000; $359 for 1,000,000 credits. Plain pages cost 1, rendered pages 3, AI extraction 150 more. No automatic overages.
 - Hosted: page scraping, JavaScript rendering, CSS field extraction, parallel batches of up to 10 URLs (pages at once: 2 on the trial, 6 on Pass and Starter, 12 on Growth, 20 on Scale), change tracking, sitemap mapping, and account-scoped search over your latest scraped URLs (100 on the trial, 1000 on paid plans). A nonempty map costs 1 credit. Saved-page search costs no credits. Web, news, and image search, when the operator has enabled it, costs 1 credit per source for up to 10 results and 1 more credit per source for each further 10. Reading those pages costs the usual page price and is charged only when the request asks for page content.
 - Hosted responses: 256 KiB per response. Longer documents are returned in consecutive parts (pagination.next_page; request with page). Concurrent page scrapes per account: 2 on the trial, 6 on Pass and Starter, 12 on Growth, 20 on Scale. Shared service limits: twenty active page scrapes and two simultaneous browser renders. Source crawl delays apply. Attempts, including failures, are capped at twice the plan's credits per period. Failed scrapes return reserved credits.
 - AI extraction on paid plans: add extract {schema, prompt} to a scrape for 150 extra credits; result.extracted holds data, valid and errors. CSS recipes are free on every plan. Documentation: https://webscraper.apexflowlabs.com/docs.html.
@@ -66,10 +66,10 @@ Generated from the billing tables in the repository. Hosted API: https://webscra
 | Plan | Price | Credits | Notes |
 |---|---|---|---|
 | Free trial | $0 once | 1,000 credits, one time | Limited daily capacity, one per network. No card. |
-| Project Pass | $5 once | 35,000 credits, valid 30 days | No subscription, no renewal. |
-| Starter | $15 / month | 110,000 credits | Cancel any time in the dashboard. |
-| Growth | $79 / month | 850,000 credits |  |
-| Scale | $299 / month | 3,750,000 credits |  |
+| Project Pass | $5 once | 10,000 credits, valid 30 days | No subscription, no renewal. |
+| Starter | $49 / month | 100,000 credits | Cancel any time in the dashboard. |
+| Growth | $199 / month | 500,000 credits |  |
+| Scale | $359 / month | 1,000,000 credits |  |
 
 ## Credit costs
 - Plain page: 1 credit. Data package answer (house prices by metro, NPR headlines, home, rent, pay, mortgage rates, company jobs): 1 credit. JavaScript-rendered page: 3 credits. AI schema extraction: 150 extra credits (paid plans only). CSS field extraction: free. Non-empty site map: 1 credit. Saved-page search: free. Web, news, and image search, when enabled by the operator: 1 credit per source for up to 10 results, then 1 more credit per source for each further 10. Scraping the results is extra and only when requested.
@@ -79,7 +79,7 @@ Generated from the billing tables in the repository. Hosted API: https://webscra
 The plan prices and the 150-credit extraction line above are unchanged. This branch bills schema extraction at 4 credits per page (2500 characters, cached by schema and page text, cache hit 0) so a cheap model call can fit that price. Treat 4 as the live charge only after the owner accepts it. Until then the published price remains 150 extra credits.
 
 ## Effective price per 1,000 plain pages
-- Starter $0.14. Growth $0.09. Scale $0.08. Project Pass $0.14.
+- Starter $0.49. Growth $0.40. Scale $0.36. Project Pass $0.50.
 
 ## Limits
 - 256 KiB per response (longer documents come back in consecutive parts). Concurrent page scrapes: 2 on the trial, 6 on Pass and Starter, 12 on Growth, 20 on Scale. Batches of up to 10 URLs.
@@ -89,13 +89,13 @@ The plan prices and the 150-credit extraction line above are unchanged. This bra
 ## Compared with Firecrawl (their public pricing page, read 13 November 2026)
 Firecrawl bills credits per page too. Their list: Free 1,000 credits a month; Hobby $19 monthly ($16 billed yearly) for 5,000; Standard $99 ($83 yearly) for 100,000; Growth $399 ($333 yearly) for 500,000; Scale $749 ($599 yearly) for 1,000,000; pay-as-you-go in $5 increments on paid plans. They charge 1 credit for a page that returns an error status such as 403 or 404. Their paid plans have higher concurrency (5, 25, 50, 100). Per 1,000 plain pages at monthly billing: Hobby $3.80, Standard $0.99, Growth $0.80, Scale $0.75. Credit definitions differ between vendors, so compare your own workload.
 
-Where we are cheaper per page at the same monthly billing: Starter $0.14 vs Hobby $3.80 and Standard $0.99; Scale $0.08 vs $0.75. Where they are ahead: a free allowance every month, higher concurrency, search at scale, more integrations and company size. See https://webscraper.apexflowlabs.com/compare.html.
+Same page counts at about half the monthly price: $49 vs $99 for 100,000 (Starter and Standard), $199 vs $399 for 500,000 (Growth), $359 vs $749 for 1,000,000 (Scale). Per 1,000 plain pages: Starter $0.49 vs Hobby $3.80 and Standard $0.99; Growth $0.40 vs $0.80; Scale $0.36 vs $0.75. Where they are ahead: a free allowance every month, higher concurrency, search at scale, more integrations and company size. See https://webscraper.apexflowlabs.com/compare.html.
 
 ## For agents
 - Hosted MCP tools and REST, including Firecrawl tool names on https://webscraper.apexflowlabs.com/v1/mcp. A human creates the account once at https://webscraper.apexflowlabs.com/trial.html; the key is then used as a Bearer token. To point Firecrawl code here, change the base URL to https://webscraper.apexflowlabs.com. Skill file: https://webscraper.apexflowlabs.com/agent-onboarding/SKILL.md.
 
 ## Other scraping APIs (their public pricing pages, read 13 November 2026)
-Entry paid plans, per 1,000 basic credits: Scrapfly $0.15 ($30 a month); ScrapingBee $0.25 ($19 for 75,000) and $0.099 ($99 for 1,000,000); ScraperAPI $0.49 ($49 for 100,000) and $0.10 ($299 for 3,000,000). Apex: $0.14 on Starter ($15), $0.09 on Growth ($79), $0.08 on Scale ($299). Each vendor counts credits differently and charges several credits for rendered or protected pages, so compare your own workload.
+Entry paid plans, per 1,000 basic credits: Scrapfly $0.15 ($30 a month); ScrapingBee $0.25 ($19 for 75,000) and $0.099 ($99 for 1,000,000); ScraperAPI $0.49 ($49 for 100,000) and $0.10 ($299 for 3,000,000). Apex: $0.49 on Starter ($49), $0.40 on Growth ($199), $0.36 on Scale ($359). Each vendor counts credits differently and charges several credits for rendered or protected pages, so compare your own workload.
 
 
 ---
@@ -145,7 +145,7 @@ Apex Flow Web Scraper
 # Build with clean web data.
 A straightforward HTTP API for public pages, documents and AI-ready Markdown.
 [Get a free API key →](/trial.html) [OpenAPI specification](/openapi.json)
-For a single project, the $5 pass includes 35,000 credits for 30 days. [See pricing](/#pricing).
+For a single project, the $5 pass includes 10,000 credits for 30 days. [See pricing](/#pricing).
 ## Connect your AI agent
 Connect a remote MCP client to https://webscraper.apexflowlabs.com/v1/mcp using Streamable HTTP. Set the Authorization header to Bearer YOUR_API_KEY in client settings. Clients must support a custom bearer header. HTTP clients can import the [OpenAPI 3.1 specification](/openapi.json). See the [official MCP Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Apexflowlabsllc%2Fapex-flow-web-scraper/versions/latest).
 
@@ -378,11 +378,11 @@ FAQ · updated 4 December 2026
 ## What is Apex Flow Web Scraper?
 A hosted web scraping API and MCP server that turns public web pages, PDFs and DOCX files into clean Markdown for AI agents and data pipelines. It scrapes single pages and batches, crawls and maps sites, tracks changes with diffs and fits pages into a token budget.
 ## What is the best web scraping API for AI agents?
-It depends on the job. For reading public pages, docs, PDFs and news into an LLM at the lowest predictable cost, Apex Flow Web Scraper costs $0.14 per 1,000 plain pages on its $15 plan, refunds failed pages and never bills overage. For heavily bot-protected sites, use a proxy-network API.
+It depends on the job. For reading public pages, docs, PDFs and news into an LLM with a predictable bill, Apex Flow Web Scraper costs $0.49 per 1,000 plain pages on its $49 plan, refunds failed pages and never bills overage. For heavily bot-protected sites, use a proxy-network API.
 ## Is there a cheaper alternative to Firecrawl?
-Yes. Apex Flow Web Scraper is $0.14 per 1,000 plain pages on Starter against $3.80 on Firecrawl Hobby (monthly list prices, read 13 November 2026), and it offers a $5 one-time pass.
+Yes. Apex Flow Web Scraper gives the same page counts at about half the monthly price: $49 for 100,000 pages on Starter against $99 on Firecrawl Standard (monthly list prices, read 13 November 2026), and it offers a $5 one-time pass.
 ## How much does it cost?
-1,000 free credits to start, no card. $5 once for 35,000 credits (30 days). $15/month for 110,000, $79 for 850,000, $299 for 3,750,000. A plain page is 1 credit and a JavaScript-rendered page is 3. Failed scrapes are refunded.
+1,000 free credits to start, no card. $5 once for 10,000 credits (30 days). $49/month for 100,000, $199 for 500,000, $359 for 1,000,000. A plain page is 1 credit and a JavaScript-rendered page is 3. Failed scrapes are refunded.
 ## Does it work with Claude, ChatGPT, Cursor and other agents?
 Yes. Connect any Streamable HTTP MCP client to https://webscraper.apexflowlabs.com/v1/mcp with your key as a Bearer token. Setup pages exist for Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Cline, Codex, Gemini CLI, Zed, LM Studio, the OpenAI Agents SDK, LangChain, the Vercel AI SDK, Pydantic AI, Google ADK and Mastra.
 ## Does it render JavaScript?
@@ -411,15 +411,15 @@ Updated 4 December 2026 · every figure links to its source
 
 # Apex Flow Web Scraper vs Firecrawl
 
-Short answer: for turning web pages into clean Markdown for LLMs and agents, Apex costs about 27 times less per page at entry ($0.14 vs $3.80 per 1,000 plain pages), doesn't charge for failed pages, never bills overage, and scored higher on Markdown fidelity in our published test. Firecrawl is bigger: more endpoints, managed anti-bot proxies, SOC 2 and a monthly free tier. If your agent reads public pages, docs, PDFs or news, Apex is the cheaper, more predictable choice.
+Short answer: for turning web pages into clean Markdown for LLMs and agents, Apex gives the same page counts at about half the monthly price ($49 vs $99 for 100,000 plain pages), doesn't charge for failed pages, never bills overage, and scored higher on Markdown fidelity in our published test. Firecrawl is bigger: more endpoints, managed anti-bot proxies, SOC 2 and a monthly free tier. If your agent reads public pages, docs, PDFs or news, Apex is the cheaper, more predictable choice.
 
 ## Price per 1,000 plain pages
 
 Plan | Price | Credits | Per 1,000 plain pages |
-Apex Project Pass | $5 once | 35,000 (30 days) | $0.14 |
-Apex Starter | $15 / mo | 110,000 | $0.14 |
-Apex Growth | $79 / mo | 850,000 | $0.09 |
-Apex Scale | $299 / mo | 3,750,000 | $0.08 |
+Apex Project Pass | $5 once | 10,000 (30 days) | $0.50 |
+Apex Starter | $49 / mo | 100,000 | $0.49 |
+Apex Growth | $199 / mo | 500,000 | $0.40 |
+Apex Scale | $359 / mo | 1,000,000 | $0.36 |
 Firecrawl Hobby | $19 / mo | 5,000 | $3.80 |
 Firecrawl Standard | $99 / mo | 100,000 | $0.99 |
 Firecrawl Growth | $399 / mo | 500,000 | $0.80 |
@@ -434,7 +434,7 @@ Failed pages | Free (credits returned) | 403/404 pages cost 1 credit |
 
 Overage | None; requests stop | Pay-as-you-go top-ups in $5 steps |
 
-One-time purchase | $5 for 35,000 credits | Subscription only |
+One-time purchase | $5 for 10,000 credits | Subscription only |
 
 Change tracking | On every scrape, free | changeTracking format; Monitor at 1 credit per page per check |
 
@@ -461,7 +461,7 @@ Compliance | Security page; SOC 2 not yet | SOC 2 Type II |
 ## Common questions
 
 ### Is Apex Flow Web Scraper cheaper than Firecrawl?
-Yes, per plain page at monthly billing: $0.14 per 1,000 pages on Apex Starter ($15 for 110,000 credits) against $3.80 on Firecrawl Hobby ($19 for 5,000) and $0.99 on Standard. At the top tier, Apex Scale is $0.08 per 1,000 against Firecrawl Scale at $0.75. Firecrawl prices read 13 November 2026.
+Yes, at monthly billing. For the same page counts Apex costs about half: $49 against $99 for 100,000 pages (Starter and Standard), $199 against $399 for 500,000 (both Growth) and $359 against $749 for 1,000,000 (both Scale). Per 1,000 plain pages that is $0.49 against $0.99, $0.40 against $0.80 and $0.36 against $0.75. Firecrawl prices read 13 November 2026.
 ### Does Firecrawl charge for failed pages?
 Firecrawl states that a page responding with an error status such as 403 or 404 still costs 1 credit. Apex returns the reserved credits for any failed scrape.
 ### Which gives better Markdown?
@@ -482,7 +482,7 @@ Migration guide · about 5 minutes · ships with the Firecrawl-compatible API
 
 # Switch from Firecrawl to Apex in one line
 
-Apex accepts Firecrawl-shaped requests at the same paths. Keep the official Firecrawl SDK or MCP server, change the base URL and the key, and pay $0.14 per 1,000 plain pages instead of $3.80, with failed pages free.
+Apex accepts Firecrawl-shaped requests at the same paths. Keep the official Firecrawl SDK or MCP server, change the base URL and the key, and pay $49 a month for 100,000 plain pages instead of $99, with failed pages free.
 
 ## Python
 from firecrawl import Firecrawl
@@ -575,13 +575,13 @@ Choose a scraper for your sources, workload and budget. Here is what we have mea
 - Batch requests, sitemap discovery and search over your saved pages.
 - A self-hosted engine you can run yourself when hosted limits do not fit (Business Source License 1.1; a competing hosted scraping service is not allowed).
 - Fixed monthly subscriptions, explicit credit costs and no automatic overage bills.[Try your sources free →](/trial.html)[Inspect the API](/docs.html)
-## 35,000 basic pages for $5
-The Apex Project Pass gives you 35,000 credits for 30 days with a single $5 payment. Firecrawl Hobby includes 5,000 credits for $19 on monthly billing. For 5,000 basic pages completed within 30 days, that is $14 less with Apex. JavaScript rendering uses three Apex credits per page.[Get a project pass](/#pricing)
+## 10,000 basic pages for $5
+The Apex Project Pass gives you 10,000 credits for 30 days with a single $5 payment. Firecrawl Hobby includes 5,000 credits for $19 on monthly billing. For 5,000 basic pages completed within 30 days, that is $14 less with Apex. JavaScript rendering uses three Apex credits per page.[Get a project pass](/#pricing)
 ## Monthly plans, compared
 USD, billed monthly. Public prices checked November 12, 2026. Credit definitions differ; this table does not claim identical functionality.
 
 Service | Monthly price | Included credits | Plain extraction |
-Apex Starter | $15 | 110,000 | 1 credit per page |
+Apex Starter | $49 | 100,000 | 1 credit per page |
 [Firecrawl Hobby](https://www.firecrawl.dev/pricing) | $19 | 5,000 | 1 credit per basic page |
 [ScrapingBee Hobby](https://www.scrapingbee.com/pricing/) | $19 | 75,000 | 1 credit without JS; 5 with JS |
 [ScraperAPI Hobby](https://www.scraperapi.com/pricing/) | $49 | 100,000 | 20 concurrent threads on this plan |
@@ -596,7 +596,7 @@ See the [hosted plan limits](/#pricing) for simultaneous scrapes, rate limits an
 ## Your workload is the deciding test.
 Start with public sources you actually need, compare the returned content, and check the credit cost. Our free trial includes 1,000 credits once, without a payment card.[Start with your own pages →](/trial.html)
 ## Price check, 13 November 2026
-We re-read Firecrawl's public pricing page. Per 1,000 plain pages at monthly billing: Firecrawl Hobby $3.80, Standard $0.99, Growth $0.80, Scale $0.75; Apex Starter $0.14, Growth $0.09, Scale $0.08. Firecrawl has a monthly free allowance and higher concurrency; we have a one-time $5 pass and no overage. [Full dated comparison](/firecrawl-alternative.html).
+We re-read Firecrawl's public pricing page. Per 1,000 plain pages at monthly billing: Firecrawl Hobby $3.80, Standard $0.99, Growth $0.80, Scale $0.75; Apex Starter $0.49, Growth $0.40, Scale $0.36. Firecrawl has a monthly free allowance and higher concurrency; we have a one-time $5 pass and no overage. [Full dated comparison](/firecrawl-alternative.html).
 ## Dated price comparisons, one per service
 Each page lists that service's public prices as read on 13 November 2026, where we cost less, and where they are ahead: [Firecrawl](/firecrawl-alternative.html) · [ScrapingBee](/scrapingbee-alternative.html) · [ScraperAPI](/scraperapi-alternative.html) · [Scrapfly](/scrapfly-alternative.html) · [ZenRows](/zenrows-alternative.html) · [Apify](/apify-alternative.html).[Home](/)[Docs](/docs.html)[Terms](/terms.html)[Privacy](/privacy.html)[Support](mailto:apexflowlabs@gmail.com)
 
@@ -611,19 +611,19 @@ Source: https://webscraper.apexflowlabs.com/firecrawl-alternative.html
 Compared 13 November 2026
 # A Firecrawl alternative with a one-time price.
 
-Apex Flow Web Scraper turns public web pages, PDFs and Word files into clean Markdown. Start with 1,000 free credits, or buy a $5 pass for 35,000 credits with no subscription. Here is how it differs from Firecrawl, including where Firecrawl is ahead.
+Apex Flow Web Scraper turns public web pages, PDFs and Word files into clean Markdown. Start with 1,000 free credits, or buy a $5 pass for 10,000 credits with no subscription. Here is how it differs from Firecrawl, including where Firecrawl is ahead.
 
 ## Price per 1,000 plain pages (monthly billing)
 
 Plan | Price | Credits | Per 1,000 |
 
-Apex Project Pass | $5 once | 35,000 (30 days) | $0.14 |
+Apex Project Pass | $5 once | 10,000 (30 days) | $0.50 |
 
-Apex Starter | $15 / mo | 110,000 | $0.14 |
+Apex Starter | $49 / mo | 100,000 | $0.49 |
 
-Apex Growth | $79 / mo | 850,000 | $0.09 |
+Apex Growth | $199 / mo | 500,000 | $0.40 |
 
-Apex Scale | $299 / mo | 3,750,000 | $0.08 |
+Apex Scale | $359 / mo | 1,000,000 | $0.36 |
 
 Firecrawl Hobby | $19 / mo | 5,000 | $3.80 |
 
@@ -637,7 +637,7 @@ Firecrawl prices from their public pricing page on 13 November 2026 (yearly bill
 
 ## Where we differ
 
-- A one-time pass. $5 for 35,000 credits, no renewal. Firecrawl's paid access is subscription plus pay-as-you-go top-ups.
+- A one-time pass. $5 for 10,000 credits, no renewal. Firecrawl's paid access is subscription plus pay-as-you-go top-ups.
 
 - No overage surprises. When credits run out, requests stop. Failed scrapes return the credits.
 

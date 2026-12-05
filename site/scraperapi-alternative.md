@@ -1,19 +1,19 @@
 Compared 13 November 2026
 # A ScraperAPI alternative with a one-time price.
 
-Apex Flow Web Scraper turns public web pages, PDFs and Word files into clean Markdown. Start with 1,000 free credits, or buy a $5 pass for 35,000 credits with no subscription. Here is how it differs from ScraperAPI, including where ScraperAPI is ahead.
+Apex Flow Web Scraper turns public web pages, PDFs and Word files into clean Markdown. Start with 1,000 free credits, or buy a $5 pass for 10,000 credits with no subscription. Here is how it differs from ScraperAPI, including where ScraperAPI is ahead.
 
 ## Price per 1,000 plain pages (monthly billing)
 
 Plan | Price | Credits | Per 1,000 |
 
-Apex Project Pass | $5 once | 35,000 (30 days) | $0.14 |
+Apex Project Pass | $5 once | 10,000 (30 days) | $0.50 |
 
-Apex Starter | $15 / mo | 110,000 | $0.14 |
+Apex Starter | $49 / mo | 100,000 | $0.49 |
 
-Apex Growth | $79 / mo | 850,000 | $0.09 |
+Apex Growth | $199 / mo | 500,000 | $0.40 |
 
-Apex Scale | $299 / mo | 3,750,000 | $0.08 |
+Apex Scale | $359 / mo | 1,000,000 | $0.36 |
 
 ScraperAPI $49 plan | $49 / mo | 100,000 | $0.49 |
 
@@ -26,11 +26,11 @@ ScraperAPI $475 plan | $475 / mo | 5,000,000 | $0.10 |
 ScraperAPI figures from [its public pricing page](https://www.scraperapi.com/pricing/) on 13 November 2026. Each vendor counts credits differently, so measure your own workload.
 
 ## Is it cheaper than ScraperAPI?
-On the plans we compared, yes for plain pages: $0.14 per 1,000 on our $15 Starter against $0.49 on ScraperAPI's $49 plan, and $0.08 on our $299 Scale against $0.10 on its $299 plan.
+At the entry tier the price is the same: $49 a month for 100,000 basic credits on both, $0.49 per 1,000. Above that ScraperAPI costs less per basic credit: $0.15 on its $149 plan against $0.40 on our $199 Growth, and $0.10 on its $299 plan against $0.36 on our $359 Scale.
 
 ## Where we differ
 
-- A one-time pass. $5 for 35,000 credits, valid 30 days, no subscription and no renewal.
+- A one-time pass. $5 for 10,000 credits, valid 30 days, no subscription and no renewal.
 
 - No overage charges. When credits run out, requests stop. Failed scrapes return their credits.
 

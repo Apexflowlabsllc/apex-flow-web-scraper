@@ -7,7 +7,7 @@ PUBLIC WEB DATA · BUILT FOR DEVELOPERS AND AI AGENTS
 
 # Turn the public web into clean, structured data.
 
-Crawl public pages, PDFs and Word files into clean Markdown and structured fields for your AI pipeline. Try the hosted API with 1,000 free credits. Pay $5 once for 35,000 credits, or $15 a month for 110,000.
+Crawl public pages, PDFs and Word files into clean Markdown and structured fields for your AI pipeline. Try the hosted API with 1,000 free credits. Pay $5 once for 10,000 credits, or $49 a month for 100,000.
 [Start free →](/trial.html)[See pricing](#pricing)
 Start in your browser. No email or card required.
 
@@ -254,35 +254,35 @@ URLs returned of 30 | 26 | 30 |
 Firecrawl returns content for all 30, including two pages we skip because robots.txt disallows us. Its Zillow and Glassdoor output was front-page navigation, not listings or reviews. Hand-scored, one run each, speed not measured.
 
 Simple pricing. No overage surprises.
-## Choose credits for your workload.
-One credit for a plain page. Three for a rendered page. Failed requests return their reserved credits.
+## Same page counts as Firecrawl, at about half the monthly price.
+$49 a month for 100,000 pages, against $99 on Firecrawl Standard. One credit for a plain page. Three for a rendered page. Failed requests return their reserved credits.
 ### Project Pass
-$5 once · 35,000 credits · 30 days
-Enough for 35,000 successful plain pages or 11,666 fully rendered pages. Each pass includes its own API key.Buy a $5 pass →
+$5 once · 10,000 credits · 30 days
+Enough for 10,000 successful plain pages or 3,333 fully rendered pages. Each pass includes its own API key.Buy a $5 pass →
 ### Free trial$0Try the real API
 - 1,000 credits, once
 - Markdown, documents & chunks
 - Rendering & screenshots
 - Batch, map & saved-page search
 - No payment details requiredNo credit card required[Start free →](/trial.html)
-### Starter$15 /moYour first production pipeline
-- 110,000 credits, per month
+### Starter$49 /moYour first production pipeline
+- 100,000 credits, per month
 - Markdown, documents & chunks
 - Rendering & screenshots
 - Batch, map & saved-page search
-- Cancel online anytime$0.14 per 1,000 creditsChoose Starter →
-### Growth$79 /moRoom for your data workflows
-- 850,000 credits, per month
+- Cancel online anytime$0.49 per 1,000 creditsChoose Starter →
+### Growth$199 /moRoom for your data workflows
+- 500,000 credits, per month
 - Markdown, documents & chunks
 - Rendering & screenshots
 - Batch, map & saved-page search
-- Cancel online anytime$0.09 per 1,000 creditsChoose Growth →
-### Scale$299 /moLarger recurring workloads
-- 3,750,000 credits, per month
+- Cancel online anytime$0.40 per 1,000 creditsChoose Growth →
+### Scale$359 /moLarger recurring workloads
+- 1,000,000 credits, per month
 - Markdown, documents & chunks
 - Rendering & screenshots
 - Batch, map & saved-page search
-- Cancel online anytime$0.08 per 1,000 creditsChoose Scale →
+- Cancel online anytime$0.36 per 1,000 creditsChoose Scale →
 
 ### What would your workload cost?
 Published monthly prices. Apex also offers 1,000 one-time trial credits. Firecrawl’s free allowance renews monthly.
@@ -291,12 +291,12 @@ Monthly page volumePages a month
 Page typePlain pagesPages that need JavaScript
 
 Example: 50,000 plain pages × 1 credit = 50,000 Apex credits per month.
-Apex Flow Web Scraper$15Starter · 110,000 credits per month
+Apex Flow Web Scraper$49Starter · 100,000 credits per month
 Firecrawl$99Standard · 100,000 credits per month
 
-You save $84 a month.
+You save $50 a month.
 
-Firecrawl figures from [its public pricing page](https://www.firecrawl.dev/pricing), read 22 November 2026: free 1,000 credits a month, Hobby $19 for 5,000, Standard $99 for 100,000, Growth $399 for 500,000, Scale $749 for 1,000,000, with extra credits added in $5 steps on paid plans. Its annual billing is about 16% lower. Firecrawl counts 1 credit per scraped page; we count 1 for a plain page and 3 for a page rendered in a browser. A one-off job? Our $5 pass covers 35,000 credits once.
+Firecrawl figures from [its public pricing page](https://www.firecrawl.dev/pricing), read 22 November 2026: free 1,000 credits a month, Hobby $19 for 5,000, Standard $99 for 100,000, Growth $399 for 500,000, Scale $749 for 1,000,000, with extra credits added in $5 steps on paid plans. Its annual billing is about 16% lower. Firecrawl counts 1 credit per scraped page; we count 1 for a plain page and 3 for a page rendered in a browser. A one-off job? Our $5 pass covers 10,000 credits once.
 
 Online checkout requires JavaScript. [Contact support](mailto:apexflowlabs@gmail.com) for help choosing a plan.
 
@@ -311,7 +311,7 @@ We do not solve CAPTCHAs or evade bot walls. Sites behind bot walls, such as gla
 Questions
 ## Answers before you sign up.What is Apex Flow Web Scraper?
 A hosted API and MCP server that turns public web pages, PDFs and DOCX files into clean Markdown for developers and AI agents. It can read one page, a batch, or crawl a whole site, and it reports what changed since your last read.How much does it cost?
-You start with 1,000 free credits. After that it is $5 once for 35,000 credits, or $15, $79 or $299 a month for 110,000, 850,000 or 3,750,000 credits. A plain page costs 1 credit and a rendered page costs 3. Failed and blocked pages cost nothing and there are no automatic overage charges.How is it different from Firecrawl?
+You start with 1,000 free credits. After that it is $5 once for 10,000 credits, or $49, $199 or $359 a month for 100,000, 500,000 or 1,000,000 credits. A plain page costs 1 credit and a rendered page costs 3. Failed and blocked pages cost nothing and there are no automatic overage charges.How is it different from Firecrawl?
 It has a $5 one-time option, reports change status on every read, splits pages to fit a token budget, and returns a dated archive copy when a live site refuses. It does not disguise requests or use proxies to get past bot walls, so Firecrawl reads some live pages that we do not; for those we return a labelled archive copy.Can my AI agent use it?
 Yes. Connect any MCP client to https://webscraper.apexflowlabs.com/v1/mcp with your API key. There are eight tools for scraping, batches, change checks, site maps, crawls, saved-page search and credits. Errors tell the agent whether to retry and where to add credits.Does it get past CAPTCHAs and bot walls?
 No. It does not solve CAPTCHAs, disguise requests or rotate addresses. When a live site refuses, you can ask for the most recent Internet Archive copy, which is labelled with its capture time.What happens when I run out of credits?

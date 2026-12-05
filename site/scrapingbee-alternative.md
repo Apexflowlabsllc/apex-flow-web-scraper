@@ -1,19 +1,19 @@
 Compared 13 November 2026
 # A ScrapingBee alternative with a one-time price.
 
-Apex Flow Web Scraper turns public web pages, PDFs and Word files into clean Markdown. Start with 1,000 free credits, or buy a $5 pass for 35,000 credits with no subscription. Here is how it differs from ScrapingBee, including where ScrapingBee is ahead.
+Apex Flow Web Scraper turns public web pages, PDFs and Word files into clean Markdown. Start with 1,000 free credits, or buy a $5 pass for 10,000 credits with no subscription. Here is how it differs from ScrapingBee, including where ScrapingBee is ahead.
 
 ## Price per 1,000 plain pages (monthly billing)
 
 Plan | Price | Credits | Per 1,000 |
 
-Apex Project Pass | $5 once | 35,000 (30 days) | $0.14 |
+Apex Project Pass | $5 once | 10,000 (30 days) | $0.50 |
 
-Apex Starter | $15 / mo | 110,000 | $0.14 |
+Apex Starter | $49 / mo | 100,000 | $0.49 |
 
-Apex Growth | $79 / mo | 850,000 | $0.09 |
+Apex Growth | $199 / mo | 500,000 | $0.40 |
 
-Apex Scale | $299 / mo | 3,750,000 | $0.08 |
+Apex Scale | $359 / mo | 1,000,000 | $0.36 |
 
 ScrapingBee $19 plan | $19 / mo | 75,000 | $0.25 |
 
@@ -26,11 +26,11 @@ ScrapingBee $249 plan | $249 / mo | 3,000,000 | $0.08 |
 ScrapingBee figures from [its public pricing page](https://www.scrapingbee.com/pricing/) on 13 November 2026. Each vendor counts credits differently, so measure your own workload.
 
 ## Is it cheaper than ScrapingBee?
-On the plans we compared, yes for plain pages: $0.14 per 1,000 on our $15 Starter against $0.25 on ScrapingBee's $19 plan, and $0.09 on our $79 Growth against $0.10 on its $99 plan. At about $250 to $300 a month the two are within a fraction of a cent of each other.
+No, not per plain page. ScrapingBee's listed plans cost less per basic credit: $0.25 per 1,000 on its $19 plan against $0.49 on our $49 Starter, and $0.10 on its $99 plan against $0.40 on our $199 Growth. What we offer instead is a one-time pass, refunds for failed pages and no overage.
 
 ## Where we differ
 
-- A one-time pass. $5 for 35,000 credits, valid 30 days, no subscription and no renewal.
+- A one-time pass. $5 for 10,000 credits, valid 30 days, no subscription and no renewal.
 
 - No overage charges. When credits run out, requests stop. Failed scrapes return their credits.
 

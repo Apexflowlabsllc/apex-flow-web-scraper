@@ -11,7 +11,7 @@ Public pages only. Crawls obey robots.txt; a page you name is read on your reque
 ## Your MarkdownDownload MarkdownDownload JSON
 
 ### Need more pages?
-Choose a new paid key when you need more credits. Your trial key keeps its remaining balance.Buy 35,000 credits for $5 Get 110,000 credits for $15/month
+Choose a new paid key when you need more credits. Your trial key keeps its remaining balance.Buy 10,000 credits for $5 Get 100,000 credits for $49/month
 The $5 pass lasts 30 days. Starter renews monthly. [Compare all plans](/#pricing)
 
 ## Find your next pagesWebsite URLDiscover URLs →

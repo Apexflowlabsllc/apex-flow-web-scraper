@@ -1,19 +1,19 @@
 Compared 13 November 2026
 # A Apify alternative with a one-time price.
 
-Apex Flow Web Scraper turns public web pages, PDFs and Word files into clean Markdown. Start with 1,000 free credits, or buy a $5 pass for 35,000 credits with no subscription. Here is how it differs from Apify, including where Apify is ahead.
+Apex Flow Web Scraper turns public web pages, PDFs and Word files into clean Markdown. Start with 1,000 free credits, or buy a $5 pass for 10,000 credits with no subscription. Here is how it differs from Apify, including where Apify is ahead.
 
 ## Price per 1,000 plain pages (monthly billing)
 
 Plan | Price | Credits | Per 1,000 |
 
-Apex Project Pass | $5 once | 35,000 (30 days) | $0.14 |
+Apex Project Pass | $5 once | 10,000 (30 days) | $0.50 |
 
-Apex Starter | $15 / mo | 110,000 | $0.14 |
+Apex Starter | $49 / mo | 100,000 | $0.49 |
 
-Apex Growth | $79 / mo | 850,000 | $0.09 |
+Apex Growth | $199 / mo | 500,000 | $0.40 |
 
-Apex Scale | $299 / mo | 3,750,000 | $0.08 |
+Apex Scale | $359 / mo | 1,000,000 | $0.36 |
 
 Apify Free | $0 | $5 of platform usage a month | varies by Actor |
 
@@ -26,11 +26,11 @@ Apify Business | $999 / mo | $999 of platform usage | varies by Actor |
 Apify figures from [its public pricing page](https://apify.com/pricing) on 13 November 2026. Each vendor counts credits differently, so measure your own workload.
 
 ## Is it cheaper than Apify?
-It depends on the Actor. Apify sells platform usage in dollars and each Actor sets its own price per result or per compute unit, so there is no single per-page figure to compare. Our price is fixed: 1 credit for a plain page, from $0.14 down to $0.08 per 1,000.
+It depends on the Actor. Apify sells platform usage in dollars and each Actor sets its own price per result or per compute unit, so there is no single per-page figure to compare. Our price is fixed: 1 credit for a plain page, from $0.50 down to $0.36 per 1,000.
 
 ## Where we differ
 
-- A one-time pass. $5 for 35,000 credits, valid 30 days, no subscription and no renewal.
+- A one-time pass. $5 for 10,000 credits, valid 30 days, no subscription and no renewal.
 
 - No overage charges. When credits run out, requests stop. Failed scrapes return their credits.
 
