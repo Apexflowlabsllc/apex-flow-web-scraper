@@ -1,6 +1,6 @@
 # Apex Flow Web Scraper
 
-[![Apex Flow Web Scraper MCP server](https://glama.ai/mcp/servers/Apexflowlabsllc/apex-flow-web-scraper/badge)](https://glama.ai/mcp/servers/Apexflowlabsllc/apex-flow-web-scraper)
+[![Apexflowlabsllc/apex-flow-web-scraper MCP server](https://glama.ai/mcp/servers/Apexflowlabsllc/apex-flow-web-scraper/badges/score.svg)](https://glama.ai/mcp/servers/Apexflowlabsllc/apex-flow-web-scraper)
 
 License: [Business Source License 1.1](LICENSE). This is not an open-source license. You may run it yourself. You may not offer it as a competing hosted scraping or crawling service. On 4 December 2030 the license becomes the Apache License 2.0.
 
