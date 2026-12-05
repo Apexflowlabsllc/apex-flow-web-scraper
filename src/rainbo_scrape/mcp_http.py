@@ -8,13 +8,15 @@ from .hosted_mcp import local_dispatch, mcp
 from .product_facts import VERSION as PRODUCT_VERSION
 
 VERSION = "2025-06-18"
+# Older and newer clients (Claude connectors send 2025-11-25) use the same JSON shapes we serve.
+SUPPORTED = ("2025-11-25", "2025-06-18", "2025-03-26")
 
 
 def install(app, billing, operations, site):
     async def handle(request):
         if request.headers.get("Origin") not in (None, site):
             raise web.HTTPForbidden()
-        if request.headers.get("MCP-Protocol-Version", VERSION) != VERSION:
+        if request.headers.get("MCP-Protocol-Version", VERSION) not in SUPPORTED:
             raise web.HTTPBadRequest(reason="Unsupported protocol version")
         if request.content_type != "application/json":
             raise web.HTTPUnsupportedMediaType()
@@ -38,7 +40,8 @@ def install(app, billing, operations, site):
         if not isinstance(params, dict):
             return reply(code=-32602, error="Expected an object for params")
         if method == "initialize":
-            return reply({"protocolVersion": VERSION, "capabilities": {"tools": {}},
+            asked = params.get("protocolVersion")
+            return reply({"protocolVersion": asked if asked in SUPPORTED else VERSION, "capabilities": {"tools": {}},
                           "serverInfo": {"name": "Apex Flow Web Scraper", "version": PRODUCT_VERSION},
                           "instructions": mcp.instructions})
         if method == "ping":
