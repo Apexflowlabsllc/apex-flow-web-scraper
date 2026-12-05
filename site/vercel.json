@@ -7,6 +7,7 @@
     {"source":"/pricing","destination":"/#pricing","statusCode":301},
     {"source":"/","has":[{"type":"host","value":"apex-flow-web-scraper.vercel.app"}],"destination":"https://webscraper.apexflowlabs.com/","permanent":true},
     {"source":"/encyclopedia","destination":"/web-scraping-api-for-ai-agents.html","statusCode":301},
+    {"source":"/encyclopedia/","destination":"/web-scraping-api-for-ai-agents.html","statusCode":301},
     {"source":"/encyclopedia/:path*","destination":"/web-scraping-api-for-ai-agents.html","statusCode":301},
     {"source":"/facts.html","destination":"/faq.html","statusCode":301},
     {"source":"/facts","destination":"/faq.html","statusCode":301},
