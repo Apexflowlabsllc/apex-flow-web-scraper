@@ -2,8 +2,7 @@
 const resources = new Map([
   [document.querySelector('#sample-output'), () => loadScript('/samples.js')],
   [document.querySelector('#pricing'), () => loadScript('/checkout.js')],
-  [document.querySelector('#cost'), () => loadScript('/calculator.js')],
-  [document.querySelector('.afl-network-footer'), loadFooterStyles]
+  [document.querySelector('#cost'), () => loadScript('/calculator.js')]
 ]);
 
 function loadScript(source) {
@@ -18,6 +17,19 @@ function loadFooterStyles() {
   stylesheet.href = '/network-footer.css';
   document.head.append(stylesheet);
 }
+
+// A Buy button clicked before checkout.js arrives loads it and replays the click, so no sale is lost.
+document.addEventListener('click', event => {
+  const button = event.target.closest && event.target.closest('[data-plan]');
+  if (!button || button.dataset.ready) return;
+  event.preventDefault();
+  event.stopPropagation();
+  if (window.__apexCheckout) return;
+  const script = document.createElement('script');
+  script.src = '/checkout.js';
+  script.onload = () => button.click();
+  document.head.append(script);
+}, true);
 
 if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver(entries => {
