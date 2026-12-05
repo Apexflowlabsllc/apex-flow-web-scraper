@@ -128,8 +128,8 @@ Entry paid plans, per 1,000 basic credits: Scrapfly $0.15 ($30 a month); Scrapin
 def render_switch_page():
     compatible = "".join(f"<li>{item}</li>" for item in COMPATIBLE)
     missing = "".join(f"<li>{item}</li>" for item in NOT_YET)
-    org = (ROOT / "site/jsonld/organization.json").read_text(encoding="utf-8").strip().replace("{", "{{").replace("}", "}}")
-    app = (ROOT / "site/jsonld/software-application.json").read_text(encoding="utf-8").strip().replace("{", "{{").replace("}", "}}")
+    org = (ROOT / "site/jsonld/organization.json").read_text(encoding="utf-8").strip()
+    app = (ROOT / "site/jsonld/software-application.json").read_text(encoding="utf-8").strip()
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Switch from Firecrawl in one line · {PRODUCT}</title><meta name="description" content="Point a Firecrawl SDK, HTTP client, or MCP config at Apex Flow Web Scraper by changing the base URL. Same scrape, crawl, map, batch, and search shapes."><link rel="canonical" href="{SWITCH_URL}"><link rel="stylesheet" href="/app.css">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="text/markdown" href="/switch-from-firecrawl.md">
@@ -140,6 +140,14 @@ def render_switch_page():
 <meta property="og:url" content="{SWITCH_URL}">
 <meta property="og:type" content="website">
 <meta property="og:image" content="{SITE}/assets/og-scraper-2026-11-22.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Crawler robots walking across a web page and filling a structured dataset">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Switch from Firecrawl in one line · Apex Flow Web Scraper">
+<meta name="twitter:description" content="Change the Firecrawl base URL to https://webscraper.apexflowlabs.com. Keep the SDK call and your Authorization header.">
+<meta name="twitter:image" content="https://webscraper.apexflowlabs.com/assets/og-scraper-2026-11-22.jpg">
+<meta name="twitter:image:alt" content="Crawler robots walking across a web page and filling a structured dataset">
 <script src="/navigation.js" defer></script>
 </head><body><nav aria-label="Primary"><a href="/">APEX FLOW WEB SCRAPER</a><span class="desktop-nav"><a href="/dashboard.html">Dashboard →</a></span><details class="mobile-nav">
   <summary>Menu</summary>
@@ -171,7 +179,7 @@ const doc = await app.scrape("https://example.com", {{ formats: ["markdown"] }})
   -d '{{"url":"https://example.com","formats":["markdown"]}}'</pre>
 <h2>MCP</h2>
 <p>Point a remote MCP client at <code>{SITE}/v1/mcp</code> with the same bearer key. The server lists the Apex tools and these Firecrawl names: <code>firecrawl_scrape</code>, <code>firecrawl_crawl</code>, <code>firecrawl_map</code>, <code>firecrawl_search</code>, <code>firecrawl_batch_scrape</code>, <code>firecrawl_check_crawl_status</code>, <code>firecrawl_check_batch_status</code>, <code>firecrawl_cancel_crawl</code>.</p>
-<p>A local stdio client can run <code>uvx --from apex-flow-web-scraper apex-scraper-mcp</code> or <code>npx apex-flow-web-scraper</code> with <code>APEX_SCRAPER_API_KEY</code> set, after those packages are published. <code>FIRECRAWL_API_KEY</code> is accepted as the same key. Until the publish workflows have been run, install the server from this git repository.</p>
+<p>A local stdio client can run <code>uvx --from apex-flow-web-scraper apex-scraper-mcp</code> with <code>APEX_SCRAPER_API_KEY</code> set (the package is on PyPI). <code>FIRECRAWL_API_KEY</code> is accepted as the same key. The Node package is not on npm yet; Node clients can use the remote MCP URL above.</p>
 <h2>Which URL to call</h2>
 <p><code>/v2/…</code> is always the Firecrawl shape. <code>/v1/scrape</code>, <code>/v1/crawl</code>, <code>/v1/map</code>, and <code>/v1/search</code> are shared with the Apex API. Official Firecrawl SDKs send an <code>origin</code> field, and that selects the Firecrawl response. A body that only uses Apex fields (<code>render</code>, <code>outputs</code>, <code>recipe</code>, <code>fallback</code>) keeps the Apex response, so current Apex clients do not change.</p>
 <h2>What works</h2>

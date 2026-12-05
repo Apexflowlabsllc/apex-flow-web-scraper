@@ -7,7 +7,7 @@ PUBLIC WEB DATA · BUILT FOR DEVELOPERS AND AI AGENTS
 
 # Turn the public web into clean, structured data.
 
-Crawl public pages, PDFs and Word files into clean Markdown and structured fields for your AI pipeline. Try the hosted API with 1,000 free credits. Pay $5 once for 10,000 credits, or $49 a month for 100,000.
+Already on Firecrawl? Change one URL and your code keeps working, at about half the monthly price: $49 for 100,000 pages, against $99. Clean Markdown and structured fields from public pages, PDFs and Word files, with 1,000 free credits to start.
 [Start free →](/trial.html)[See pricing](#pricing)
 Start in your browser. No email or card required.
 
