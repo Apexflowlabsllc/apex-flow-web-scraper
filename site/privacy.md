@@ -1,6 +1,6 @@
 Apex Flow Web Scraper
 # Privacy & your data
-Effective November 5, 2026
+Effective November 5, 2026 · Last updated December 7, 2026
 This policy describes data used by the hosted Apex Flow Web Scraper service.
 ## Account and billing data
 The direct free trial requires no email or payment details. A secure, HttpOnly trial cookie lets the original browser recover the same trial for up to 30 days. For paid plans, we store your checkout email, plan, Stripe customer and subscription identifiers, billing-period status and usage counts. Stripe processes payment details; our scraper service does not receive or store your full card number. API keys are stored as hashes. An access-delivery secret lets the service reproduce your key only after verifying your checkout and browser credential.
@@ -11,7 +11,13 @@ We set a secure, HttpOnly checkout-access cookie lasting up to 30 days so the br
 ## Service providers
 Vercel delivers the website and API gateway. DigitalOcean hosts the extraction service and its account database. Stripe handles checkout, subscriptions and invoices. Each receives the information needed to provide its part of the service. Hosted scraping does not send page content to an AI model provider.
 ## Retention and your choices
-Account, billing and usage records are retained to deliver access, resolve billing issues and maintain necessary business records. Cache entries expire according to the engine’s cache policy, though disk removal may occur later. To request account access, correction or deletion, contact [apexflowlabs@gmail.com](mailto:apexflowlabs@gmail.com) from your checkout email. Some billing records may need to be retained. Do not send your API key or payment-card details.[Home](/)[Docs](/docs.html)[Terms](/terms.html)[Privacy](/privacy.html)[Support](mailto:apexflowlabs@gmail.com)
+Account, billing and usage records are retained to deliver access, resolve billing issues and maintain necessary business records. Cache entries expire according to the engine’s cache policy, though disk removal may occur later. To request account access, correction or deletion, contact [apexflowlabs@gmail.com](mailto:apexflowlabs@gmail.com) from your checkout email. Some billing records may need to be retained. Do not send your API key or payment-card details.
+## Android app (Apex Flow Web Scraper on Google Play)
+The Apex Flow Web Scraper Android app has no account, no ads, no analytics and no crash reporting. It sends only the web address, search words or site you type (and your API key, if you saved one) to webscraper.apexflowlabs.com over HTTPS.
+If you save an API key, it stays in your phone’s secure keystore and is sent only to authenticate your requests.
+For change tracking, the service keeps the text of the 100 most recent pages per API key, or per hashed internet address when no key is used. Search words are sent to the Brave Search API, which processes them for us as a service provider; we do not store them. The service sees the internet address of each request and stores only a hash of it to enforce the daily limit; it is not used to determine your location.
+The app does not collect your name, email, phone number, location, contacts, files, photos, device IDs or advertising ID. Its only permissions are internet access and network state.
+To request deletion of stored pages, contact [apexflowlabs@gmail.com](mailto:apexflowlabs@gmail.com). The app is not designed for children; its audience is 18 and over.[Home](/)[Docs](/docs.html)[Terms](/terms.html)[Privacy](/privacy.html)[Support](mailto:apexflowlabs@gmail.com)
 
 ## Explore the Apex Flow network
 Find your next store, studio, or tool from Apex Flow Labs.
