@@ -11,13 +11,28 @@ from .network import Fetcher
 from .policy import ScrapeError, canonical_url, check_url
 
 
+def validate_screenshot_options(options):
+    if not isinstance(options, dict) or set(options) - {"viewport", "fullPage"}:
+        raise ValueError("Screenshot options are viewport and fullPage")
+    if "fullPage" in options and not isinstance(options["fullPage"], bool):
+        raise ValueError("fullPage must be true or false")
+    if "viewport" in options:
+        viewport = options["viewport"]
+        if not isinstance(viewport, dict) or set(viewport) != {"width", "height"}:
+            raise ValueError("viewport needs width and height")
+        for key, maximum in (("width", 1920), ("height", 1080)):
+            value = viewport[key]
+            if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= maximum:
+                raise ValueError(f"viewport {key} must be 1–{maximum}")
+
+
 def validate_request(request, settings):
     if not isinstance(request, dict):
         raise ValueError("Job must be a JSON object")
     allowed = {"urls", "max_pages", "max_depth", "max_seconds", "max_bytes", "concurrency",
                "render", "recipe", "wait_selector", "scrolls", "include_paths", "exclude_paths", "cache",
                "max_age", "screenshot", "extract", "change_tracking", "follow_external", "chunks", "robots", "actions",
-               "mobile", "keep_source", "only_main", "headers", "include_tags", "exclude_tags"}
+               "mobile", "keep_source", "only_main", "headers", "include_tags", "exclude_tags", "cache_only", "screenshot_options"}
     if set(request)-allowed:
         raise ValueError("Unknown job options: "+", ".join(set(request)-allowed))
     urls = request.get("urls")
@@ -55,13 +70,19 @@ def validate_request(request, settings):
     if result.get("chunks") is not None:
         from .chunking import chunk_markdown
         chunk_markdown("", result["chunks"])  # validates the size
-    for key in ("screenshot", "change_tracking", "mobile", "keep_source"):
+    for key in ("screenshot", "change_tracking", "mobile", "keep_source", "cache_only"):
         if not isinstance(result.setdefault(key, False), bool):
             raise ValueError(key + " must be boolean")
+    if "screenshot_options" in result:
+        validate_screenshot_options(result["screenshot_options"])
     if not isinstance(result.setdefault("only_main", True), bool):
         raise ValueError("only_main must be boolean")
-    if result.get("headers") is not None and not isinstance(result.get("headers"), dict):
-        raise ValueError("headers must be an object of strings")
+    headers = result.get("headers")
+    if headers is not None:
+        if not isinstance(headers, dict) or any(not isinstance(key, str) or not isinstance(value, str) for key, value in headers.items()):
+            raise ValueError("headers must be an object of strings")
+        if any(key.lower() in {"cookie", "authorization", "proxy-authorization", "host", "user-agent"} for key in headers):
+            raise ValueError("headers must omit credentials, Host and User-Agent")
     for key in ("include_tags", "exclude_tags"):
         value = result.get(key)
         if value is not None and (not isinstance(value, list) or any(not isinstance(item, str) for item in value)):
@@ -69,6 +90,9 @@ def validate_request(request, settings):
     if result.get("extract"):
         from .llm import validate_extract_spec
         validate_extract_spec(result["extract"])
+    if result["cache_only"] and (not result["cache"] or result["render"] != "never" or result.get("extract") or
+                                  result.get("screenshot") or result.get("actions") or result.get("headers")):
+        raise ValueError("Cache-only scraping requires cached content and no browser, headers or model extraction")
     if result.get("recipe"):
         validate_recipe(result["recipe"])
     selector = result.get("wait_selector")
@@ -85,7 +109,8 @@ async def scrape(fetcher, url, options):
     started = time.monotonic()
     if options.get("robots") == "requested":
         fetcher.requested_origins.add("://".join(urlsplit(url)[:2]))
-    response = await fetcher.get(url, cache=options.get("cache", True), max_age=options.get("max_age"))
+    response = await fetcher.get(url, cache=options.get("cache", True), max_age=options.get("max_age"),
+                                 cache_only=options.get("cache_only", False), extra_headers=options.get("headers"))
     if response["status"] >= 400:
         raise ScrapeError("http_error", f"Site returned HTTP {response['status']}")
     result = await parse(response["body"], response["url"],
@@ -102,7 +127,7 @@ async def scrape(fetcher, url, options):
         response = await render(fetcher, response["url"], options.get("wait_selector"), options.get("scrolls", 0),
                                 screenshot=bool(options.get("screenshot") or any(a.get("type") == "screenshot" for a in options.get("actions") or [])),
                                 actions=options.get("actions") or [], mobile=bool(options.get("mobile")),
-                                extra_headers=options.get("headers") or None)
+                                extra_headers=options.get("headers") or None, screenshot_options=options.get("screenshot_options"))
         shot = response.pop("screenshot", None)
         if response.get("action_log"):
             result_actions = response["action_log"]

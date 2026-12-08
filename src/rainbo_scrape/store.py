@@ -64,6 +64,13 @@ class Store:
                 db.execute("INSERT OR REPLACE INTO host_pacing VALUES(?,?,?)", (host, now, now + delay))
             return 0
 
+    def defer_host(self, host, delay):
+        """Extend a reserved host's cooldown after reading a robots-paced page."""
+        with self.db() as db:
+            db.execute("BEGIN IMMEDIATE")
+            db.execute("UPDATE host_pacing SET next_allowed=max(next_allowed, ?) WHERE host=?",
+                       (time.time() + delay, host))
+
     def create(self, request):
         ident, now = uuid.uuid4().hex[:16], time.time()
         with self.db() as db:

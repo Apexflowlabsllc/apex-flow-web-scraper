@@ -1,5 +1,11 @@
 """Outbound webhooks for crawls and monitors. Public URLs only; redirects are not followed."""
+import asyncio
+import hashlib
+import hmac
+import json
 import logging
+import os
+import uuid
 
 import aiohttp
 import certifi
@@ -31,15 +37,24 @@ async def deliver(webhook, event, payload):
         return False
     context = ssl.create_default_context(cafile=certifi.where())
     connector = aiohttp.TCPConnector(resolver=PublicResolver(False), ttl_dns_cache=0, ssl=context)
-    body = {"event": event, **payload}
-    try:
-        async with aiohttp.ClientSession(connector=connector, trust_env=False, timeout=aiohttp.ClientTimeout(total=10)) as session:
-            async with session.post(webhook["url"], json=body, allow_redirects=False) as response:
-                if response.status >= 400:
+    body = json.dumps({"event": event, "webhookId": str(uuid.uuid4()), **payload}, separators=(",", ":")).encode()
+    headers = {"Content-Type": "application/json"}
+    secret = os.environ.get("APEX_WEBHOOK_SIGNING_SECRET")
+    if secret:
+        signature = hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
+        headers["X-Firecrawl-Signature"] = "sha256=" + signature
+    async with aiohttp.ClientSession(connector=connector, trust_env=False, timeout=aiohttp.ClientTimeout(total=5)) as session:
+        for attempt in range(3):
+            try:
+                async with session.post(webhook["url"], data=body, headers=headers, allow_redirects=False) as response:
+                    if 200 <= response.status < 300:
+                        return True
                     logging.warning("webhook %s returned HTTP %s", event, response.status)
-                    return False
-                return True
-    except (aiohttp.ClientError, ScrapeError, OSError) as exc:
-        logging.warning("webhook %s failed: %s", event, type(exc).__name__)
-        return False
+                    if response.status < 500 and response.status != 429:
+                        return False
+            except (aiohttp.ClientError, ScrapeError, OSError, TimeoutError) as exc:
+                logging.warning("webhook %s failed: %s", event, type(exc).__name__)
+            if attempt < 2:
+                await asyncio.sleep(0.25 * 2**attempt)
+    return False
 

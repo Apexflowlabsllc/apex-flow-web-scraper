@@ -17,6 +17,8 @@ from .policy import ScrapeError, check_url
 from .settings import Settings, brave_path
 
 REFUSED = {401: "sign_in_required", 403: "sign_in_required", 407: "sign_in_required", 429: "rate_limited"}
+# Starting a persistent profile also starts Brave's network service and loads its cookie store.
+PROFILE_STARTUP_SECONDS = 60
 
 
 def profile_dir(settings, profile="default"):
@@ -37,11 +39,21 @@ async def _open(settings, profile, headless):
     try:
         context = await manager.chromium.launch_persistent_context(
             str(folder), executable_path=executable, headless=headless, accept_downloads=False,
-            args=["--disable-sync", "--no-first-run", "--no-default-browser-check"])
+            args=["--disable-background-networking", "--disable-component-update", "--disable-sync", "--no-first-run",
+                  "--no-default-browser-check"])
     except BaseException:
         await manager.stop()
         raise
     return manager, context
+
+
+async def _navigate(page, url, settings):
+    from playwright.async_api import TimeoutError as NavigationTimeout
+
+    try:
+        return await page.goto(url, wait_until="commit", timeout=(PROFILE_STARTUP_SECONDS + settings.timeout) * 1000)
+    except NavigationTimeout as exc:
+        raise ScrapeError("fetch_failed", "The signed-in browser did not receive a response in time") from exc
 
 
 async def sign_in(url, profile="default", settings=None, headless=False, wait_for_close=True):
@@ -53,7 +65,8 @@ async def sign_in(url, profile="default", settings=None, headless=False, wait_fo
     manager, context = await _open(settings, profile, headless)
     try:
         page = context.pages[0] if context.pages else await context.new_page()
-        await page.goto(url, wait_until="domcontentloaded")
+        await _navigate(page, url, settings)
+        await page.wait_for_load_state("domcontentloaded", timeout=settings.timeout * 1000)
         if wait_for_close:
             closed = asyncio.Event()
             context.on("close", lambda _=None: closed.set())
@@ -76,16 +89,17 @@ async def read_signed_in(url, profile="default", settings=None, recipe=None, wai
     manager, context = await _open(settings, profile, headless)
     try:
         page = context.pages[0] if context.pages else await context.new_page()
-        page.set_default_timeout(15000)
+        page.set_default_timeout(settings.timeout * 1000)
+        response = await _navigate(page, url, settings)
+        status = response.status if response else 0
+        if status in REFUSED:
+            raise ScrapeError(REFUSED[status], f"Site returned HTTP {status} to this profile. Sign in with: rainbo-scrape login {url} --profile {profile}"
+                              if REFUSED[status] == "sign_in_required" else f"Site returned HTTP {status}")
+        if status >= 400 or status == 0:
+            raise ScrapeError("http_error", f"Site returned HTTP {status}")
+        check_url(page.url, settings.allow_test_loopback)
         async with asyncio.timeout(settings.timeout * 2):
-            response = await page.goto(url, wait_until="domcontentloaded")
-            status = response.status if response else 0
-            if status in REFUSED:
-                raise ScrapeError(REFUSED[status], f"Site returned HTTP {status} to this profile. Sign in with: rainbo-scrape login {url} --profile {profile}"
-                                  if REFUSED[status] == "sign_in_required" else f"Site returned HTTP {status}")
-            if status >= 400 or status == 0:
-                raise ScrapeError("http_error", f"Site returned HTTP {status}")
-            check_url(page.url, settings.allow_test_loopback)
+            await page.wait_for_load_state("domcontentloaded")
             if wait_selector:
                 await page.locator(wait_selector).first.wait_for(state="attached")
             else:

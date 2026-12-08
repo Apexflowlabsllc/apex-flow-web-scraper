@@ -79,6 +79,8 @@ class Hosted:
         return digest
 
     def entitled(self, account):
+        if self.billing.is_internal(account):
+            return True
         row = self.db.execute("SELECT status,period_end,plan FROM orders WHERE account=?", (account,)).fetchone()
         return bool(row and row[0] == "active" and (row[2] == "free" or row[1] > time.time()))
 

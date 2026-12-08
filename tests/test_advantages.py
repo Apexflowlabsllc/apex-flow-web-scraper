@@ -21,9 +21,10 @@ def account(h, plan, session):
 
 
 @pytest.fixture
-async def svc(tmp_path, monkeypatch):
+async def svc(tmp_path, monkeypatch, request):
     monkeypatch.delenv("SCRAPER_GATEWAY_SECRET", raising=False)
-    billing = Billing(tmp_path / "billing.db")
+    # The timed batch assertion measures the async pipeline. Other cases keep the disk-backed ledger.
+    billing = Billing(":memory:" if getattr(request, "param", None) == "timed" else tmp_path / "billing.db")
     h = Hosted(billing, "fixture", "fixture-webhook", "fixture-delivery")
     state = {"pages": {}, "running": 0, "peak": 0, "delay": 0.2}
 
@@ -47,6 +48,7 @@ async def svc(tmp_path, monkeypatch):
     billing.db.close()
 
 
+@pytest.mark.parametrize("svc", ["timed"], indirect=True)
 async def test_paid_batch_runs_six_at_once_and_keeps_order(svc):
     h, client, state = svc
     acct, auth = account(h, "starter", "cs_test_paid1")
@@ -56,7 +58,7 @@ async def test_paid_batch_runs_six_at_once_and_keeps_order(svc):
     elapsed = time.monotonic() - started
     assert [r["url"] for r in body["results"]] == urls and body["processed"] == 10 and body["unprocessed"] == []
     assert state["peak"] == 6 and body["concurrency"] == 6
-    assert elapsed < 10 * state["delay"] * 0.6      # sequential would take ten delays
+    assert elapsed < 10 * state["delay"] * 0.6  # Sequential would take ten delays.
     assert body["credits_left"] == 100000 - 10
 
 
@@ -136,9 +138,11 @@ async def test_paid_plans_keep_more_searchable_pages_than_the_trial(svc):
     h, client, state = svc
     paid, paid_auth = account(h, "starter", "cs_test_paid5")
     free, _ = account(h, "free", "trial_" + "c" * 32)
-    for acct in (paid, free):
-        for i in range(105):
-            h.save_page(acct, {"url": f"https://example.com/{i}", "title": "Doc", "text": f"alpha page{i}"})
+    h.db.execute("BEGIN")
+    with h.db:
+        for acct in (paid, free):
+            for i in range(105):
+                h.save_page(acct, {"url": f"https://example.com/{i}", "title": "Doc", "text": f"alpha page{i}"})
     count = lambda acct: h.db.execute("SELECT COUNT(*) FROM saved_pages WHERE account=?", (acct,)).fetchone()[0]
     assert count(paid) == 105 and count(free) == 100
     assert h.db.execute("SELECT COUNT(*) FROM page_versions WHERE account=?", (free,)).fetchone()[0] == 100
@@ -158,7 +162,11 @@ async def test_mcp_check_changes_returns_only_what_moved(svc):
     tools = (await (await client.post("/v1/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"}, headers=auth)).json())["result"]["tools"]
     assert {t["name"] for t in tools} == {"scrape_page", "scrape_batch", "check_changes", "map_site", "search_saved", "web_search", "credit_balance", "crawl_site", "crawl_status", "house_prices", "npr_news", "home_report", "rent_prices", "job_pay", "mortgage_rates", "company_jobs",
                                         "track_store", "rising_products", "tracked_stores",
-                                        "firecrawl_scrape", "firecrawl_map", "firecrawl_search", "firecrawl_crawl", "firecrawl_check_crawl_status", "firecrawl_cancel_crawl", "firecrawl_batch_scrape", "firecrawl_check_batch_status"}
+                                        "firecrawl_scrape", "firecrawl_map", "firecrawl_search", "firecrawl_crawl", "firecrawl_check_crawl_status", "firecrawl_cancel_crawl", "firecrawl_batch_scrape", "firecrawl_check_batch_status",
+                                        "scrape", "batch_scrape", "crawl", "map", "search", "extract", "agent", "agent_status", "parse",
+                                        "firecrawl_extract", "firecrawl_agent", "firecrawl_agent_status", "firecrawl_parse",
+                                        "firecrawl_monitor_list", "firecrawl_monitor_create", "firecrawl_monitor_update", "firecrawl_monitor_delete",
+                                        "firecrawl_monitor_get", "firecrawl_monitor_run", "firecrawl_monitor_list_checks", "firecrawl_monitor_get_check"}
     first = json.loads((await (await call()).json())["result"]["content"][0]["text"])
     assert [p["change"]["status"] for p in first["pages"]] == ["new", "new"] and first["changed"] == []
     state["pages"][urls[1]] = "Line one\nLine two\nPrice: $99"

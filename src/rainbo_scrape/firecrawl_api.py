@@ -63,14 +63,15 @@ FORMATS = {
 UNSUPPORTED_FORMATS = {"audio", "video", "screenshot@fullPage", "file", "attributes", "query"}
 
 COMPATIBLE = (
-    "POST /v2/scrape and POST /v1/scrape return {success, data} with markdown, links, screenshot, and json. JSON needs a schema and costs the hosted extraction price.",
-    "maxAge, timeout up to 90 seconds, onlyMainContent true, and storeInCache.",
-    "Formats markdown, html, rawHtml, links, summary, highlights, question, images, branding, product, screenshot (full page), and json.",
+    "POST /v2/scrape and POST /v1/scrape with compatibility fields return {success, data}. JSON accepts a schema or prompt and costs the hosted extraction price.",
+    "maxAge, timeout up to 90 seconds, onlyMainContent, storeInCache, and cache-only lockdown for public page formats.",
+    "Formats markdown, html, rawHtml, links, summary, highlights, question, images, branding, product, screenshot (fullPage and bounded viewport), and json.",
     "includeTags, excludeTags, onlyMainContent false, a mobile viewport, and request headers other than Cookie, Authorization, User-Agent, and Host.",
     "checkPromptInjection and redactPII. Both are off unless the request asks or APEX_SAFETY_DEFAULT=1.",
     "Actions click, scroll, wait (selector or up to 10 seconds), type, and screenshot.",
     "Crawl and batch webhooks (a public URL, events started, page, completed, failed) and scheduled monitors at /v1/monitor and /v2/monitor.",
     "Crawl start, status, cancel, and errors: limit, maxDepth, includePaths, excludePaths, scrapeOptions, sitemap include/skip/only, delay, and allowSubdomains.",
+    "Crawl prompts and POST /v2/crawl/params-preview require a configured model provider.",
     "Map from robots.txt, sitemaps, and links on the start page.",
     f"Synchronous batch of up to {BATCH_URLS} URLs. The Firecrawl batch job accepts up to the operator cap APEX_ASYNC_BATCH_MAX (default 1000).",
     "Web, news, and image search when an operator search provider is configured. Otherwise the response code is not_configured.",
@@ -80,11 +81,9 @@ COMPATIBLE = (
 NOT_YET = (
     "Formats audio and video.",
     "Actions press, executeJavascript, pdf, and scrape, and any script execution.",
-    "A custom screenshot viewport. fullPage is accepted; the renderer captures the full page.",
     "Sending the request from a chosen country. location only sets Accept-Language.",
     "Stealth or enhanced proxy, skipping TLS verification, and headers that would hide the crawler or forward a user's cookie.",
     "ignoreRobotsTxt and zeroDataRetention.",
-    "A natural-language crawl prompt.",
     "CAPTCHA solving and bot-wall evasion, which this service does not offer.",
 )
 
@@ -185,27 +184,27 @@ def _formats(body):
                 f"Format {name!r} is not supported. See " + DOCS)
         if name not in FORMATS:
             raise Unsupported(f"Format {name!r} is not supported. See " + DOCS)
-        if name == "screenshot" and extra.get("viewport") not in (None, {}):
-            raise Unsupported("A custom screenshot viewport is not supported. fullPage is accepted; the renderer already captures the full page.")
+        if name == "screenshot":
+            _unknown(extra, {"type", "viewport", "fullPage"})
+            try:
+                from .engine import validate_screenshot_options
+                validate_screenshot_options({key: value for key, value in extra.items() if key != "type"})
+            except ValueError as exc:
+                raise Unsupported(str(exc), "invalid_request") from exc
         if name == "json":
-            schema = extra.get("schema")
-            if not isinstance(schema, dict):
-                options = body.get("jsonOptions") if isinstance(body.get("jsonOptions"), dict) else {}
-                schema = options.get("schema")
-                prompt = extra.get("prompt") or options.get("prompt") or ""
-            else:
-                prompt = extra.get("prompt") or ""
-            if not isinstance(schema, dict):
-                raise Unsupported("The json format needs a schema object. Prompt-only JSON extraction is not supported.")
-            json_spec = {"schema": schema, "prompt": prompt if isinstance(prompt, str) else ""}
+            options = body.get("jsonOptions") if isinstance(body.get("jsonOptions"), dict) else {}
+            json_spec = {"schema": extra.get("schema", options.get("schema")), "prompt": extra.get("prompt", options.get("prompt", ""))}
         if name not in names:
             names.append(name)
     if isinstance(body.get("extract"), dict) and "json" not in names:
-        schema = body["extract"].get("schema")
-        if not isinstance(schema, dict):
-            raise Unsupported("extract needs a schema object. Prompt-only extraction is not supported.")
         names.append("json")
-        json_spec = {"schema": schema, "prompt": body["extract"].get("prompt") or ""}
+        json_spec = body["extract"]
+    if json_spec is not None:
+        from .llm import validate_extract_spec
+        try:
+            json_spec = validate_extract_spec(json_spec)
+        except ValueError as exc:
+            raise Unsupported("JSON extraction needs a valid schema or prompt. " + str(exc), "invalid_request") from exc
     if _bool(body, "screenshot") and "screenshot" not in names:
         names.append("screenshot")
     return names, json_spec, warnings
@@ -232,7 +231,7 @@ def translate_scrape(body, *, hosted):
     if headers not in (None, {}):
         if not isinstance(headers, dict) or any(not isinstance(key, str) or not isinstance(value, str) for key, value in headers.items()):
             raise Unsupported("headers must be an object of strings.", "invalid_request")
-        blocked = [key for key in headers if key.lower() in {"cookie", "authorization", "user-agent", "host"}]
+        blocked = [key for key in headers if key.lower() in {"cookie", "authorization", "proxy-authorization", "user-agent", "host"}]
         if blocked:
             raise Unsupported("Refusing " + ", ".join(blocked) + ". Those headers would hide the crawler or send a user's credentials.")
     mobile = _bool(body, "mobile")
@@ -258,14 +257,9 @@ def translate_scrape(body, *, hosted):
     timeout = _int(body, "timeout", 1000, SCRAPE_TIMEOUT_MS, "milliseconds")
     max_age = _int(body, "maxAge", 0, 31536000000, "milliseconds")
     cache = _bool(body, "storeInCache")
-    if cache is False and max_age not in (None, 0):
-        raise Unsupported("storeInCache false conflicts with a non-zero maxAge.")
-    if cache is False and max_age is None:
-        max_age = 0
     if _bool(body, "fastMode"):
         raise Unsupported("fastMode is not supported. Scrapes use the normal extractor.")
-    if _bool(body, "lockdown"):
-        raise Unsupported("lockdown cache-only mode is not supported.")
+    lockdown = _bool(body, "lockdown")
     _bool(body, "checkPromptInjection")
     _bool(body, "redactPII")
     if body.get("profile") not in (None, {}):
@@ -316,6 +310,15 @@ def translate_scrape(body, *, hosted):
         if isinstance(options, dict) and (options.get("schema") or options.get("prompt") or options.get("tag")):
             raise Unsupported("changeTracking schema, prompt, and tag are not supported.")
     apex = {"url": url, "render": "always" if screenshot or kept or mobile else "auto", "screenshot": screenshot}
+    for entry in body.get("formats") or []:
+        if isinstance(entry, dict) and entry.get("type") == "screenshot" and len(entry) > 1:
+            apex["screenshot_options"] = {key: value for key, value in entry.items() if key != "type"}
+    if cache is False:
+        apex["cache"] = False
+    if lockdown:
+        if cache is False or screenshot or kept or mobile or headers or location or json_spec or "changeTracking" in formats:
+            raise Unsupported("lockdown supports cached public page formats without headers, actions, screenshots or model extraction.")
+        apex.update(cache_only=True, render="never", fallback="none")
     if mobile:
         apex["mobile"] = True
     if headers not in (None, {}):
@@ -394,9 +397,9 @@ def document_from_result(result, formats, warnings=(), change=None, credits=None
     return enrich(data, result, formats, body)
 
 
-async def _perform(app, account, options, named, timeout_ms):
+async def _perform(app, account, options, named, timeout_ms, *, complete_document=False):
     async def run():
-        return await _box(app)["perform"](account, dict(options), named=named)
+        return await _box(app)["perform"](account, dict(options), named=named, complete_document=complete_document)
     try:
         if timeout_ms:
             async with asyncio.timeout(timeout_ms / 1000):
@@ -424,7 +427,7 @@ async def _scrape(app, account, body, version, request):
         return fc_error(400, str(exc), exc.code or "invalid_request")
     except Unsupported as exc:
         return fc_error(400, str(exc), exc.code)
-    payload, failed = await _perform(app, account, apex, True, timeout)
+    payload, failed = await _perform(app, account, apex, True, timeout, complete_document=version == 2)
     if failed is not None:
         return failed
     data = document_from_result(payload.get("result") or {}, formats, warnings, payload.get("change"), payload.get("credits_used"), apex["url"], body)
@@ -456,7 +459,7 @@ def _purge(app):
 
 def _new_job(app, account, kind, url, limit, version):
     _purge(app)
-    ident = {"batch": "fb_", "agent": "ag_"}.get(kind, "fc_") + secrets.token_hex(8)
+    ident = {"batch": "fb_", "agent": "ag_", "extract": "ex_", "research": "dr_"}.get(kind, "fc_") + secrets.token_hex(8)
     job = {"id": ident, "account": account, "kind": kind, "version": version, "url": url, "status": "scraping",
            "limit": limit, "completed": 0, "failed": 0, "credits": 0, "data": [], "errors": [], "robots": [],
            "cancel": False, "warning": None, "created": time.time(),
@@ -466,6 +469,7 @@ def _new_job(app, account, kind, url, limit, version):
 
 
 def _own(app, account, ident):
+    _purge(app)
     job = _box(app)["jobs"].get(ident if isinstance(ident, str) else "")
     if not job or job["account"] != account:
         return None
@@ -509,7 +513,7 @@ async def handle_job_status(request, ident, version, account=None, skip=None, ap
     except Unsupported as exc:
         return fc_error(400, str(exc), exc.code)
     job = _own(app, account, ident)
-    if not job:
+    if not job or job["kind"] not in {"crawl", "batch"}:
         return fc_error(404, "No such job on this account.", "not_found")
     return web.json_response(_status_body(app, request, job, skip))
 
@@ -530,7 +534,7 @@ async def handle_errors(request):
 
 async def handle_cancel(request, ident):
     job = _own(request.app, request["account"], ident)
-    if not job:
+    if not job or job["kind"] not in {"crawl", "batch"}:
         return fc_error(404, "No such job on this account.", "not_found")
     if job["status"] != "scraping":
         return fc_error(409, "The job is already " + job["status"] + ".", "already_finished")
@@ -725,7 +729,7 @@ async def _crawl(app, job, account, spec):
             job["credits"] += int(payload.get("credits_used") or 0)
             job["data"].append(document_from_result(result, spec["formats"], spec["warnings"], payload.get("change"), payload.get("credits_used"), url))
             if job.get("webhook") and "page" in job["webhook"].get("events", []):
-                await _notify(job, "page", url)
+                await _notify(job, "page", url, [job["data"][-1]])
             if follow:
                 for link in _links(result):
                     offer(link, depth + 1)
@@ -733,18 +737,22 @@ async def _crawl(app, job, account, spec):
     await asyncio.gather(*(worker() for _ in range(slots)))
 
 
-async def _notify(job, event, url=None):
+async def _notify(job, event, url=None, data=None):
     if not job.get("webhook"):
         return
     from .notify import deliver
-    await deliver(job["webhook"], event, {"id": job["id"], "status": job.get("status"), "url": url or job.get("url"),
+    kind = "batch_scrape" if job["kind"] == "batch" else job["kind"]
+    await deliver(job["webhook"], event, {"id": job["id"], "type": kind + "." + event,
+                                          "success": event != "failed", "data": data or [],
+                                          "status": job.get("status"), "url": url or job.get("url"),
                                           "completed": job.get("completed", 0), "failed": job.get("failed", 0),
                                           "warning": job.get("warning")})
 
 
-async def _finish(job, runner):
+async def _finish(job, runner, *args):
     try:
-        await runner
+        await _notify(job, "started")
+        await runner(*args)
     except asyncio.CancelledError:
         job["status"] = "cancelled"
         await _notify(job, "failed")
@@ -766,11 +774,65 @@ async def _finish(job, runner):
     await _notify(job, "completed" if job["status"] == "completed" else "failed")
 
 
+async def _crawl_params(app, account, url, prompt):
+    from .llm import extract_json, providers
+    from .product_facts import EXTRACT_CREDITS_PROPOSED
+
+    url = check_url(url)
+    if not isinstance(prompt, str) or not 1 <= len(prompt.strip()) <= 2000:
+        raise Unsupported("prompt must contain 1–2000 characters.", "invalid_request")
+    billing = _box(app)["billing"]
+    if not providers():
+        return None, fc_error(503, "Configure a model provider to generate crawl parameters.", "not_configured")
+    if _box(app)["hosted"] and billing.limits(account)["price"] == 0:
+        return None, fc_error(402, "Crawl parameter generation needs a paid plan.", "paid_plan_required")
+    cap = _plan_cap(app, account, "crawl", 1000)
+    properties = {name: {"type": "array", "maxItems": 20, "items": {"type": "string", "maxLength": 200}}
+                  for name in ("includePaths", "excludePaths")}
+    properties.update({"maxDiscoveryDepth": {"type": "integer", "minimum": 0, "maximum": CRAWL_DEPTH},
+                       "limit": {"type": "integer", "minimum": 1, "maximum": cap},
+                       "sitemap": {"enum": ["include", "skip", "only"]},
+                       "crawlEntireDomain": {"type": "boolean"}, "ignoreQueryParameters": {"type": "boolean"}})
+    schema = {"type": "object", "properties": properties, "additionalProperties": False}
+    try:
+        billing.reserve(account, EXTRACT_CREDITS_PROPOSED)
+    except QuotaExceeded as exc:
+        return None, fc_error(402, str(exc), "insufficient_credits")
+    try:
+        answer = await extract_json("Crawl starting URL: " + url + "\nRequested scope: " + prompt.strip(), {
+            "schema": schema, "prompt": "Translate the scope into crawl parameters. Use literal URL path prefixes and no regex. Omit unsupported parameters."})
+        picked = {key: value for key, value in answer["data"].items() if key in properties}
+        generated = {"url": url, **picked}
+        translate_crawl(generated, cap)
+    except asyncio.CancelledError:
+        billing.refund(account, EXTRACT_CREDITS_PROPOSED)
+        raise
+    except Exception:
+        billing.refund(account, EXTRACT_CREDITS_PROPOSED)
+        return None, fc_error(502, "The model did not return valid crawl parameters.", "invalid_model_result")
+    if answer.get("cached"):
+        billing.refund(account, EXTRACT_CREDITS_PROPOSED)
+    return generated, None
+
+
 async def handle_crawl_start(request, body, version):
     app = request.app
     account = request["account"]
     try:
-        spec = _prepare_crawl(body, _plan_cap(app, account, "crawl", 1000), bool(_box(app).get("hosted")))
+        cap = _plan_cap(app, account, "crawl", 1000)
+        hosted = bool(_box(app).get("hosted"))
+        if isinstance(body, dict) and body.get("prompt"):
+            explicit = {key: value for key, value in body.items() if key != "prompt"}
+            _prepare_crawl(explicit, cap, hosted)
+            generated, failed = await _crawl_params(app, account, body.get("url"), body["prompt"])
+            if failed is not None:
+                return failed
+            if "maxDepth" in explicit:
+                generated.pop("maxDiscoveryDepth", None)
+            if "ignoreSitemap" in explicit:
+                generated.pop("sitemap", None)
+            body = {**generated, **explicit}
+        spec = _prepare_crawl(body, cap, hosted)
     except ScrapeError as exc:
         return fc_error(400, str(exc), exc.code or "invalid_request")
     except Unsupported as exc:
@@ -779,8 +841,7 @@ async def handle_crawl_start(request, body, version):
         return fc_error(402, "Not enough credits.", "insufficient_credits")
     job = _new_job(app, account, "crawl", spec["url"], spec["limit"], version)
     job["webhook"] = spec.get("webhook")
-    await _notify(job, "started")
-    job["task"] = asyncio.create_task(_finish(job, _crawl(app, job, account, spec)))
+    job["task"] = asyncio.create_task(_finish(job, _crawl, app, job, account, spec))
     return web.json_response({"success": True, "id": job["id"], "url": _job_url(request, app, version, "crawl", job["id"])})
 
 
@@ -829,6 +890,8 @@ async def _batch(app, job, account, urls, spec):
         job["completed"] += 1
         job["credits"] += int(payload.get("credits_used") or 0)
         job["data"].append(document_from_result(payload.get("result") or {}, spec["formats"], spec["warnings"], payload.get("change"), payload.get("credits_used"), url))
+        if job.get("webhook") and "page" in job["webhook"].get("events", []):
+            await _notify(job, "page", url, [job["data"][-1]])
 
     pending = iter(urls)
 
@@ -872,7 +935,7 @@ async def handle_batch_start(request, version):
     job["webhook"] = webhook
     if concurrency and concurrency > _plan_cap(app, account, "concurrency", 2):
         job["warning"] = "maxConcurrency was limited to the concurrency available on this plan."
-    job["task"] = asyncio.create_task(_finish(job, _batch(app, job, account, urls, spec)))
+    job["task"] = asyncio.create_task(_finish(job, _batch, app, job, account, urls, spec))
     reply = {"success": True, "id": job["id"], "url": _job_url(request, app, version, "batch", job["id"])}
     if invalid:
         reply["invalidURLs"] = invalid
@@ -920,6 +983,13 @@ async def _search_call(provider, query, limit, source):
     return await provider(query, limit, source)
 
 
+RESEARCH_DOMAINS = ("arxiv.org", "pubmed.ncbi.nlm.nih.gov", "nature.com", "science.org", "biorxiv.org", "medrxiv.org")
+
+
+def _in_domains(host, domains):
+    return any(host == name or host.endswith("." + name) for name in domains)
+
+
 async def handle_search(request, body, version):
     app, account = request.app, request["account"]
     try:
@@ -935,12 +1005,16 @@ async def handle_search(request, body, version):
         if "limit" not in body:
             limit = min(5, SEARCH_LIMIT)
         sources = _search_sources(body)
+        categories = _strings(body, "categories", 4) or []
+        if set(categories) - {"research", "pdf"}:
+            raise Unsupported("Search categories supported by this adapter are research and pdf. Developer and government require dedicated indexes.")
+        if categories and sources != ["web"]:
+            raise Unsupported("Search categories require the web source.", "invalid_request")
         for key, message in (
             ("tbs", "tbs time filters are not supported."),
             ("location", "Search location is not supported."),
             ("country", "Search country is not supported."),
             ("lang", "Search language is not supported."),
-            ("categories", "Search categories are not supported."),
             ("highlights", "Search highlights are not supported."),
             ("enterprise", "Enterprise search options are not supported."),
             ("threatProtection", "threatProtection is not supported."),
@@ -949,11 +1023,11 @@ async def handle_search(request, body, version):
         ):
             if body.get(key) not in (None, {}, [], ""):
                 raise Unsupported(message)
-        include = _strings(body, "includeDomains", 20) or []
-        exclude = _strings(body, "excludeDomains", 20) or []
+        include = [domain.lower().strip(".") for domain in _strings(body, "includeDomains", 20) or []]
+        exclude = [domain.lower().strip(".") for domain in _strings(body, "excludeDomains", 20) or []]
         if include and exclude:
             raise Unsupported("includeDomains and excludeDomains cannot both be set.", "invalid_request")
-        _int(body, "timeout", 1000, SCRAPE_TIMEOUT_MS, "milliseconds")
+        search_timeout = _int(body, "timeout", 1000, SCRAPE_TIMEOUT_MS, "milliseconds")
         scrape_spec = None
         if body.get("scrapeOptions") not in (None, {}):
             if not isinstance(body.get("scrapeOptions"), dict):
@@ -980,23 +1054,37 @@ async def handle_search(request, body, version):
         return fc_error(402, str(exc), "insufficient_credits")
     grouped = {}
     try:
-        for source in sources:
-            found = await _search_call(provider, query, limit, source)
-            rows = []
-            for item in found or []:
-                if not isinstance(item, dict) or not isinstance(item.get("url"), str):
-                    continue
-                host = urlsplit(item["url"]).hostname or ""
-                if include and not any(host == name or host.endswith("." + name) for name in include):
-                    continue
-                if exclude and any(host == name or host.endswith("." + name) for name in exclude):
-                    continue
-                row = {"url": item["url"], "title": item.get("title") or item.get("name") or "",
-                       "description": item.get("description") or item.get("snippet") or ""}
-                if item.get("image"):
-                    row["image"] = item["image"]
-                rows.append(row)
-            grouped[source] = rows
+        async with asyncio.timeout(search_timeout / 1000 if search_timeout else None):
+            for source in sources:
+                found = await _search_call(provider, query, limit, source)
+                rows = []
+                for item in found or []:
+                    if not isinstance(item, dict) or not isinstance(item.get("url"), str):
+                        continue
+                    parsed = urlsplit(item["url"])
+                    host = parsed.hostname or ""
+                    if (include and not _in_domains(host, include)) or _in_domains(host, exclude):
+                        continue
+                    matches = {"pdf": parsed.path.lower().endswith(".pdf"), "research": _in_domains(host, RESEARCH_DOMAINS)}
+                    category = next((name for name in categories if matches[name]), None)
+                    if categories and category is None:
+                        continue
+                    row = {"url": item["url"], "title": item.get("title") or item.get("name") or "",
+                           "description": item.get("description") or item.get("snippet") or ""}
+                    if category:
+                        row["category"] = category
+                    if item.get("image"):
+                        row["image"] = item["image"]
+                    rows.append(row)
+                    if len(rows) == limit:
+                        break
+                grouped[source] = rows
+    except TimeoutError:
+        billing.refund(account, reserved)
+        return fc_error(408, "Search exceeded the timeout. The search credits were returned.", "timeout")
+    except asyncio.CancelledError:
+        billing.refund(account, reserved)
+        raise
     except Exception:
         billing.refund(account, reserved)
         logging.exception("firecrawl search")
@@ -1011,7 +1099,7 @@ async def handle_search(request, body, version):
                 options["url"] = row["url"]
                 payload, failed = await _perform(app, account, options, True, timeout)
                 if failed is None:
-                    doc = document_from_result(payload.get("result") or {}, formats, warnings, payload.get("change"), payload.get("credits_used"), row["url"])
+                    doc = document_from_result(payload.get("result") or {}, formats, warnings, payload.get("change"), payload.get("credits_used"), row["url"], body["scrapeOptions"])
                     row.update({key: value for key, value in doc.items() if key != "metadata"})
     if version == 1 and sources == ["web"]:
         return web.json_response({"success": True, "data": grouped["web"]})
@@ -1116,6 +1204,14 @@ def install(app, billing, perform, search_provider, *, apex_v1):
     app[_STATE] = {"perform": perform, "billing": billing, "search": search_provider, "jobs": {},
                    "hosted": apex_v1, "map": live_map, "site": ""}
 
+    async def stop_jobs(app):
+        tasks = [job["task"] for job in _box(app)["jobs"].values() if "task" in job and not job["task"].done()]
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+
+    app.on_cleanup.append(stop_jobs)
+
     async def scrape_v2(request):
         if request.content_type != "application/json":
             raise web.HTTPUnsupportedMediaType()
@@ -1123,6 +1219,17 @@ def install(app, billing, perform, search_provider, *, apex_v1):
 
     async def crawl_v2(request):
         return await handle_crawl_start(request, await request.json(), 2)
+
+    async def params_preview(request):
+        body = await request.json()
+        if not isinstance(body, dict):
+            return fc_error(400, "Expected a JSON object.", "invalid_request")
+        try:
+            _unknown(body, {"url", "prompt"})
+            generated, failed = await _crawl_params(app, request["account"], body.get("url"), body.get("prompt"))
+        except (ScrapeError, Unsupported) as exc:
+            return fc_error(400, str(exc), exc.code)
+        return failed if failed is not None else web.json_response({"success": True, "data": generated})
 
     async def status_v2(request):
         return await handle_job_status(request, request.match_info["job"], 2)
@@ -1156,6 +1263,7 @@ def install(app, billing, perform, search_provider, *, apex_v1):
     app.router.add_post("/v2/map", map_v2)
     app.router.add_post("/v2/search", search_v2)
     app.router.add_post("/v2/crawl", crawl_v2)
+    app.router.add_post("/v2/crawl/params-preview", params_preview)
     app.router.add_get("/v2/crawl/active", active_v2)
     app.router.add_get("/v2/crawl/{job}/errors", handle_errors)
     app.router.add_get("/v2/crawl/{job}", status_v2)
@@ -1236,10 +1344,9 @@ def install(app, billing, perform, search_provider, *, apex_v1):
         return await handle_job_status(None, body.get("id"), 2, account=account, skip=body.get("skip") or 0, app=app)
 
     from .agent_api import install as install_agent
-    install_agent(app)
     return {"/fc/scrape": op_scrape, "/fc/map": op_map, "/fc/search": op_search, "/fc/crawl": op_crawl,
             "/fc/crawl/status": op_status, "/fc/crawl/cancel": op_cancel, "/fc/batch": op_batch,
-            "/fc/batch/status": op_batch_status}
+            "/fc/batch/status": op_batch_status, **install_agent(app)}
 
 
 class _OpRequest:

@@ -8,6 +8,7 @@ owner's knobs.
 """
 import asyncio
 import os
+from datetime import datetime, timezone
 
 from aiohttp import web
 
@@ -32,15 +33,10 @@ def max_cap():
 
 
 def install(app):
-    from .firecrawl_api import _box, _external_base, _new_job, _own, _perform, fc_error
+    from .firecrawl_api import _box, _external_base, _new_job, _own, _purge, fc_error
 
-    async def start(request):
+    async def start_for(account, body, version, base):
         from .policy import check_url
-        version = 2 if request.path.startswith("/v2/") else 1
-        try:
-            body = await request.json()
-        except Exception:
-            return fc_error(400, "Expected a JSON object.", "invalid_request")
         if not isinstance(body, dict):
             return fc_error(400, "Expected a JSON object.", "invalid_request")
         extra = set(body) - {"prompt", "goal", "urls", "schema", "maxCredits", "max_credits", "origin", "integration"}
@@ -68,17 +64,15 @@ def install(app):
             provider = brave if configured() else None
         if not urls and provider is None:
             return fc_error(503, "This goal needs a search provider or a urls list. Set BRAVE_SEARCH_API_KEY, or pass urls.", "not_configured")
-        account = request["account"]
         job = _new_job(app, account, "agent", urls[0] if urls else goal[:200], len(urls) or 3, version)
         job["status"] = "processing"
         job["data"] = None
         job["steps"] = []
         job["task"] = asyncio.create_task(_run(app, job, account, goal, urls, schema, asked, provider))
-        base = _external_base(request)
         return web.json_response({"success": True, "id": job["id"], "url": base + f"/v{version}/agent/" + job["id"]})
 
-    async def status(request):
-        job = _own(app, request["account"], request.match_info["job"])
+    async def status_for(account, body):
+        job = _own(app, account, body.get("id"))
         if not job or job["kind"] != "agent":
             return fc_error(404, "No agent job with that id for this key.", "not_found")
         body = {"success": True, "id": job["id"], "status": job["status"], "data": job.get("data"),
@@ -87,15 +81,64 @@ def install(app):
             body["error"] = job["error"]
         return web.json_response(body)
 
+    async def listing(request):
+        _purge(app)
+        before = request.query.get("before")
+        if before is not None and (not before.isascii() or not before.isdecimal() or len(before) > 16):
+            return fc_error(400, "before must be a unix timestamp in milliseconds.", "invalid_request")
+        jobs = [job for job in _box(app)["jobs"].values() if job["account"] == request["account"] and job["kind"] == "agent"]
+        jobs.sort(key=lambda job: (job["created"], job["id"]), reverse=True)
+        if before is not None:
+            jobs = [job for job in jobs if int(job["created"] * 1000) < int(before)]
+        agents = [{"id": job["id"], "status": job["status"], "creditsUsed": job["credits"],
+                   "createdAt": datetime.fromtimestamp(job["created"], timezone.utc).isoformat()} for job in jobs[:20]]
+        body = {"success": True, "agents": agents}
+        if len(jobs) > 20:
+            body["next"] = _external_base(request) + request.path + "?before=" + str(int(jobs[19]["created"] * 1000))
+        return web.json_response(body)
+
+    async def cancel(request):
+        job = _own(app, request["account"], request.match_info["job"])
+        if not job or job["kind"] != "agent":
+            return fc_error(404, "No agent job with that id for this key.", "not_found")
+        if job["status"] == "processing":
+            job["status"] = "cancelled"
+            job["task"].cancel()
+        elif job["status"] != "cancelled":
+            return fc_error(409, "The job is already finished.", "already_finished")
+        return web.json_response({"success": True, "id": job["id"], "status": job["status"]})
+
+    async def trace(request):
+        job = _own(app, request["account"], request.match_info["job"])
+        if not job or job["kind"] != "agent":
+            return fc_error(404, "No agent job with that id for this key.", "not_found")
+        events = [{"producerSequence": index, **{key: value for key, value in step.items() if key != "pages"}}
+                  for index, step in enumerate(job["steps"], 1)]
+        return web.json_response({"success": True, "id": job["id"], "events": events, "creditsUsed": job["credits"]})
+
+    async def start(request):
+        version = 2 if request.path.startswith("/v2/") else 1
+        return await start_for(request["account"], await request.json(), version, _external_base(request))
+
+    async def status(request):
+        return await status_for(request["account"], {"id": request.match_info["job"]})
+
+    async def start_mcp(account, body):
+        return await start_for(account, body, 2, _box(app).get("site") or "")
+
     for version in (1, 2):
         app.router.add_post(f"/v{version}/agent", start)
         app.router.add_get(f"/v{version}/agent/{{job}}", status)
+    app.router.add_get("/v2/agent", listing)
+    app.router.add_delete("/v2/agent/{job}", cancel)
+    app.router.add_get("/v2/agent/{job}/trace", trace)
+    return {"/fc/agent": start_mcp, "/fc/agent/status": status_for}
 
 
 async def _run(app, job, account, goal, urls, schema, cap, provider):
     from .firecrawl_api import _box, _perform
     billing = _box(app)["billing"]
-    steps = []
+    steps = job["steps"]
     spent = 0
     try:
         if not urls:
@@ -114,6 +157,9 @@ async def _run(app, job, account, goal, urls, schema, cap, provider):
                 return
             try:
                 found = await provider(goal, 3)
+            except asyncio.CancelledError:
+                billing.refund(account, search_cost)
+                raise
             except Exception:
                 billing.refund(account, search_cost)
                 job["status"] = "failed"
@@ -128,6 +174,7 @@ async def _run(app, job, account, goal, urls, schema, cap, provider):
                 job["steps"] = steps
                 return
             spent += search_cost
+            job["credits"] = spent
             steps.append({"type": "search", "query": goal, "urls": urls, "credits": search_cost})
         pages = []
         for url in urls:
@@ -140,6 +187,7 @@ async def _run(app, job, account, goal, urls, schema, cap, provider):
                 continue
             used = int((payload or {}).get("credits_used") or 0)
             spent += used
+            job["credits"] = spent
             result = (payload or {}).get("result") or {}
             pages.append({"url": url, "title": result.get("title") or "", "markdown": (result.get("markdown") or "")[:4000]})
             steps.append({"type": "scrape", "url": url, "ok": True, "credits": used})
@@ -157,6 +205,9 @@ async def _run(app, job, account, goal, urls, schema, cap, provider):
                     try:
                         extracted = await extract_json("\n\n".join(page["markdown"] for page in pages),
                                                        {"schema": schema, "prompt": goal[:2000]})
+                    except asyncio.CancelledError:
+                        billing.refund(account, EXTRACT_CREDITS_PROPOSED)
+                        raise
                     except Exception as exc:
                         billing.refund(account, EXTRACT_CREDITS_PROPOSED)
                         steps.append({"type": "extract", "ok": False, "error": str(exc)[:300]})

@@ -96,11 +96,19 @@ class Fetcher:
             if not self.robots[origin].can_fetch("RAINBO-Scrape", url):
                 raise ScrapeError("robots_denied", "Site robots.txt disallows this URL")
 
-    async def get(self, url, *, robots=True, cache=True, max_age=None, throttle=True):
+    async def get(self, url, *, robots=True, cache=True, max_age=None, throttle=True, cache_only=False, extra_headers=None):
         """max_age is in milliseconds like Firecrawl maxAge: None uses the default TTL, 0 always revalidates/fetches."""
         started = time.monotonic()
         url = check_url(url, self.settings.allow_test_loopback)
         original = url
+        if cache_only:
+            cached = self.store.cache_get(hashlib.sha256(url.encode()).hexdigest()) if self.store and cache else None
+            if not cached or (max_age is not None and time.time() - cached["ts"] >= max_age / 1000):
+                raise ScrapeError("cache_miss", "No matching cached response in lockdown mode")
+            self.cache_hits += 1
+            return {**cached, "cache": "hit", "elapsed_ms": round((time.monotonic()-started)*1000, 2)}
+        # A caller-specific response must never enter the shared cache.
+        cache = cache and not extra_headers
         for redirect in range(7):
             check_url(url, self.settings.allow_test_loopback)
             if robots:
@@ -119,7 +127,7 @@ class Fetcher:
             if cached and ttl > 0 and time.time()-cached["ts"] < ttl:
                 self.cache_hits += 1
                 return {**cached, "cache": "hit", "elapsed_ms": round((time.monotonic()-started)*1000, 2)}
-            headers = {}
+            headers = dict(extra_headers or {}) if urlsplit(url)[:2] == urlsplit(original)[:2] else {}
             if cached:
                 if cached["headers"].get("etag"):
                     headers["If-None-Match"] = cached["headers"]["etag"]
@@ -151,6 +159,7 @@ class Fetcher:
                             cached["headers"].update(safe_headers)
                             self.store.cache_put(key, cached)
                             self.cache_hits += 1
+                            self._finish_crawl_read(url, throttle and robots)
                             return {**cached, "cache": "revalidated", "elapsed_ms": round((time.monotonic()-started)*1000, 2)}
                         if res.status in {301, 302, 303, 307, 308}:
                             if "Location" not in res.headers:
@@ -171,6 +180,7 @@ class Fetcher:
                         private = safe_headers.get("cache-control", "").lower()
                         if cache and self.store and res.status == 200 and not any(x in private for x in ("no-store", "private")):
                             self.store.cache_put(key, response)
+                        self._finish_crawl_read(url, throttle and robots)
                         return response
                 except (aiohttp.ClientError, asyncio.TimeoutError) as exc:
                     if attempt == 2:
@@ -179,6 +189,17 @@ class Fetcher:
             else:
                 raise ScrapeError("fetch_failed", "Request retries exhausted")
         raise ScrapeError("redirect_limit", "Too many redirects")
+
+    def _finish_crawl_read(self, url, paced):
+        # Give the origin its requested cooldown after a completed read, including
+        # when a different fetcher starts the next page. Starts still reserve a slot.
+        host = urlsplit(url).netloc
+        delay = self.delays.get(host, 0)
+        if paced and delay:
+            if self.store is None:
+                self.last[host] = time.monotonic()
+            else:
+                self.store.defer_host(host, delay)
 
     async def _validate_public_target(self, url):
         parsed = urlsplit(url)

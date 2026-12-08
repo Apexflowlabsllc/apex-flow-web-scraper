@@ -147,7 +147,7 @@ async def test_crawl_webhook_and_monitor_alert(tmp_path, monkeypatch):
 
     key = billing.new_key(billing.create_account("m@example.com", "starter"))
     async with TestClient(TestServer(make_app(billing, scrape))) as client:
-        started = await (await client.post("/v2/crawl", json={"url": "https://example.com", "limit": 1, "origin": "python-sdk@test",
+        started = await (await client.post("/v2/crawl", json={"url": "https://example.com", "limit": 1, "origin": "python-sdk@test", "sitemap": "skip",
                                                               "webhook": {"url": "https://example.com/hook", "events": ["started", "completed"]}},
                                            headers=auth(key))).json()
         for _ in range(40):
@@ -166,6 +166,44 @@ async def test_crawl_webhook_and_monitor_alert(tmp_path, monkeypatch):
         second = await (await client.post("/v1/monitor/tick", headers=auth(key))).json()
         assert second["changed"] == [created["id"]]
         assert any(event == "changed" and url.endswith("/watched") for event, url, _ in sent)
+
+
+async def test_monitor_dashboard_baseline_pause_resume_and_account_scope(tmp_path):
+    billing = Billing(tmp_path / "b.db")
+    first_account = billing.create_account("first@example.com", "starter")
+    second_account = billing.create_account("second@example.com", "starter")
+    first = auth(billing.new_key(first_account))
+    second = auth(billing.new_key(second_account))
+    markdown = "A" * 290_000 + "first"
+
+    async def scrape(url, **options):
+        return {"url": url, "markdown": markdown, "text": markdown, "rendered": False}
+
+    async with TestClient(TestServer(make_app(billing, scrape))) as client:
+        body = {"url": "https://example.com/page", "interval_seconds": 3600}
+        created = await (await client.post("/v1/monitor", json=body, headers=first)).json()
+        path = "/v1/monitor/" + created["id"]
+        assert (await client.patch(path, json={"paused": True}, headers=second)).status == 404
+        assert (await client.delete(path, headers=second)).status == 404
+        assert (await (await client.post("/v1/monitor/tick", headers=second)).json())["changed"] == []
+        assert billing.remaining(first_account) == 100_000
+        await client.post("/v1/monitor/tick", headers=first)
+        status = await (await client.get("/v1/monitor", headers=first)).json()
+        assert status["monitors"][0]["has_baseline"]
+        assert status["monitors"][0]["last_change"] is None
+        assert (await client.patch(path, json={"paused": True}, headers=first)).status == 200
+
+        markdown = "A" * 290_000 + "second"
+        assert (await (await client.post("/v1/monitor/tick", headers=first)).json())["changed"] == []
+        assert billing.remaining(first_account) == 99_999
+        assert (await client.patch(path, json={"paused": False}, headers=first)).status == 200
+        result = await (await client.post("/v1/monitor/tick", headers=first)).json()
+        assert result["changed"] == [created["id"]]
+        status = await (await client.get("/v1/monitor", headers=first)).json()
+        assert status["monitors"][0]["last_change"] is not None
+        assert (await (await client.get("/v1/monitor", headers=second)).json())["monitors"] == []
+        assert (await client.delete(path, headers=first)).status == 200
+    billing.db.close()
 
 
 def test_integration_packages_call_v2_scrape():

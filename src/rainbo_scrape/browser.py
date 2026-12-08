@@ -5,6 +5,7 @@ the job (warm browser). Each page still gets its own isolated context.
 """
 import asyncio
 import time
+from urllib.parse import urlsplit
 from .policy import ScrapeError, check_url
 from .settings import brave_path
 
@@ -73,6 +74,11 @@ def validate_actions(actions):
             if isinstance(ms, bool) or not isinstance(ms, int) or not 0 <= ms <= 10000:
                 raise ValueError("wait milliseconds must be from 0 to 10000, or pass a CSS selector")
             step["milliseconds"] = ms
+        if step["type"] == "scroll":
+            direction = action.get("direction", "down")
+            if direction not in ("up", "down"):
+                raise ValueError("scroll direction must be up or down")
+            step["direction"] = direction
         cleaned.append(step)
     return cleaned
 
@@ -88,10 +94,11 @@ async def _run_actions(page, actions):
                 else:
                     await page.wait_for_timeout(action.get("milliseconds") or 0)
             elif kind == "scroll":
+                direction = -1 if action["direction"] == "up" else 1
                 if action.get("selector"):
-                    await page.locator(action["selector"]).first.evaluate("el => el.scrollBy(0, el.clientHeight || 400)")
+                    await page.locator(action["selector"]).first.evaluate("(el, sign) => el.scrollBy(0, sign * (el.clientHeight || 400))", direction)
                 else:
-                    await page.evaluate("window.scrollBy(0, window.innerHeight)")
+                    await page.evaluate("sign => window.scrollBy(0, sign * window.innerHeight)", direction)
                 await page.wait_for_timeout(200)
             elif kind == "click":
                 await page.locator(action["selector"]).first.click(timeout=8000)
@@ -110,7 +117,8 @@ async def _run_actions(page, actions):
     return done
 
 
-async def render(fetcher, url, wait_selector=None, scrolls=0, screenshot=False, actions=None, mobile=False, extra_headers=None):
+async def render(fetcher, url, wait_selector=None, scrolls=0, screenshot=False, actions=None, mobile=False, extra_headers=None,
+                 screenshot_options=None):
     started = time.monotonic()
     count = transferred = 0
     failures = []
@@ -118,8 +126,8 @@ async def render(fetcher, url, wait_selector=None, scrolls=0, screenshot=False, 
     context_options = {"service_workers": "block", "accept_downloads": False, "user_agent": fetcher.settings.user_agent}
     if mobile:
         context_options.update(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
-    if extra_headers:
-        context_options["extra_http_headers"] = {str(key): str(value) for key, value in extra_headers.items()}
+    if screenshot_options and screenshot_options.get("viewport"):
+        context_options["viewport"] = screenshot_options["viewport"]
     context = await browser.new_context(**context_options)
     try:
         async def guarded(route):
@@ -135,7 +143,9 @@ async def render(fetcher, url, wait_selector=None, scrolls=0, screenshot=False, 
                 return
             try:
                 check_url(request.url, fetcher.settings.allow_test_loopback)
-                response = await fetcher.get(request.url, throttle=request.is_navigation_request())
+                own_origin = urlsplit(request.url)[:2] == urlsplit(url)[:2]
+                response = await fetcher.get(request.url, throttle=request.is_navigation_request(),
+                                             extra_headers=extra_headers if own_origin else None)
                 transferred += len(response["body"])
                 if transferred > fetcher.settings.max_browser_bytes:
                     raise ScrapeError("resource_budget", "Browser response budget reached")
@@ -187,7 +197,8 @@ async def render(fetcher, url, wait_selector=None, scrolls=0, screenshot=False, 
             action_log = await _run_actions(page, actions)
             hidden_removed = await page.evaluate(HIDDEN_REMOVAL)
             want_shot = screenshot or any(step.get("screenshot") for step in action_log)
-            shot = await page.screenshot(full_page=True, type="png") if want_shot else None
+            full_page = (screenshot_options or {}).get("fullPage", True)
+            shot = await page.screenshot(full_page=full_page, type="png") if want_shot else None
             body = (await page.content()).encode()
             if len(body) > fetcher.settings.max_body:
                 raise ScrapeError("body_limit", "Rendered HTML exceeds the per-page limit")

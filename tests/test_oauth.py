@@ -69,8 +69,18 @@ async def test_oauth_sign_in_issues_a_bearer_key(api):
 async def test_every_mcp_tool_has_a_readonly_hint():
     tools = await mcp.list_tools()
     assert tools
+    destructive = {"firecrawl_cancel_crawl", "firecrawl_monitor_delete"}
+    writes = {
+        "scrape_page", "scrape_batch", "check_changes", "map_site", "crawl_site", "web_search",
+        "house_prices", "home_report", "rent_prices", "job_pay", "company_jobs", "mortgage_rates",
+        "npr_news", "track_store", "firecrawl_scrape", "firecrawl_map", "firecrawl_search",
+        "firecrawl_crawl", "firecrawl_batch_scrape", "scrape", "batch_scrape", "crawl", "map", "search",
+        "extract", "agent", "parse", "firecrawl_extract", "firecrawl_agent", "firecrawl_parse",
+        "firecrawl_monitor_create", "firecrawl_monitor_update", "firecrawl_monitor_run",
+    } | destructive
     for tool in tools:
         assert tool.title
         assert tool.annotations is not None
-        assert tool.annotations.readOnlyHint is True or tool.name == "track_store"
-        assert tool.annotations.destructiveHint is False
+        assert tool.annotations.readOnlyHint is (tool.name not in writes)
+        assert tool.annotations.destructiveHint is (tool.name in destructive)
+        assert isinstance(tool.annotations.openWorldHint, bool)

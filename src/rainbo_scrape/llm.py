@@ -45,14 +45,21 @@ def validate_extract_spec(spec):
     if not isinstance(spec, dict) or set(spec) - {"schema", "prompt"}:
         raise ValueError("extract supports only schema and prompt")
     schema = spec.get("schema")
+    prompt = spec.get("prompt", "")
+    if not isinstance(prompt, str) or len(prompt) > 2000:
+        raise ValueError("extract.prompt must be text up to 2000 characters")
+    if schema is None and prompt.strip():
+        schema = {"type": "object"}
     if not isinstance(schema, dict) or len(json.dumps(schema)) > 30000:
         raise ValueError("extract.schema must be a JSON Schema object under 30 KB")
     if any(k in json.dumps(schema) for k in ('"$ref"', '"$dynamicRef"')):
         raise ValueError("Schema references are not supported")
-    Draft202012Validator.check_schema(schema)
-    if not isinstance(spec.get("prompt", ""), str) or len(spec.get("prompt", "")) > 2000:
-        raise ValueError("extract.prompt must be text up to 2000 characters")
-    return spec
+    from jsonschema.exceptions import SchemaError
+    try:
+        Draft202012Validator.check_schema(schema)
+    except SchemaError as exc:
+        raise ValueError("extract.schema is invalid: " + exc.message[:300]) from exc
+    return {"schema": schema, "prompt": prompt}
 
 
 async def _ask(session, provider, messages):

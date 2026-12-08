@@ -16,9 +16,11 @@ async def parse(body, url, content_type, recipe=None, **options):
                           "content_type": content_type, "recipe": recipe,
                           "only_main": options.get("only_main", True),
                           "include_tags": options.get("include_tags"),
-                          "exclude_tags": options.get("exclude_tags")}).encode()
+                          "exclude_tags": options.get("exclude_tags"),
+                          "pdf_max_pages": options.get("pdf_max_pages")}).encode()
+    timeout = options.get("process_timeout", 15)
     try:
-        async with asyncio.timeout(15):
+        async with asyncio.timeout(timeout):
             output, _ = await process.communicate(payload)
         if process.returncode or len(output) > 12*1024*1024:
             raise ScrapeError("parser_limit", "Document parser exceeded its resource limit")
@@ -27,7 +29,7 @@ async def parse(body, url, content_type, recipe=None, **options):
             raise ScrapeError(result["code"], result["parse_error"])
         return result
     except asyncio.TimeoutError as exc:
-        raise ScrapeError("parser_timeout", "Document parsing exceeded 15 seconds") from exc
+        raise ScrapeError("parser_timeout", f"Document parsing exceeded {timeout:g} seconds") from exc
     finally:
         if process.returncode is None:
             process.kill()
@@ -43,7 +45,8 @@ def main():
     try:
         data = json.loads(sys.stdin.buffer.read(20*1024*1024))
         result = extract(base64.b64decode(data["body"]), data["url"], data["content_type"], data["recipe"],
-                         data.get("only_main", True), data.get("include_tags"), data.get("exclude_tags"))
+                         data.get("only_main", True), data.get("include_tags"), data.get("exclude_tags"),
+                         pdf_max_pages=data.get("pdf_max_pages"))
         encoded = json.dumps(result, ensure_ascii=False)
         if len(encoded.encode()) > 12*1024*1024:
             raise ScrapeError("parser_output_limit", "Extracted document exceeds the result size limit")

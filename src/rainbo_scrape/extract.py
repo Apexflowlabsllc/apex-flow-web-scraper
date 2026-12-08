@@ -5,17 +5,12 @@ import json
 import re
 from datetime import datetime, timezone
 from urllib.parse import urljoin
-from bs4 import BeautifulSoup
-from defusedxml import ElementTree
-from jsonschema import Draft202012Validator
-from .docx import docx_to_markdown, is_docx
-from .markdown import html_to_markdown, lead_h1, pick_main, strip_chrome
-from pypdf import PdfReader
-import soupsieve
 from .policy import ScrapeError, canonical_url
 
 
 def validate_recipe(recipe):
+    import soupsieve
+
     if not isinstance(recipe, dict) or len(json.dumps(recipe)) > 30000:
         raise ValueError("Recipe must be an object smaller than 30 KB")
     if set(recipe) - {"fields", "schema", "name"}:
@@ -42,6 +37,7 @@ def validate_recipe(recipe):
                 raise ValueError(key+" must be boolean")
     schema = recipe.get("schema")
     if schema is not None:
+        from jsonschema import Draft202012Validator
         # No references: prevents remote resolution and recursive schema bombs.
         if any(k in json.dumps(schema) for k in ('"$ref"', '"$dynamicRef"', '"pattern"', '"patternProperties"')):
             raise ValueError("Schema references and regex patterns are not supported")
@@ -86,25 +82,29 @@ def _recipe(soup, recipe, url):
         if spec.get("required") and (data[name] is None or data[name] == [] or data[name] == ""):
             errors.append({"field": name, "error": "required field missing"})
     if recipe.get("schema"):
+        from jsonschema import Draft202012Validator
         for error in Draft202012Validator(recipe["schema"]).iter_errors(data):
             errors.append({"field": ".".join(map(str, error.path)), "error": error.message[:500]})
     return data, evidence, errors
 
 
-def extract(body, url, content_type="text/html", recipe=None, only_main=True, include_tags=None, exclude_tags=None):
+def extract(body, url, content_type="text/html", recipe=None, only_main=True, include_tags=None, exclude_tags=None,
+            pdf_max_pages=None):
     if recipe:
         validate_recipe(recipe)
     sha = hashlib.sha256(body).hexdigest()
     common = {"source_url": url, "fetched_at": datetime.now(timezone.utc).isoformat(),
               "source_sha256": sha, "bytes": len(body), "warnings": [], "untrusted_source": True}
     if "pdf" in content_type or body.startswith(b"%PDF-"):
+        from pypdf import PdfReader
+
         reader = PdfReader(io.BytesIO(body))
         if reader.is_encrypted:
             raise ScrapeError("encrypted_pdf", "PDF requires a password")
-        if len(reader.pages) > 100:
+        if pdf_max_pages is None and len(reader.pages) > 100:
             raise ScrapeError("pdf_page_limit", "PDF exceeds 100 pages")
         pages = []
-        for index, page in enumerate(reader.pages):
+        for index, page in enumerate(reader.pages[:pdf_max_pages]):
             contents = page.get_contents()
             if contents and len(contents.get_data()) > 10 * 1024 * 1024:
                 raise ScrapeError("pdf_stream_limit", "PDF page exceeds decoded stream budget")
@@ -113,16 +113,21 @@ def extract(body, url, content_type="text/html", recipe=None, only_main=True, in
         return {**common, "kind": "pdf", "title": str((reader.metadata or {}).get("/Title", "")),
                 "text": text, "markdown": text, "pages": pages, "links": [], "data": {}, "evidence": {},
                 "quality": {"text_chars": len(text), "needs_ocr": not bool(text.strip())}}
-    if is_docx(body, content_type, url):
-        doc = docx_to_markdown(body)
-        return {**common, "kind": "docx", **doc, "links": [], "data": {}, "evidence": {"method": "docx"},
-                "quality": {"text_chars": len(doc["text"])}}
+    if body.startswith(b"PK"):
+        from .docx import docx_to_markdown, is_docx
+
+        if is_docx(body, content_type, url):
+            doc = docx_to_markdown(body)
+            return {**common, "kind": "docx", **doc, "links": [], "data": {}, "evidence": {"method": "docx"},
+                    "quality": {"text_chars": len(doc["text"])}}
     decoded = body.decode("utf-8", errors="replace")
     if "json" in content_type:
         data = json.loads(decoded)
         return {**common, "kind": "json", "title": "", "text": decoded[:500000], "markdown": "",
                 "data": data, "links": [], "evidence": {"method": "native-json", "source_url": url}}
     if "xml" in content_type or decoded.lstrip().startswith(("<?xml", "<rss", "<urlset", "<sitemapindex")):
+        from defusedxml import ElementTree
+
         root = ElementTree.fromstring(body)
         entries, links = [], []
         for element in root.iter():
@@ -143,6 +148,9 @@ def extract(body, url, content_type="text/html", recipe=None, only_main=True, in
                 "data": {}, "links": [], "evidence": {"method": "plain-text"}}
     if not ("html" in content_type or decoded.lstrip().startswith(("<!DOCTYPE", "<!doctype", "<html"))):
         raise ScrapeError("unsupported_content", "Supported: HTML, JSON, XML/RSS, text and text-based PDF")
+    from bs4 import BeautifulSoup
+    from .markdown import html_to_markdown, lead_h1, pick_main, strip_chrome
+
     soup = BeautifulSoup(body, "lxml")
     title, links = _text(soup.title), _links(soup, url)
     metadata = {m.get("property") or m.get("name"): m.get("content") for m in soup.select("meta[content]")

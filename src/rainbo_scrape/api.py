@@ -11,7 +11,7 @@ from .billing import Billing, QuotaExceeded, cost_of
 from .client import ascrape
 from .policy import ScrapeError
 
-ALLOWED = {"url", "render", "chunks", "extract", "max_age", "screenshot", "wait_selector", "recipe", "outputs", "page", "fallback", "max_tokens", "scrolls", "actions", "mobile", "headers", "only_main", "include_tags", "exclude_tags", "keep_source"}
+ALLOWED = {"url", "render", "chunks", "extract", "max_age", "screenshot", "wait_selector", "recipe", "outputs", "page", "fallback", "max_tokens", "scrolls", "actions", "mobile", "headers", "only_main", "include_tags", "exclude_tags", "keep_source", "cache", "cache_only", "screenshot_options"}
 LIMIT = 262144  # hosted response budget in bytes
 OUTPUTS = {"markdown", "text", "data", "evidence", "chunks", "links", "structured_data", "diff"}
 SOURCE_FIELDS = {"url", "title", "receipt", "warnings", "untrusted_source", "validation_errors", "archive", "extracted"}
@@ -86,12 +86,12 @@ def _part(result, page, pages, piece=20000):
             # Cut on line breaks; a single very long line is cut every 20,000 characters.
             pieces = [line[i:i + piece] for line in value.splitlines(keepends=True) for i in range(0, len(line), piece)]
             target, parts, current, used = len(value) / pages, [], [], 0
-            for piece in pieces:
+            for chunk in pieces:
                 if used >= target and len(parts) < pages - 1:
                     parts.append("".join(current))
                     current, used = [], 0
-                current.append(piece)
-                used += len(piece)
+                current.append(chunk)
+                used += len(chunk)
             parts.append("".join(current))
             out[field] = parts[page - 1] if page <= len(parts) else ""
         elif isinstance(value, list) and _size(value) > 8000:
@@ -206,7 +206,7 @@ def make_app(billing, scrape_fn=ascrape, hosted=None, snapshot_fn=find_snapshot,
             return await handle_scrape(request, body, version=1)
         return await perform(request["account"], body)
 
-    async def perform(account, body, named=True):
+    async def perform(account, body, named=True, complete_document=False):
         """named: the customer gave this exact address (single scrape, batch). Crawl-discovered pages pass False."""
         nonlocal total_active, rendering_active
         from .access import is_anonymous, reject_anonymous_body, upgrade
@@ -229,6 +229,8 @@ def make_app(billing, scrape_fn=ascrape, hosted=None, snapshot_fn=find_snapshot,
         if fallback not in (None, "archive", "none"):
             raise ValueError('fallback must be "archive" or "none" when supplied')
         fallback = None if fallback == "none" else fallback
+        if body.get("cache_only"):
+            fallback = None
         max_tokens = body.pop("max_tokens", None)
         if max_tokens is not None and (isinstance(max_tokens, bool) or not isinstance(max_tokens, int) or not 200 <= max_tokens <= 60000):
             raise ValueError("max_tokens must be a whole number from 200 to 60000")
@@ -307,7 +309,7 @@ def make_app(billing, scrape_fn=ascrape, hosted=None, snapshot_fn=find_snapshot,
                 field: value for field, value in result.items() if field in outputs or field in SOURCE_FIELDS
             }
             pagination = None
-            if hosted:
+            if hosted and not complete_document:
                 response_result, pagination = paginate(response_result, page, max_tokens=max_tokens)
             extracted = result.get("extracted") if isinstance(result.get("extracted"), dict) else {}
             actual = credits_for(body, rendered=bool(result.get("rendered")), extract_cached=bool(extracted.get("cached")))
@@ -329,7 +331,7 @@ def make_app(billing, scrape_fn=ascrape, hosted=None, snapshot_fn=find_snapshot,
         longest = max((len(response_result[f]) for f in ("markdown", "text") if isinstance(response_result.get(f), str)), default=0)
         if longest:
             reply["estimated_tokens"] = -(-longest // 4)   # about four characters per token
-        if hosted:
+        if hosted and not is_anonymous(account) and body.get("cache") is not False:
             # Compared with this account's previous copy of the same URL, so repeat reads show what moved.
             change = hosted.save_page(account, result, diff=bool(outputs and "diff" in outputs))
             if change:
@@ -403,9 +405,16 @@ def make_app(billing, scrape_fn=ascrape, hosted=None, snapshot_fn=find_snapshot,
     app.router.add_post("/v1/scrape", scrape)
     app.router.add_get("/v1/usage", usage)
     app.router.add_post("/v1/batch", batch)
+    from .extract_api import install as install_extract
+    from .monitor import install as install_monitor
+    from .parse_api import install as install_parse
+    document_operations = install_extract(app, perform)
+    document_operations.update(install_parse(app))
+    document_operations.update(install_monitor(app, billing, perform))
     if hosted:
         from .mcp_http import install
         operations = hosted.install(app)
+        operations.update(document_operations)
         operations.update({"/scrape": perform, "/batch": batch_for, "/usage": usage_for})
         from . import hosted_crawl, hosted_search
         hosted_crawl.prepare(hosted)
@@ -425,12 +434,8 @@ def make_app(billing, scrape_fn=ascrape, hosted=None, snapshot_fn=find_snapshot,
     else:
         from .firecrawl_api import install as install_firecrawl
         install_firecrawl(app, billing, perform, search_provider, apex_v1=False)
-    from .extract_api import install as install_extract
-    from .monitor import install as install_monitor
-    install_extract(app, perform)
-    install_monitor(app, billing, perform)
-    from .parse_api import install as install_parse
-    install_parse(app)
+    from .research_api import install as install_research
+    install_research(app)
     return app
 
 

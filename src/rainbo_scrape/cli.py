@@ -1,6 +1,7 @@
 import argparse
 import asyncio
 import json
+from pathlib import Path
 import sys
 import time
 
@@ -31,7 +32,12 @@ def main(argv=None):
     parser.add_argument("--limit", type=int, default=5000)
     parser.add_argument("--wait", action="store_true", help="scrape: block until the job ends, then print the result")
     parser.add_argument("--track-changes", action="store_true")
-    parser.add_argument("--plan", choices=["free", "starter", "growth", "scale"], default="free", help="new-key: plan for the account")
+    from .billing import PLANS
+    parser.add_argument("--plan", choices=PLANS, help="new-key: plan for a new account (default: free)")
+    parser.add_argument("--billing-db", type=Path, help="api or new-key: override the billing database path")
+    parser.add_argument("--account", help="new-key: issue another key to an existing account ID")
+    parser.add_argument("--label", default="", help="new-key: saved label for the issued key")
+    parser.add_argument("--internal", action="store_true", help="new-key: create an internal account eligible for the hosted API")
     parser.add_argument("--full", action="store_true", help="llms-txt: also include every page's Markdown (llms-full.txt)")
     parser.add_argument("--json", action="store_true", help="fetch: print the full result as JSON")
     parser.add_argument("--signed-in", action="store_true",
@@ -97,15 +103,27 @@ def main(argv=None):
         return
     if args.command == "api":
         from .api import run as run_api
-        run_api(port=args.port if args.port != 8840 else 8850)
+        run_api(port=args.port if args.port != 8840 else 8850, path=args.billing_db)
         return
     if args.command == "new-key":
         from .billing import Billing
         from .settings import Settings
-        billing = Billing(Settings().data_dir / "billing.db")
-        account = billing.create_account(args.value or "unnamed", args.plan)
+        if args.account and (args.value is not None or args.internal or args.plan is not None):
+            parser.error("--account uses the existing account and its plan")
+        if args.internal and not (args.value or "").strip():
+            parser.error("--internal requires an account email or name")
+        if len(args.label) > 100:
+            parser.error("--label must be at most 100 characters")
+        billing = Billing(args.billing_db or Settings().data_dir / "billing.db")
+        try:
+            account, key = billing.issue_key(email=args.value or "unnamed", plan=args.plan or "free",
+                                             account=args.account, label=args.label, internal=args.internal)
+        except ValueError as exc:
+            parser.error(str(exc))
+        finally:
+            billing.db.close()
         print("account=" + account)
-        print("api_key=" + billing.new_key(account))  # shown once; only its hash is stored
+        print("api_key=" + key)  # shown once; only its hash is stored
         return
     if args.command == "llms-txt":
         from .llmstxt import build

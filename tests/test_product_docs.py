@@ -27,7 +27,9 @@ def test_generated_docs_match_the_files_and_the_billing_tables():
     pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     assert server["title"] == "Apex Flow Web Scraper" and "3D" not in server["title"]
     assert len(server["description"]) <= 100
-    assert server["version"] == VERSION == package["version"]
+    # Registry 0.13.3 published the optional-auth remote metadata independently.
+    assert server["version"] == "0.13.3"
+    assert VERSION == package["version"]
     assert f'version = "{VERSION}"' in pyproject and 'name = "apex-flow-web-scraper"' in pyproject
     assert "apex-scraper-mcp" in pyproject and not package.get("private")
     assert "apex-flow-web-scraper" in package["bin"]
