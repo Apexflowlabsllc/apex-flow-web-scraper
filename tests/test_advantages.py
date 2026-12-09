@@ -57,7 +57,7 @@ async def test_paid_batch_runs_six_at_once_and_keeps_order(svc):
     body = await (await client.post("/v1/batch", json={"urls": urls, "render": "never"}, headers=auth)).json()
     elapsed = time.monotonic() - started
     assert [r["url"] for r in body["results"]] == urls and body["processed"] == 10 and body["unprocessed"] == []
-    assert state["peak"] == 6 and body["concurrency"] == 6
+    assert state["peak"] == 10 and body["concurrency"] == 10
     assert elapsed < 10 * state["delay"] * 0.6  # Sequential would take ten delays.
     assert body["credits_left"] == 100000 - 10
 
@@ -123,12 +123,12 @@ async def test_rate_limit_headers_and_usage_detail(svc):
     state["delay"] = 0
     acct, auth = account(h, "starter", "cs_test_paid4")
     r = await client.post("/v1/scrape", json={"url": "https://example.com/1", "render": "never"}, headers=auth)
-    assert r.headers["X-RateLimit-Limit"] == "60" and r.headers["X-RateLimit-Remaining"] == "59"
+    assert r.headers["X-RateLimit-Limit"] == "120" and r.headers["X-RateLimit-Remaining"] == "119"
     assert r.headers["X-Credits-Remaining"] == "99999"
     await client.post("/v1/scrape", json={"url": "https://example.com/broken", "render": "never"}, headers=auth)
     usage = await (await client.get("/v1/usage", headers=auth)).json()
     assert usage["credits_left"] == 99999 and usage["credits_total"] == 100000 and usage["plan"] == "starter"
-    assert usage["limits"] == {"requests_per_minute": 60, "concurrent_scrapes": 6, "batch_urls": 10, "saved_pages": 1000, "crawl_pages": 100}
+    assert usage["limits"] == {"requests_per_minute": 120, "concurrent_scrapes": 10, "batch_urls": 10, "saved_pages": 1000, "crawl_pages": 100}
     assert usage["saved_pages"] == 1 and usage["period_end"] > time.time()
     assert usage["daily"] == [{"day": time.strftime("%Y-%m-%d", time.gmtime()), "credits": 1, "requests": 2}]
     assert usage["buy_url"] == SITE + "/#pricing"
@@ -175,7 +175,7 @@ async def test_mcp_check_changes_returns_only_what_moved(svc):
     assert "markdown" not in json.dumps(second) and second["credits_left"] == 100000 - 4
     balance = json.loads((await (await client.post("/v1/mcp", json={"jsonrpc": "2.0", "id": 2, "method": "tools/call",
         "params": {"name": "credit_balance", "arguments": {}}}, headers=auth)).json())["result"]["content"][0]["text"])
-    assert balance["plan"] == "starter" and balance["limits"]["concurrent_scrapes"] == 6
+    assert balance["plan"] == "starter" and balance["limits"]["concurrent_scrapes"] == 10
 
 
 async def test_long_documents_arrive_in_parts_that_rebuild_the_original(svc):
