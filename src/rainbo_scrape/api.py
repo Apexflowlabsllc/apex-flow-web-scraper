@@ -1,5 +1,6 @@
 """Authenticated hosted-style API: Bearer key, credit metering, one scrape per request. Binds to loopback by default."""
 import asyncio
+import os
 import logging
 import json
 import secrets
