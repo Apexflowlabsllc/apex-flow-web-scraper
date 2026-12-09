@@ -212,7 +212,7 @@ async def test_free_search_and_usage_share_api_rate_limit_without_charging(hoste
     await h.fulfill(s["id"])
     key=h.key_for(s["id"],_hash(nonce)); account=h.billing.account_for(key)
     headers={"Authorization":"Bearer "+key}
-    for _ in range(60):
+    for _ in range(120):
         response=await c.post('/v1/search',json={"query":"example"},headers=headers)
         assert response.status==200
     response=await c.get('/v1/usage',headers=headers)
@@ -230,12 +230,12 @@ async def test_paid_scrape_burst_rejects_seventh_without_charging(hosted):
     async def held_scrape(url, **options):
         nonlocal started
         started += 1
-        if started == 6:
+        if started == 10:
             full.set()
         await release.wait()
         return {"markdown": "fixture", "rendered": False}
     async with TestClient(TestServer(make_app(h.billing, held_scrape, hosted=h))) as client:
-        pending = asyncio.gather(*(client.post("/v1/scrape", headers=headers, json=body) for _ in range(6)))
+        pending = asyncio.gather(*(client.post("/v1/scrape", headers=headers, json=body) for _ in range(10)))
         try:
             await asyncio.wait_for(full.wait(), 5)
             response = await client.post("/v1/scrape", headers=headers, json=body)
@@ -244,4 +244,4 @@ async def test_paid_scrape_burst_rejects_seventh_without_charging(hosted):
             release.set()
             responses = await pending
         assert all(response.status == 200 for response in responses)
-    assert h.billing.remaining(h.billing.account_for(key)) == 99994
+    assert h.billing.remaining(h.billing.account_for(key)) == 99990
