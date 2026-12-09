@@ -142,7 +142,7 @@ def make_app(billing, scrape_fn=ascrape, hosted=None, snapshot_fn=find_snapshot,
     real_engine = scrape_fn is ascrape
     if hosted and scrape_fn is ascrape:
         scrape_fn = partial(ascrape, browser_slots=asyncio.BoundedSemaphore(2))
-    total_limit = 20 if hosted else 4
+    total_limit = int(os.environ.get("APEX_TOTAL_CONCURRENCY", "60")) if hosted else 4
     total_active = 0
     rendering_active = 0
     buy = {"buy_url": hosted.site + "/#pricing"} if hosted else {}
