@@ -35,6 +35,14 @@
 - Machine-readable pricing: https://webscraper.apexflowlabs.com/pricing.md. Full text for agents: https://webscraper.apexflowlabs.com/llms-full.txt. Switch guide: https://webscraper.apexflowlabs.com/switch-from-firecrawl.html.
 - Remote MCP: https://webscraper.apexflowlabs.com/v1/mcp (Streamable HTTP, Authorization: Bearer YOUR_API_KEY). The same server lists the Apex tools and the firecrawl_* aliases.
 
+## Measured baseline (our own, 2026-12-11, not compared with any vendor)
+- 100-URL set v1.0, 95 scored, one attempt per URL, cache off, operator Scale key: 89 of 95 read correctly (93.7%), median 1.43 s, 95th percentile 6.64 s, 1.10 credits per successful page, error-status pages charged 0 credits. Hosted MCP lists 48 tools (keyless). Keyless coverage run on 61 public URLs: 34 worked, 7 partly, 10 blocked by the platform, 7 our bugs, 3 untestable.
+- Every reply carries a source receipt: requested and final URL, HTTP status, fetch time, robots.txt result, rendered flag, SHA-256 of source and content.
+- Firecrawl comparison facts (their public pages, read 2026-12-11) and the losses are on https://webscraper.apexflowlabs.com/#compare . No head-to-head speed or pass-rate claim is made; Firecrawl was not run on our URL set.
+
+## Coming next (planned, NOT live, no dates)
+Actions parity (press, JavaScript execution), pagination and infinite-scroll option, signed webhooks, OCR and tables in PDFs, typed extraction, open-web search on a provider chain (today /v1/search covers only pages your account already read), about 20 more open-data packages, render-required detection, signed receipts, a status page, a DPA template and a no-retention mode.
+
 ## Not claimed
 - No CAPTCHA solving or bot-wall evasion.
 - Search of the open web runs only when the operator has configured a search provider. Saved-page search covers sites you have indexed.
@@ -44,7 +52,7 @@
 Python: `from rainbo_scrape import scrape; scrape("https://example.com").markdown`
 Firecrawl SDK: `from firecrawl import Firecrawl; Firecrawl(api_key=KEY, api_url="https://webscraper.apexflowlabs.com").scrape("https://example.com", formats=["markdown"])`
 CLI: `rainbo-scrape fetch https://example.com`
-Python: `pip install apex-flow-web-scraper` (on PyPI). Hosted MCP over stdio: `uvx --from apex-flow-web-scraper apex-scraper-mcp` with APEX_SCRAPER_API_KEY set. Remote MCP needs no install: https://webscraper.apexflowlabs.com/v1/mcp. The Node package is not on npm yet; Node users can call the REST API or the remote MCP.
+Python: `pip install apex-flow-web-scraper` (on PyPI). Hosted MCP over stdio: `uvx --from apex-flow-web-scraper apex-scraper-mcp` with APEX_SCRAPER_API_KEY set. Remote MCP needs no install: https://webscraper.apexflowlabs.com/v1/mcp. Node: `npm install apex-flow-web-scraper` (on npm, version 0.13.2, checked 2026-12-11); `import { Apex } from "apex-flow-web-scraper/hosted.mjs"`, or run `npx apex-flow-web-scraper` for MCP over stdio.
 
 ## Official channels
 

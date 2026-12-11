@@ -1,529 +1,543 @@
 <!doctype html>
-<html lang="en" class="booting">
+<html lang="en" class="js-off">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preload" as="image" href="/assets/hero-poster-desktop.webp" media="(min-width: 901px)" fetchpriority="high">
-<link rel="preload" as="image" href="/assets/hero-poster-mobile.webp" media="(max-width: 900px)" fetchpriority="high">
-<link rel="modulepreload" href="/assets/hero/launch.js">
-<link rel="modulepreload" href="/assets/hero/scene.js">
-<link rel="modulepreload" href="/assets/hero/scene-worker.js">
-<link rel="modulepreload" href="/assets/hero/engine.js">
-<link rel="modulepreload" href="/assets/hero/gl.js">
-<link rel="modulepreload" href="/assets/hero/shaders.js">
-<title>Apex Flow Web Scraper — web scraper API, URL to clean Markdown</title>
-<meta name="description" content="Apex Flow Web Scraper turns public web pages, PDF or DOCX into clean Markdown for AI and data teams. A hosted API from $49/month, a free 1,000-credit trial, and a self-hosted edition you can run yourself.">
-<link rel="canonical" href="https://webscraper.apexflowlabs.com/"><meta name="theme-color" content="#050d13">
-<style>
-:root{--bg:#050d13;--bg2:#08161f;--card:#0a1a24;--line:#16323e;--ink:#f2fbff;--mute:#9eb9c5;--v:#19d9ee;--p:#38a9ff;--o:#d7f75d;color-scheme:dark}
-*{box-sizing:border-box}html{scroll-behavior:auto}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
-html{overflow-x:clip}html.booting,html.booting body{overflow:hidden}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;max-width:100%}
-#boot{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#050d13;color:#f2fbff;transition:opacity .55s ease}
-#boot.done{opacity:0;pointer-events:none}
-#boot[hidden]{display:none}
-.boot-logo{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.14em;font-size:15px}
-.boot-logo i{width:28px;height:28px;border-radius:8px;background:conic-gradient(from 200deg,#19d9ee,#38a9ff,#d7f75d,#19d9ee);display:block}
-.boot-track{width:min(220px,64vw);height:3px;border-radius:99px;background:#16323e;overflow:hidden}
-#boot-fill{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#19d9ee,#38a9ff);transition:width .28s ease}
-#boot-pct{margin:0;font:600 12px/1 ui-monospace,Consolas,monospace;letter-spacing:.16em;color:#9eb9c5}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60vw 50vh at 85% -5%,rgba(25,217,238,.32),transparent 70%),radial-gradient(50vw 45vh at 0% 30%,rgba(56,169,255,.16),transparent 70%),radial-gradient(40vw 40vh at 100% 90%,rgba(215,247,93,.07),transparent 70%)}
-a{color:inherit}.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
-.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--v);color:#03161d;padding:8px 12px;z-index:99;border-radius:8px}
-:focus-visible{outline:3px solid var(--o);outline-offset:3px;border-radius:6px}
-nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
-.logo{font-weight:800;letter-spacing:.04em;text-decoration:none;display:flex;align-items:center;gap:10px}
-.logo i{width:22px;height:22px;border-radius:7px;background:conic-gradient(from 200deg,var(--v),var(--p),var(--o),var(--v));display:block}
-nav .links{display:flex;gap:22px;align-items:center;font-size:14px;color:var(--mute)}nav .links a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}nav .links a:hover{color:var(--ink)}
-.btn{display:inline-block;background:linear-gradient(100deg,#19d9ee,#38a9ff);color:#03161d;font-weight:800;padding:13px 22px;border-radius:999px;text-decoration:none;box-shadow:0 8px 32px -8px rgba(25,217,238,.7);transition:transform .15s,box-shadow .15s}
-.btn:hover{transform:translateY(-2px);box-shadow:0 14px 40px -8px rgba(56,169,255,.55)}
-.btn.ghost{background:rgba(255,255,255,.04);border:1px solid var(--line);box-shadow:none;color:var(--ink)}
-.eyebrow{font:600 12.5px/1 ui-monospace,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--p)}
-h1,.chapter h2{font-size:clamp(38px,4.6vw,76px);line-height:.98;letter-spacing:-.04em;margin:16px 0 20px;max-width:12ch}
-.chapter h2{font-size:clamp(34px,4vw,64px);max-width:13ch}
-h1 em,.chapter h2 em{font-style:normal;background:linear-gradient(100deg,var(--v) 0%,#a8f4ff 50%,var(--v) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lede{font-size:clamp(17px,1.5vw,20px);color:#c4dbe5;max-width:44ch}
-.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
-.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-/* Poster-first hero. The worker scene pins only after the visitor starts it. */
-.hero{position:relative;background:#03090d}
-.stage{position:relative;isolation:isolate;background:#03090d}
-.stage>.wrap{width:100%;display:flex;flex-direction:column}
-.hero-art,#crawl-scene{position:absolute;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none}
-.hero-art{height:min(100%,100svh);overflow:hidden;background:#03090d}
-.hero-art picture,.hero-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:62% center}
-.hero-art::after{content:"";position:absolute;left:0;right:0;height:28%;top:0;transform:translateY(-114%);background:linear-gradient(180deg,transparent,rgba(150,252,255,.42),transparent);animation:hero-scan 4.2s linear infinite;pointer-events:none;mix-blend-mode:screen;will-change:transform}
-@keyframes hero-scan{to{transform:translateY(386%)}}
-#crawl-scene{height:min(100%,100svh);opacity:0;transition:opacity .6s ease}
-#crawl-scene.on{opacity:1}
-.hero-scrim{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#03090d 0%,#03090df5 9%,transparent 21%),linear-gradient(90deg,#03090d 0%,#03090df4 36%,#03090d55 65%,transparent 84%),linear-gradient(0deg,#03090d 0%,transparent 25%);height:min(100%,100svh)}
-.chapters{position:relative;flex:1}
-.chapter{max-width:580px;padding:10px 0 24px}
-.chapter:first-child{display:flex;flex-direction:column;min-height:max(480px,calc(100svh - 88px));padding-top:clamp(24px,8vh,72px);padding-bottom:28px}
-.hero-bar{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;position:relative;z-index:5;padding-top:22px}
-.chapter .note{display:table;padding:3px 8px;margin-left:-8px;border-radius:6px;background:#08161f;color:#c4dbe5}
-.chapter .eyebrow b{color:var(--ink);margin-right:10px}
-.chapter .btn.ghost,.stage nav .btn.ghost{background:#08161f;border-color:#3d6373}
-.hero-tools{position:static;display:flex;gap:8px;flex-wrap:wrap;margin:0}
-.hero-tools button,.stages a{min-height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #3d6373;border-radius:999px;background:#08161f;color:var(--ink);padding:7px 14px;text-decoration:none}
-.hero-tools button[aria-pressed=true],.stages a[aria-current=step]{background:var(--v);border-color:var(--v);color:#03161d}
-.stages{position:static;display:flex;gap:8px;flex-wrap:wrap;margin:0;padding:0;list-style:none;font:700 12px ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase}
-.hero.immersive{height:380vh}
-.hero.immersive .stage{position:sticky;top:0;height:100svh;min-height:540px}
-.hero.immersive .stage>.wrap{height:100%}
-.hero.immersive .chapters{flex:1;min-height:0}
-.hero.immersive .stage[data-ch] .chapter{display:none;min-height:0;flex-direction:column;align-items:flex-start;padding-top:clamp(12px,7vh,64px);padding-bottom:96px}
-.hero.immersive .stage[data-ch="0"] .chapter:nth-child(1),.hero.immersive .stage[data-ch="1"] .chapter:nth-child(2),.hero.immersive .stage[data-ch="2"] .chapter:nth-child(3),.hero.immersive .stage[data-ch="3"] .chapter:nth-child(4){display:flex}
-@media(max-height:920px){
-  .hero.immersive .chapter h1,.hero.immersive .chapter h2{font-size:clamp(32px,6vh,54px)}
-  .hero.immersive .chapter .lede{font-size:16px}
-  .hero.immersive .chapter .cta{margin-top:14px}
-  .hero.immersive .stage[data-ch] .chapter{padding-top:8px}
-}
-.hero.immersive .hero-bar{position:absolute;left:20px;right:20px;bottom:16px;z-index:6;margin:0;padding-top:0;max-width:1140px}
-.hero .chapter h2:focus{outline-offset:6px}
-@media(max-width:900px){
-  .hero-art img{object-position:50% 42%}
-  .hero-scrim{background:linear-gradient(180deg,#03090df5 0%,#03090df5 53%,#03090d70 73%,#03090d 100%)}
-  .chapter:first-child{padding-top:12px;min-height:max(520px,calc(100svh - 88px));padding-bottom:20px}
-  .hero.immersive .stage[data-ch] .chapter{padding-top:10px}
-  .stages{gap:4px;font-size:10px}
-  .stages a{padding-inline:9px;letter-spacing:.03em}
-  .hero.immersive .hero-tools{top:auto;right:auto;left:20px;bottom:62px}
-}
-@media(max-width:420px){
-  .logo{font-size:12.5px;letter-spacing:.02em;gap:6px}
-  nav[aria-label="Primary"]{gap:8px}
-}
-@media(max-height:680px){
-  .hero.immersive .stage[data-ch] .chapter{padding-top:0}
-  .hero.immersive .chapter h1,.hero.immersive .chapter h2{font-size:clamp(30px,4vw,46px)}
-  .hero.immersive .chapter .lede{font-size:16px}
-  .hero.immersive .chapter .cta{margin-top:12px}
-  .hero:not(.immersive) .stages{position:static}
-  .hero:not(.immersive) .hero-tools{position:static}
-}
-@media(prefers-reduced-motion:reduce){.hero-tools{display:none}.hero-art::after{animation:none;opacity:0}}
-
-/* stats */
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:36px 0 10px}
-.stat{padding:26px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(25,217,238,.12),rgba(8,22,31,.4) 60%)}
-.stat b{display:block;font-size:clamp(38px,5.4vw,60px);letter-spacing:-.04em;line-height:1;background:linear-gradient(100deg,#fff,#9fe9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.stat span{color:var(--mute);font-size:14px;display:block;margin-top:8px}
-/* real before/after demo */
-.diff{margin:26px 0 14px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,rgba(25,217,238,.06),rgba(8,22,31,.3));padding:14px;box-shadow:0 50px 90px -50px rgba(25,217,238,.55)}
-.diff-tabs{display:flex;gap:8px;flex-wrap:wrap;padding:2px 2px 14px}.diff-tabs button{min-height:44px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:#06131b;color:var(--mute);font:600 14px system-ui,sans-serif;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
-.diff-tabs button[aria-selected=true]{background:var(--v);border-color:var(--v);color:#03161d}.diff-tabs button:hover:not([aria-selected=true]){color:var(--ink)}
-.diff-body{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch}
-.diff-pane{min-width:0;border:1px solid var(--line);border-radius:14px;background:#030a0f;padding:14px}
-.diff-pane .ph{display:block;margin:0 0 10px;font:600 11px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}.diff-pane .ph b{color:var(--ink);letter-spacing:.06em}
-.diff-pane pre{margin:0;padding:0 0 14px;border:0;background:none;max-height:340px;overflow:auto;font:12.5px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-.diff-pane.raw pre{color:#6f8c99}.diff-pane.md{border-color:rgba(25,217,238,.45);box-shadow:inset 0 0 40px rgba(25,217,238,.07)}.diff-pane.md pre{color:#e3f8ff}
-.diff-meter{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 6px;min-width:120px;text-align:center}
-.diff-meter b{font-size:clamp(34px,4vw,52px);letter-spacing:-.04em;line-height:1;background:linear-gradient(100deg,var(--v),#a8f4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.diff-meter span{font:600 11px ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
-.diff-meter::before,.diff-meter::after{content:"";width:1px;height:60px;background:linear-gradient(transparent,var(--v),transparent);opacity:.6}
-.diff-src a{overflow-wrap:anywhere}.diff-src{margin:12px 4px 2px}.diff-table{margin-top:10px}
-@media (max-width:860px){.diff-body{grid-template-columns:1fr}.diff-meter{flex-direction:row;gap:12px;min-width:0;padding:4px 0}.diff-meter::before,.diff-meter::after{width:40px;height:1px}.diff-pane pre{max-height:230px}}
-/* cost calculator */
-.calc{margin:30px 0 8px;padding:26px;border:1px solid rgba(25,217,238,.4);border-radius:22px;background:radial-gradient(120% 140% at 0 0,rgba(25,217,238,.14),rgba(8,22,31,.4) 55%)}
-.calc-head h3{margin:0 0 4px;font-size:24px;letter-spacing:-.02em}.calc-head .note{margin:0}
-.calc-controls{margin:20px 0 18px}.calc-controls label{display:flex;justify-content:space-between;align-items:baseline;font-weight:650}.calc-controls output{font:800 26px system-ui,sans-serif;letter-spacing:-.02em;color:var(--ink)}
-.calc input[type=range]{width:100%;margin:12px 0 16px;accent-color:#19d9ee;height:28px}
-.seg{display:inline-flex;padding:4px;border:1px solid var(--line);border-radius:999px;background:#04111a;flex-wrap:wrap}.seg button{padding:8px 15px;border:0;border-radius:999px;background:none;color:var(--mute);font:600 14px system-ui,sans-serif;cursor:pointer}
-.seg label{display:inline-flex;align-items:center;min-height:44px;gap:.5rem;padding:4px 12px;border-radius:999px;cursor:pointer}.seg label:has(:checked){background:#12303d;color:var(--ink)}.seg input{accent-color:var(--v)}.seg legend{padding:0 6px}.calc input[type=number]{max-width:9em;min-height:44px;width:100%;font:inherit;padding:6px 10px;border:1px solid #3d6373;border-radius:8px;background:#04111a;color:var(--ink)}[hidden]{display:none!important}
-.calc-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.calc-card{display:flex;flex-direction:column;gap:4px;padding:18px 20px;border-radius:16px;border:1px solid var(--line);background:#050f16}
-.calc-card span{font:600 12px ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}.calc-card b{font-size:clamp(34px,4.4vw,52px);letter-spacing:-.04em;line-height:1.05}.calc-card small{color:var(--mute);font-size:14px}
-.calc-card.us{border-color:rgba(25,217,238,.6);box-shadow:0 26px 60px -36px rgba(25,217,238,.9)}.calc-card.us b{color:var(--v)}
-.calc-verdict{margin:16px 2px 6px;font-size:19px;font-weight:700;color:#d7f75d;min-height:1.5em}
-@media (max-width:640px){.calc{padding:20px}.calc-row{grid-template-columns:1fr}}
-.connect{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:26px 0 16px}.connect a{display:flex;align-items:center;gap:13px;padding:15px 16px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(160deg,#0c2230,#07141c);color:var(--ink);text-decoration:none;transition:transform .25s cubic-bezier(.2,.7,.2,1),border-color .25s,box-shadow .25s}.connect a:hover,.connect a:focus-visible{transform:translateY(-3px);border-color:rgba(25,217,238,.7);box-shadow:0 24px 54px -32px rgba(25,217,238,.9)}.connect i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;border:1px solid rgba(25,217,238,.5);background:#04121a;color:var(--v);font:800 13px ui-monospace,Consolas,monospace;font-style:normal;box-shadow:inset 0 0 16px rgba(25,217,238,.22)}.connect b{font-size:16px;letter-spacing:-.01em}@media (max-width:860px){.connect{grid-template-columns:repeat(2,1fr)}}
-section{padding:72px 0 8px}
-h2{font-size:clamp(30px,5vw,54px);letter-spacing:-.035em;line-height:1.02;margin:12px 0 20px;max-width:20ch}
-/* code */
-pre{background:#040b10;border:1px solid var(--line);border-radius:16px;padding:22px;overflow:auto;max-width:100%;font:14.5px/1.65 ui-monospace,Consolas,monospace;color:#d6edf5}
-pre .c{color:#6b8d9a}pre .k{color:var(--p)}pre .s{color:var(--o)}
-/* bento */
-.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
-.cell{position:relative;grid-column:span 2;border:1px solid var(--line);border-radius:18px;padding:24px;background:var(--card);overflow:hidden;--x:50%;--y:0%}
-.cell::before{content:"";position:absolute;inset:0;background:radial-gradient(260px circle at var(--x) var(--y),rgba(25,217,238,.28),transparent 70%);opacity:0;transition:opacity .25s}
-.cell:hover::before{opacity:1}.cell>*{position:relative}
-.cell.w{grid-column:span 3}
-.cell h3{margin:0 0 8px;font-size:19px;letter-spacing:-.01em}.cell p{margin:0;color:var(--mute);font-size:15.5px}
-.cell .n{font:600 12px ui-monospace,Consolas,monospace;color:var(--p);margin-bottom:14px;display:block}
-@media (max-width:860px){.cell,.cell.w{grid-column:span 6}}
-/* bars */
-.bars{display:grid;gap:22px;margin-top:10px}
-.row .lab{display:flex;justify-content:space-between;font-size:15px;margin-bottom:8px}.row .lab span{color:var(--mute)}
-.track{height:14px;border-radius:99px;background:#0f2530;overflow:hidden;margin-bottom:6px}
-.fill{height:100%;width:var(--w);border-radius:99px}
-.fill.old{background:#3d5a66}.fill.new{background:linear-gradient(90deg,var(--v),var(--p))}
-
-.note{color:var(--mute);font-size:14px;max-width:72ch}
-.tablewrap{overflow-x:auto;max-width:100%;border:1px solid var(--line);border-radius:16px;margin-top:18px;-webkit-overflow-scrolling:touch}
-table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px}
-th,td{padding:13px 18px;text-align:left;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600;background:var(--card)}
-tr:last-child td{border-bottom:0}td.win{color:var(--p);font-weight:700}
-/* pricing */
-.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:12px}
-.plan{border:1px solid var(--line);border-radius:20px;padding:26px;background:var(--card);display:flex;flex-direction:column}
-.plan.hot{background:linear-gradient(170deg,rgba(25,217,238,.3),rgba(56,169,255,.12) 70%,var(--card));border-color:rgba(56,169,255,.5);box-shadow:0 30px 60px -30px rgba(56,169,255,.5)}
-.plan h3{margin:0;font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
-.plan .pr{font-size:46px;font-weight:800;letter-spacing:-.04em;margin:10px 0 2px}.plan .pr small{font-size:15px;color:var(--mute);font-weight:500;letter-spacing:0}
-.plan ul{list-style:none;margin:16px 0 0;padding:0;color:var(--mute);font-size:15px;display:grid;gap:8px}
-.plan li::before{content:"→ ";color:var(--p)}
-.plan .per{margin-top:auto;padding-top:18px;font:600 13px ui-monospace,Consolas,monospace;color:var(--o)}
-.versus{margin-top:22px;border:1px dashed var(--line);border-radius:16px;padding:16px 20px;color:var(--mute);font-size:15px}
-.versus b{color:var(--ink)}
-.honest{border-left:3px solid var(--o);padding:6px 0 6px 20px;color:var(--mute);max-width:78ch}
-footer{margin-top:80px;padding:40px 0 64px;color:var(--mute);font-size:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
-@media (prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none}.js .fill{width:var(--w)}}
-
-
-.wrap{position:relative;z-index:4}
-.marquee{overflow:hidden;border-block:1px solid var(--line);padding:16px 0}
-.marquee .tr{display:flex;justify-content:center;flex-wrap:wrap;gap:12px 24px;font:600 13px ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
-.marquee .tr span::before{content:"◆";color:var(--p);margin-right:8px}
-.plan.hot{position:relative}
-.stat:hover{border-color:rgba(25,217,238,.55)}
-.btn:hover,.btn:focus-visible{transform:none}
-button{font:inherit;cursor:pointer}.plan .btn{margin-top:22px;text-align:center;justify-content:center}.btn:disabled{opacity:.65;cursor:wait}.checkout-feedback{color:#d7f75d;font-size:15px}.checkout-feedback:empty{display:none}details{border-bottom:1px solid var(--line);padding:5px 0;max-width:850px}summary{cursor:pointer;font-size:19px;font-weight:600;min-height:44px;padding:8px 0}details p{color:var(--mute);max-width:70ch}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #d7f75d;outline-offset:5px}
-
-/* Primary navigation disclosure stays usable before scripts run. */
-nav[aria-label="Primary"]{position:relative;z-index:5;gap:12px}
-nav[aria-label="Primary"]>a:first-child{min-height:44px;display:flex;align-items:center}
-nav[aria-label="Primary"]>a:first-child i{flex:none}
-.mobile-nav{display:none}
-.mobile-nav summary{display:list-item;min-height:44px;white-space:nowrap;cursor:pointer;padding:9px 13px;font-size:15px;border:1px solid #3d6373;border-radius:9px;color:#f2fbff;background:#06131b}
-.mobile-nav-links{position:absolute;z-index:1;right:0;top:calc(100% - 12px);min-width:190px;max-width:calc(100vw - 40px);padding:6px;border:1px solid #3d6373;border-radius:12px;background:#06131b;box-shadow:0 12px 30px #0008}
-.mobile-nav-links a{display:flex;align-items:center;min-height:44px;padding:8px 12px;color:#f2fbff;text-decoration:none;border-radius:6px}
-.mobile-nav-links a:hover{background:#12303d}
-@media(max-width:900px){
-  nav[aria-label="Primary"]>.desktop-nav{display:none}
-  .mobile-nav{display:block;flex:none;margin:0;padding:0;border:0}
-}
-
-.sample{max-width:none}.sample summary{padding-inline:8px}
-.pan-cue{display:none;font-size:13px;color:var(--mute);margin:12px 0 3px}
-@media(max-width:590px){.pan-cue{display:block}}
-
-.afl-network-footer{background:#252525;color:#f5f4f1;max-width:100%;overflow-x:clip}
-.afl-network-footer [data-afl-part="social"]{display:flex;flex-wrap:wrap;max-width:100%;min-width:0}
-.afl-network-footer [data-afl-part="directory"]{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.afl-network-footer [data-afl-part="resources"]{flex-wrap:wrap}
-@media(max-width:820px){.afl-network-footer [data-afl-part="directory"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:480px){.afl-network-footer [data-afl-part="directory"]{grid-template-columns:minmax(0,1fr)}}
-.pulse-preview{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 18px;padding:14px 18px;margin:0 0 28px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
-.pulse-preview h2{font-size:18px;margin:0}
-.pulse-preview a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)}
-.pkg{grid-template-columns:repeat(3,1fr)}.pkg a{flex-wrap:wrap;align-items:flex-start}.pkg span{flex-basis:100%;font-size:14px;line-height:1.55;opacity:.8}@media(max-width:820px){.pkg{grid-template-columns:1fr}}.tryform{display:flex;gap:10px;margin:18px 0}.tryform input{flex:1;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:#04121a;color:var(--ink);font-size:16px}.tryform button{padding:14px 22px;border-radius:12px;border:0;background:#19d9ee;color:#04121a;font-weight:700;cursor:pointer}@media(max-width:600px){.tryform{flex-direction:column}}</style>
-<link rel="service-desc" type="application/vnd.oai.openapi+json" href="/openapi.json"><link rel="stylesheet" href="/network-footer.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/network-footer.css"></noscript>
-<script src="/navigation.js" defer></script>
+<title>Apex Flow Web Scraper: web scraper API and MCP with a receipt on every read</title>
+<meta name="description" content="Read public web pages, PDFs and Word files as clean Markdown with a source receipt on every reply. Keyless MCP, Firecrawl-compatible API, failed pages free. 1,000 free credits, then $5 once or from $49 a month.">
+<link rel="canonical" href="https://webscraper.apexflowlabs.com/">
+<meta name="theme-color" content="#050a0f">
+<meta property="og:title" content="Apex Flow Web Scraper: web scraper API and MCP with a receipt on every read"><meta property="og:description" content="Read public web pages, PDFs and Word files as clean Markdown with a source receipt on every reply. Keyless MCP, Firecrawl-compatible API, failed pages free. 1,000 free credits, then $5 once or from $49 a month.">
+<meta property="og:url" content="https://webscraper.apexflowlabs.com/"><meta property="og:type" content="website">
+<meta property="og:image" content="https://webscraper.apexflowlabs.com/assets/og-home-2026-12-11.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Apex Flow Web Scraper: a raw web page turned into clean Markdown with a printed source receipt">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Apex Flow Web Scraper: web scraper API and MCP with a receipt on every read"><meta name="twitter:description" content="Read public web pages, PDFs and Word files as clean Markdown with a source receipt on every reply. Keyless MCP, Firecrawl-compatible API, failed pages free. 1,000 free credits, then $5 once or from $49 a month.">
+<meta name="twitter:image" content="https://webscraper.apexflowlabs.com/assets/og-home-2026-12-11.jpg">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<meta property="og:title" content="Apex Flow Web Scraper — web scraper API, URL to clean Markdown">
-<meta property="og:description" content="Apex Flow Web Scraper turns public web pages, PDF or DOCX into clean Markdown for AI and data teams. A hosted API from $49/month, a free 1,000-credit trial, and a self-hosted edition you can run yourself.">
-<meta property="og:url" content="https://webscraper.apexflowlabs.com/">
-<meta property="og:type" content="website">
-<meta property="og:image" content="https://webscraper.apexflowlabs.com/assets/og-scraper-2026-11-22.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Crawler robots walking across a web page and filling a structured dataset">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Apex Flow Web Scraper — web scraper API, URL to clean Markdown">
-<meta name="twitter:description" content="Apex Flow Web Scraper turns public web pages, PDF or DOCX into clean Markdown for AI and data teams. A hosted API from $49/month, a free 1,000-credit trial, and a self-hosted edition you can run yourself.">
-<meta name="twitter:image" content="https://webscraper.apexflowlabs.com/assets/og-scraper-2026-11-22.jpg">
-<meta name="twitter:image:alt" content="Crawler robots walking across a web page and filling a structured dataset">
-<link rel="alternate" type="text/markdown" href="/index.md"><script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://webscraper.apexflowlabs.com/#org","name":"Apex Flow Labs","url":"https://apexflowlabs.com","logo":"https://webscraper.apexflowlabs.com/assets/favicon.svg","sameAs":["https://github.com/Apexflowlabsllc","https://registry.modelcontextprotocol.io/v0/servers?search=io.github.Apexflowlabsllc/apex-flow-web-scraper"]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://webscraper.apexflowlabs.com/#app","name":"Apex Flow Web Scraper","alternateName":["Apex Scraper","Apex Flow Scraper"],"url":"https://webscraper.apexflowlabs.com/","applicationCategory":"DeveloperApplication","applicationSubCategory":"Web scraping API","operatingSystem":"Any (hosted API); Windows, macOS, Linux (self-hosted)","description":"Web scraping API and MCP server for AI agents. Turns public web pages, PDFs and DOCX files into clean Markdown, crawls and maps sites, tracks changes with diffs and fits pages into a token budget. Failed pages are free; no automatic overage.","featureList":["URL to Markdown","JavaScript rendering","Batch scrape","Site crawl","Site map","Change tracking with diffs","Token-budget reads","Internet Archive fallback","CSS field extraction","JSON Schema extraction","Hosted MCP server","OpenAPI 3.1"],"publisher":{"@id":"https://webscraper.apexflowlabs.com/#org"},"offers":[{"@type":"Offer","name":"Free trial","price":"0","priceCurrency":"USD","description":"1,000 credits, no card"},{"@type":"Offer","name":"Project Pass","price":"5","priceCurrency":"USD","description":"10,000 credits, one time, valid 30 days"},{"@type":"Offer","name":"Starter","price":"49","priceCurrency":"USD","priceSpecification":{"@type":"UnitPriceSpecification","price":"49","priceCurrency":"USD","billingDuration":"P1M"},"description":"100,000 credits per month"},{"@type":"Offer","name":"Growth","price":"199","priceCurrency":"USD","description":"500,000 credits per month"},{"@type":"Offer","name":"Scale","price":"359","priceCurrency":"USD","description":"1,000,000 credits per month"}],"softwareHelp":{"@type":"CreativeWork","url":"https://webscraper.apexflowlabs.com/docs.html"}}</script><style>.hero-switch{margin:14px 0 4px;padding:10px 14px;max-width:34rem;font-size:.85rem;line-height:1.6;border-radius:10px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.12);overflow-x:auto}.hero-switch .del{color:#ff8a8a}.hero-switch .add{color:#7dffb0}</style></head>
+<link rel="alternate" type="text/markdown" href="/index.md">
+<link rel="service-desc" type="application/vnd.oai.openapi+json" href="/openapi.json">
+<script>document.documentElement.className="js-on";</script>
+<style>:root{--ink:#050a0f;--ink2:#08121a;--panel:#0c1822;--panel2:#10202c;--line:#1b303d;--line2:#27465a;--text:#eef7fa;--mute:#9db4bf;--cy:#19d9ee;--bl:#4aa9ff;--lime:#d7f75d;--paper:#f2eee2;--paper2:#e4dfcf;--pink:#121a20;--r:16px;--s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:72px;--s7:112px;--mono:ui-monospace,"Cascadia Code","SF Mono",Consolas,"Liberation Mono",monospace;--sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--serif:ui-serif,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ink);color:var(--text);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+img,svg{max-width:100%}
+a{color:var(--cy);text-underline-offset:3px}a:hover{color:#fff}
+:focus-visible{outline:3px solid var(--lime);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--lime);color:#06120a;padding:12px 18px;border-radius:10px;font-weight:700;text-decoration:none}.skip:focus{top:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1200px;margin:0 auto;padding:0 clamp(20px,4vw,40px)}
+/* header */
+.top{position:sticky;top:0;z-index:50;background:rgba(5,10,15,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.12em;font-size:14px;color:var(--text);text-decoration:none;min-height:44px}
+.logo i{width:26px;height:26px;border-radius:7px;background:conic-gradient(from 200deg,#19d9ee,#4aa9ff,#d7f75d,#19d9ee);display:block;flex:none}
+.nav{display:flex;align-items:center;gap:4px}
+.nav a{color:var(--mute);text-decoration:none;font-size:15px;font-weight:600;padding:10px 12px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center}
+.nav a:hover{color:#fff;background:var(--panel)}
+.nav a.btn,.nav a.btn:hover{color:#02161a}.nav a.btn:hover{background:linear-gradient(135deg,var(--cy),var(--bl))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 24px;border-radius:999px;border:1px solid transparent;font:700 16px/1 var(--sans);text-decoration:none;cursor:pointer;color:#02161a;background:linear-gradient(135deg,var(--cy),var(--bl));transition:transform .18s ease,box-shadow .18s ease}
+.btn:hover{color:#02161a;transform:translateY(-2px);box-shadow:0 10px 30px -8px rgba(25,217,238,.55)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.ghost{background:transparent;color:var(--text);border-color:var(--line2)}.btn.ghost:hover{color:#fff;background:var(--panel);box-shadow:none}
+.btn.lime{background:var(--lime);color:#0b1403}.btn.lime:hover{color:#0b1403;box-shadow:0 10px 30px -8px rgba(215,247,93,.5)}
+.btn[disabled]{opacity:.6;cursor:progress;transform:none}
+.menu{display:none}
+.menu summary{list-style:none;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border:1px solid var(--line2);border-radius:999px;font-weight:700}
+.menu summary::-webkit-details-marker{display:none}
+.menu[open] summary{background:var(--panel)}
+.menu .mlinks{position:absolute;left:0;right:0;top:64px;background:var(--ink2);border-bottom:1px solid var(--line);padding:12px clamp(20px,4vw,40px) 20px;display:grid;gap:2px}
+.menu .mlinks a{color:var(--text);text-decoration:none;font-weight:600;padding:12px 4px;min-height:48px;display:flex;align-items:center;border-bottom:1px solid var(--line)}
+@media (max-width:900px){.nav{display:none}.menu{display:block}}
+/* type */
+.eyebrow{font:700 12px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--cy);margin:0 0 16px}
+h1,h2,h3{margin:0;line-height:1.05;letter-spacing:-.03em}
+h1{font:800 clamp(2.5rem,5.2vw,4.5rem)/1 var(--sans);letter-spacing:-.045em}
+h1 em,h2 em{font:italic 500 1em/1 var(--serif);letter-spacing:-.02em;background:linear-gradient(100deg,var(--cy),var(--lime));-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.06em}
+h2{font:800 clamp(2rem,4.2vw,3.2rem)/1.04 var(--sans)}
+h3{font:700 1.25rem/1.2 var(--sans);letter-spacing:-.01em}
+.lede{font-size:clamp(1.05rem,1.5vw,1.2rem);color:var(--mute);max-width:62ch;margin:20px 0 0}
+.note{font-size:14px;color:var(--mute);line-height:1.55}
+.mono{font-family:var(--mono)}
+section{padding:var(--s7) 0 0}
+.sec-head{max-width:820px;margin-bottom:var(--s5)}
+/* hero */
+.hero{padding:clamp(40px,7vw,88px) 0 0;position:relative}
+.hero::before{content:"";position:absolute;inset:-64px 0 auto 0;height:720px;z-index:-1;background:radial-gradient(60% 70% at 82% 10%,rgba(25,217,238,.22),transparent 70%),radial-gradient(40% 50% at 8% 40%,rgba(74,169,255,.12),transparent 70%),linear-gradient(rgba(27,48,61,.35) 1px,transparent 1px) 0 0/56px 56px,linear-gradient(90deg,rgba(27,48,61,.35) 1px,transparent 1px) 0 0/56px 56px;-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:clamp(28px,5vw,64px);align-items:start}
+.three{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:12px;max-width:600px}
+.three li{display:grid;grid-template-columns:36px 1fr;gap:14px;align-items:start;color:var(--text);font-size:17px}
+.three b{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--panel2);border:1px solid var(--line2);color:var(--lime);font:700 14px var(--mono)}
+.try{margin:32px 0 0;max-width:600px}
+.try label{display:block;font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.try .row{display:flex;gap:10px}
+.try input{flex:1;min-width:0;min-height:52px;padding:0 18px;border-radius:999px;border:1px solid var(--line2);background:var(--ink2);color:var(--text);font:500 16px var(--mono)}
+.try input:focus-visible{outline-offset:2px}
+.try .note{margin:10px 0 0}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+#trystatus{min-height:22px}
+/* scene */
+.scene{position:relative;min-height:560px}
+.pane{position:relative;border:1px solid var(--line2);border-radius:var(--r);background:linear-gradient(180deg,var(--panel),var(--ink2));overflow:hidden}
+.pane .ph{margin:0;font:700 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+.pane .ph span{color:var(--lime)}
+.pane pre{margin:0;padding:16px;font:13px/1.7 var(--mono);color:#7d95a2;white-space:pre-wrap;word-break:break-all;overflow:hidden}
+.pane.raw{width:calc(100% - 34px)}
+.pane.raw pre b{color:#ff9d8a;font-weight:500}.pane.raw pre i{color:#6db8ff;font-style:normal}
+.pane.raw::after{content:"";position:absolute;left:0;right:0;height:56px;top:0;background:linear-gradient(180deg,transparent,rgba(25,217,238,.28),transparent);border-bottom:1px solid var(--cy);animation:scan 4.8s cubic-bezier(.6,0,.4,1) infinite}
+@keyframes scan{0%{transform:translateY(-60px);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translateY(320px);opacity:0}}
+.pane.clean{margin:0 0 0 34px;width:calc(100% - 34px);border-color:rgba(25,217,238,.5);box-shadow:0 30px 70px -30px rgba(25,217,238,.35)}
+.pane.clean pre{color:var(--text);font-size:15px;white-space:pre-wrap;word-break:normal}
+.flow{display:block;margin:10px 0 10px 18px;color:var(--lime);font:700 12px var(--mono);letter-spacing:.14em}
+/* receipt */
+.receipt{position:relative;margin:-10px 0 0 6%;width:88%;background:var(--paper);color:var(--pink);border-radius:8px 8px 0 0;padding:22px 22px 30px;font:13px/1.65 var(--mono);box-shadow:0 30px 60px -20px rgba(0,0,0,.7);transform:rotate(-1.4deg);transform-origin:50% 0;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%}
+.receipt::before{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(0deg,rgba(0,0,0,.025) 0 1px,transparent 1px 4px);pointer-events:none}
+.receipt .ph{margin:0 0 10px;font:800 12px var(--mono);letter-spacing:.2em;text-transform:uppercase;display:flex;justify-content:space-between;border-bottom:2px dashed #b9b3a0;padding-bottom:10px;color:var(--pink)}
+.receipt dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 14px}
+.receipt dt{color:#5b655f}
+.receipt dd{margin:0;text-align:right;word-break:break-all;color:var(--pink)}
+.receipt .stamp{display:table;margin:14px 0 0 auto;border:3px solid #1f6b2a;color:#1f6b2a;border-radius:8px;padding:2px 10px;font:800 13px var(--mono);letter-spacing:.14em;transform:rotate(-4deg);opacity:.92}
+.receipt.fresh{animation:print .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes print{from{transform:translateY(-40px) rotate(-3deg);opacity:.2}to{transform:rotate(-1.4deg);opacity:1}}
+.receipt .src{margin:12px 0 0;font-size:11px;color:#6a7068}
+@media (max-width:1000px){.hero-grid{grid-template-columns:minmax(0,1fr)}.scene{min-height:0}.pane.raw::after{animation:none;display:none}}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:var(--s6)}
+.stats div{background:var(--ink2);padding:24px 22px}
+.stats b{display:block;font:800 clamp(1.9rem,3.2vw,2.9rem)/1 var(--sans);letter-spacing:-.04em;color:#fff}
+.stats b small{font:700 .42em var(--mono);color:var(--lime);letter-spacing:.04em;margin-left:4px}
+.stats span{display:block;margin-top:8px;color:var(--mute);font-size:14px;line-height:1.4}
+.stats-note{margin:14px 2px 0}
+@media (max-width:800px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* packages */
+.pk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.card{background:linear-gradient(180deg,var(--panel),var(--ink2));border:1px solid var(--line);border-radius:var(--r);padding:28px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.card .tag{font:700 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--cy)}
+.card .big{font:800 clamp(2.2rem,3.4vw,3rem)/1 var(--sans);letter-spacing:-.04em;color:#fff}
+.card .big small{font:600 .34em var(--sans);color:var(--mute);letter-spacing:0;display:block;margin-top:6px}
+.kv{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:15px}
+.kv li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding-bottom:8px;min-width:0}
+.kv li span:first-child{color:var(--mute);min-width:0}.kv li span:last-child{font:700 15px var(--mono);color:var(--text);text-align:right}
+.code{font:13px/1.6 var(--mono);background:#030609;border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:#b8d4de;overflow-x:auto;margin:0;white-space:pre}
+.code .c{color:#8aa5b3}.code .s{color:var(--lime)}.code .k{color:var(--cy)}
+.card .code{margin-top:auto;white-space:pre-wrap;word-break:break-word}
+.cmp .card .src{margin-top:auto}
+.kv li span:last-child{min-width:0}
+.more{margin-top:24px;display:flex;flex-wrap:wrap;gap:10px}
+.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line2);border-radius:999px;color:var(--text);text-decoration:none;font-weight:600;font-size:15px;background:var(--panel)}
+.chip:hover{border-color:var(--cy);color:#fff}
+@media (max-width:960px){.pk{grid-template-columns:minmax(0,1fr)}}
+/* compare */
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.cmp .card h3{display:flex;align-items:center;gap:10px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}.dot.us{background:var(--lime)}.dot.fc{background:var(--bl)}
+.cmp ul{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.cmp li{font-size:15.5px;line-height:1.55;padding-left:18px;position:relative}
+.cmp li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:2px;background:var(--line2)}
+.cmp li b{color:#fff}
+.src{font:12px/1.5 var(--mono);color:var(--mute)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);margin-top:20px}
+.tablewrap:focus-visible{outline-offset:2px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:15px}
+caption{text-align:left;padding:16px 18px;font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);caption-side:top}
+th,td{text-align:left;padding:14px 18px;border-top:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:#fff;background:var(--ink2)}
+td.w{color:var(--lime);font-weight:700}td.l{color:var(--bl);font-weight:700}
+.bars{display:grid;gap:10px;margin-top:20px}
+.bar{display:grid;grid-template-columns:92px 1fr 64px;gap:12px;align-items:center;font:13px var(--mono);color:var(--mute)}
+.bar i{display:block;height:12px;border-radius:99px;background:var(--panel2);overflow:hidden}
+.bar i s{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cy),var(--lime));text-decoration:none;transform-origin:left}
+.bar.low i s{background:linear-gradient(90deg,var(--bl),var(--cy))}
+.bar em{font-style:normal;color:var(--text);text-align:right}
+@media (max-width:900px){.cmp{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:78px 1fr 52px}}
+.method{margin-top:20px;border:1px dashed var(--line2);border-radius:var(--r);padding:20px 22px}
+/* pricing */
+.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.plan{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:26px 22px;display:flex;flex-direction:column;gap:14px;position:relative}
+.plan.hot{border-color:var(--cy);background:linear-gradient(180deg,#0e2430,var(--panel))}
+.plan h3{font-size:1.1rem}
+.pr{font:800 2.6rem/1 var(--sans);letter-spacing:-.04em}.pr small{font:600 1rem var(--sans);color:var(--mute);letter-spacing:0}
+.plan ul{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:15px;color:var(--mute)}
+.plan li{padding-left:22px;position:relative}.plan li::before{content:"";position:absolute;left:0;top:.5em;width:12px;height:7px;border-left:2px solid var(--lime);border-bottom:2px solid var(--lime);transform:rotate(-45deg) scale(.8)}
+.plan .per{font:12px var(--mono);color:var(--mute);margin-top:auto}
+.pass{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;margin-top:16px;border:1px solid var(--line2);border-radius:var(--r);padding:22px 26px;background:var(--panel)}
+.pass h3{font-size:1.15rem}
+.fb{min-height:22px;margin:12px 0 0;color:var(--lime);font-size:14px}
+@media (max-width:1080px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.plans{grid-template-columns:minmax(0,1fr)}}
+/* tabs */
+.tabs [role=tablist]{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tabs [role=tab]{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--text);font:700 14px var(--mono);cursor:pointer}
+.tabs [role=tab][aria-selected=true]{background:var(--cy);color:#02161a;border-color:var(--cy)}
+.tabs [role=tabpanel]{margin-bottom:16px}
+.tabs [role=tabpanel][hidden]{display:none}
+.js-off .tabs [role=tabpanel][hidden]{display:block}
+.tabs .code{font-size:13.5px}
+.tabs h3.tp{font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.js-on .tabs h3.tp{display:none}
+.docs-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+/* channels */
+.ch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.ch .card{padding:22px;gap:10px}
+.ch .card h3{font-size:1.05rem}
+.ch .card p{margin:0;font-size:14.5px;color:var(--mute)}
+.badge{display:inline-flex;font:700 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:99px;width:fit-content}
+.badge.live{background:rgba(215,247,93,.14);color:var(--lime);border:1px solid rgba(215,247,93,.4)}
+.badge.soon{background:rgba(74,169,255,.12);color:var(--bl);border:1px solid rgba(74,169,255,.4)}
+@media (max-width:1000px){.ch{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.ch{grid-template-columns:minmax(0,1fr)}}
+/* roadmap */
+.road{border:1px dashed var(--bl);border-radius:calc(var(--r) + 6px);padding:clamp(22px,4vw,44px);background:repeating-linear-gradient(135deg,rgba(74,169,255,.045) 0 12px,transparent 12px 24px)}
+.road .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px}
+.road .item{background:var(--ink2);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.road .item h3{font-size:1.02rem;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.road .item p{margin:8px 0 0;font-size:14.5px;color:var(--mute)}
+@media (max-width:960px){.road .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}@media (max-width:600px){.road .grid{grid-template-columns:minmax(0,1fr)}}
+/* trust */
+.trust{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:20px;align-items:start}
+.trust ul{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.trust li{padding-left:28px;position:relative}
+.trust li::before{content:"";position:absolute;left:0;top:.35em;width:16px;height:16px;border-radius:5px;border:2px solid var(--lime)}
+.trust li b{color:#fff}
+@media (max-width:900px){.trust{grid-template-columns:minmax(0,1fr)}}
+/* faq */
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;padding:20px 40px 20px 0;font:700 1.08rem/1.35 var(--sans);position:relative;min-height:56px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:6px;top:16px;font:400 1.8rem/1 var(--mono);color:var(--cy)}
+.faq details[open] summary::after{content:"\2212"}
+.faq details p{margin:0 0 22px;color:var(--mute);max-width:72ch}
+.faq{max-width:900px}
+/* support */
+.support{display:flex;flex-wrap:wrap;gap:24px 40px;justify-content:space-between;align-items:center;border:1px solid var(--line2);border-radius:calc(var(--r) + 6px);padding:clamp(24px,4vw,44px);background:linear-gradient(120deg,#0d2230,var(--panel) 60%)}
+.support h2{font-size:clamp(1.6rem,3vw,2.3rem)}
+/* foot */
+.foot{margin-top:var(--s7);border-top:1px solid var(--line);padding:32px 0 40px;font-size:14px;color:var(--mute)}
+.foot .links{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:12px}
+.foot .links a{color:var(--mute);text-decoration:none;padding:12px 8px;min-height:44px;display:inline-flex;align-items:center}
+.foot .links a:hover{color:#fff;text-decoration:underline}
+.pulse-preview{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 18px;margin-top:16px}
+.pulse-preview h2{font:700 15px var(--sans);letter-spacing:0}
+.pulse-preview a{display:inline-flex;align-items:center;min-height:44px}
+.rv{opacity:1}
+@media (max-width:560px){.try .row{flex-direction:column}.try .btn{width:100%}.btn{width:auto}.hero-cta .btn{flex:1 1 auto}.receipt{margin-left:0;width:100%}.pane.raw,.pane.clean{width:100%;margin-left:0}.flow{margin-left:8px}}
+
+@media (max-width:640px){
+ table{min-width:0}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ table,tbody,tr,th,td{display:block}
+ tr{border-top:1px solid var(--line);padding:10px 0}tr:first-child{border-top:0}
+ th[scope=row]{background:none;border:0;padding:8px 18px 2px;font-size:16px}
+ td{border:0;padding:4px 18px;display:flex;justify-content:space-between;gap:12px}
+ td::before{content:attr(data-l);color:var(--mute);font-weight:400}
+}
+
+.card>a:last-child,.pk .card a{display:inline-flex;align-items:center;min-height:44px}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://webscraper.apexflowlabs.com/#org","name":"Apex Flow Web Scraper","url":"https://webscraper.apexflowlabs.com/","logo":"https://webscraper.apexflowlabs.com/assets/favicon.svg","parentOrganization":{"@type":"Organization","@id":"https://www.apexflowlabs.com/#organization","name":"Apex Flow Labs","url":"https://www.apexflowlabs.com"},"email":"apexflowlabs@gmail.com","sameAs":["https://github.com/Apexflowlabsllc","https://registry.modelcontextprotocol.io/v0/servers?search=io.github.Apexflowlabsllc/apex-flow-web-scraper","https://www.youtube.com/@ApexFlowWebScraper","https://www.facebook.com/1479346898593125","https://www.instagram.com/apexflow.webscraper/","https://www.npmjs.com/package/apex-flow-web-scraper","https://pypi.org/project/apex-flow-web-scraper/"]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://webscraper.apexflowlabs.com/#site","url":"https://webscraper.apexflowlabs.com/","name":"Apex Flow Web Scraper","publisher":{"@id":"https://webscraper.apexflowlabs.com/#org"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://webscraper.apexflowlabs.com/#page","url":"https://webscraper.apexflowlabs.com/","name":"Apex Flow Web Scraper: read the public web, keep the receipt","dateModified":"2026-12-11","isPartOf":{"@id":"https://webscraper.apexflowlabs.com/#site"},"about":{"@id":"https://webscraper.apexflowlabs.com/#app"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://webscraper.apexflowlabs.com/#app","name":"Apex Flow Web Scraper","alternateName":["Apex Scraper","Apex Flow Scraper"],"url":"https://webscraper.apexflowlabs.com/","applicationCategory":"DeveloperApplication","applicationSubCategory":"Web scraping API","operatingSystem":"Any (hosted API)","softwareVersion":"0.13.2","description":"Web scraping API and MCP server for AI agents. Reads public web pages, PDFs and Word files into clean Markdown with a source receipt on every reply. Failed pages are free and there is no automatic overage.","featureList":["URL to Markdown with a source receipt","Keyless plain-page reads and keyless MCP","JavaScript rendering with a key","Batch scrape","Site crawl and map","Change tracking with diffs","Token-budget reads","Labelled Internet Archive fallback","CSS field extraction","Data packages: housing, rent, pay, jobs, mortgage rates, NPR","Firecrawl-compatible /v2 API","OpenAPI 3.1"],"publisher":{"@id":"https://webscraper.apexflowlabs.com/#org"},"offers":[{"@type":"Offer","name":"Free trial","price":"0","priceCurrency":"USD","description":"1,000 credits, one time, no card"},{"@type":"Offer","name":"Project Pass","price":"5","priceCurrency":"USD","description":"10,000 credits, one time, valid 30 days"},{"@type":"Offer","name":"Starter","price":"49","priceCurrency":"USD","priceSpecification":{"@type":"UnitPriceSpecification","price":"49","priceCurrency":"USD","billingDuration":"P1M"},"description":"100,000 credits a month"},{"@type":"Offer","name":"Growth","price":"199","priceCurrency":"USD","priceSpecification":{"@type":"UnitPriceSpecification","price":"199","priceCurrency":"USD","billingDuration":"P1M"},"description":"500,000 credits a month"},{"@type":"Offer","name":"Scale","price":"359","priceCurrency":"USD","priceSpecification":{"@type":"UnitPriceSpecification","price":"359","priceCurrency":"USD","billingDuration":"P1M"},"description":"1,000,000 credits a month"}],"softwareHelp":{"@type":"CreativeWork","url":"https://webscraper.apexflowlabs.com/docs.html"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is Apex Flow Web Scraper?","acceptedAnswer":{"@type":"Answer","text":"A hosted API and MCP server that turns public web pages, PDFs and Word files into clean Markdown for developers and AI agents. It reads one page, a batch, or a whole site, and every reply carries a source receipt: content hash, final URL, HTTP status, robots.txt result and fetch time."}},{"@type":"Question","name":"How much does it cost?","acceptedAnswer":{"@type":"Answer","text":"You start with 1,000 free credits, once, with no card. After that it is $5 once for 10,000 credits that last 30 days, or $49, $199 or $359 a month for 100,000, 500,000 or 1,000,000 credits. A plain page costs 1 credit and a rendered JavaScript page costs 3. Failed pages return their credits, and there are no automatic overage charges."}},{"@type":"Question","name":"How does it compare with Firecrawl?","acceptedAnswer":{"@type":"Answer","text":"On list price a 100,000-credit plan is $49 here and $99 monthly ($83 annual) at Firecrawl, read from their pricing page on 11 December 2026. Firecrawl is ahead on a stateful browser, webhooks, SOC 2 Type II, SDK languages, concurrency at the top plan and a monthly free tier. We have not yet run both tools on the same URL set, so we publish no head-to-head speed or pass-rate claim. The full list, with dates, is in the How we compare section."}},{"@type":"Question","name":"Can my AI agent use it without signing up?","acceptedAnswer":{"@type":"Answer","text":"Yes for plain pages. The hosted MCP server at https://webscraper.apexflowlabs.com/v1/mcp lists 48 tools (checked 11 December 2026) and works without a key; the REST demo on this page reads 50 plain pages a day per visitor. JavaScript rendering, screenshots and extraction need a free key."}},{"@type":"Question","name":"Does it get past CAPTCHAs and bot walls?","acceptedAnswer":{"@type":"Answer","text":"No. It does not solve CAPTCHAs, rotate proxies or disguise requests. When a live site refuses, you can receive the most recent Internet Archive copy, labelled with its capture time. Of 61 public URLs we read keyless on 11 December 2026, 34 worked fully, 7 partly, 10 were blocked by the platform, 7 failed because of our own bugs and 3 were untestable."}},{"@type":"Question","name":"What counts as a credit?","acceptedAnswer":{"@type":"Answer","text":"A plain page is 1 credit. A page rendered in a browser, including screenshots, is 3. A data package answer is 1. CSS field extraction is free. AI schema extraction adds 150 credits per page on paid plans, which is more than Firecrawl's documented +4. The API reserves the maximum cost first and refunds what it does not use."}},{"@type":"Question","name":"What happens when I run out of credits?","acceptedAnswer":{"@type":"Answer","text":"Requests return an error with a link to buy more. Nothing is charged automatically."}},{"@type":"Question","name":"Can I cancel?","acceptedAnswer":{"@type":"Answer","text":"Yes. Open the dashboard, enter your API key and choose Manage billing. Stripe lets you cancel at the end of the paid period and download invoices. If you subscribed through Apple or Google Play, cancel in that store; the support page has the steps."}},{"@type":"Question","name":"Which features are not live yet?","acceptedAnswer":{"@type":"Answer","text":"Actions parity (press, JavaScript execution), pagination and infinite scroll as one option, webhooks, OCR and tables for PDFs, typed extraction, web search on a provider chain and about twenty more data packages are planned. They are listed under Coming next and are not available today."}}]}</script>
+</head>
 <body>
-<div id="boot" role="status" aria-live="polite" aria-label="Loading Apex Flow Web Scraper">
-  <div class="boot-logo"><i aria-hidden="true"></i>APEX FLOW</div>
-  <div class="boot-track" aria-hidden="true"><span id="boot-fill"></span></div>
-  <p id="boot-pct">0%</p>
-</div>
-<noscript><style>#boot{display:none}html.booting,html.booting body{overflow:auto}</style></noscript>
 <a class="skip" href="#main">Skip to content</a>
-<header class="hero">
-<div class="stage" data-ch="0">
-<div class="hero-art" aria-hidden="true"><picture><source media="(max-width: 900px)" srcset="/assets/hero-poster-mobile.webp"><img src="/assets/hero-poster-desktop.webp" alt="" width="1440" height="810" fetchpriority="high" decoding="async"></picture></div><canvas id="crawl-scene" aria-hidden="true"></canvas><div class="hero-scrim" aria-hidden="true"></div>
-<div class="wrap">
-<nav aria-label="Primary"><a class="logo" href="#"><i aria-hidden="true"></i>APEX FLOW WEB SCRAPER</a>
-<div class="links desktop-nav"><a class="hide" href="#features">Features</a><a href="/docs.html">Docs</a><a class="hide" href="/faq.html">FAQ</a><a class="hide" href="/integrations/">Integrations</a><a class="hide" href="/compare.html">Compare</a><a class="hide" href="#pricing">Pricing</a><a class="hide" href="https://github.com/Apexflowlabsllc/apex-flow-web-scraper" rel="noopener">GitHub</a><a class="btn ghost" href="/dashboard.html" style="padding:9px 16px">Dashboard</a></div><details class="mobile-nav">
-  <summary>Menu</summary>
-  <div class="mobile-nav-links">
-    <a href="/#features">Features</a>
-    <a href="/docs.html">Docs</a>
-    <a href="/faq.html">FAQ</a>
-    <a href="/apex-vs-firecrawl.html">Vs Firecrawl</a>
-    <a href="/migrate-from-firecrawl.html">Migrate</a>
-    <a href="/web-scraping-api-for-ai-agents.html">For agents</a>
-    <a href="/integrations/">Integrations</a>
-    <a href="/compare.html">Compare</a>
-    <a href="/#pricing">Pricing</a>
-    <a href="/dashboard.html">Dashboard</a>
-    <a href="https://github.com/Apexflowlabsllc/apex-flow-web-scraper" rel="noopener">GitHub</a>
+<header class="top"><div class="wrap">
+  <a class="logo" href="/" aria-label="Apex Flow Web Scraper home"><i aria-hidden="true"></i>APEX FLOW WEB SCRAPER</a>
+  <nav class="nav" aria-label="Primary">
+    <a href="#packages">Packages</a><a href="#compare">Compare</a><a href="#pricing">Pricing</a><a href="#docs">Docs</a><a href="#trust">Trust</a><a href="#faq">FAQ</a>
+    <a class="btn" href="/trial.html" style="min-height:44px;padding:10px 20px">Get a free key</a>
+  </nav>
+  <details class="menu"><summary>Menu</summary><div class="mlinks">
+    <a href="#packages">Packages</a><a href="#compare">Compare</a><a href="#pricing">Pricing</a><a href="#docs">Docs</a><a href="#channels">Channels</a><a href="#trust">Trust</a><a href="#faq">FAQ</a><a href="/support.html">Support</a><a href="/trial.html">Get a free key</a>
+  </div></details>
+</div></header>
+
+<main id="main">
+<div class="hero"><div class="wrap">
+ <div class="hero-grid">
+  <div>
+   <p class="eyebrow">Web scraper API and MCP for AI agents</p>
+   <h1>Read the public web. <em>Keep the receipt.</em></h1>
+   <ul class="three">
+    <li><b>1</b><span>Any public page, PDF or Word file in. Clean Markdown out.</span></li>
+    <li><b>2</b><span>Every reply carries a receipt: content hash, final URL, status, robots.txt result and fetch time.</span></li>
+    <li><b>3</b><span>Keyless to try. Failed pages cost nothing. From $0.49 per 1,000 credits.</span></li>
+   </ul>
+   <form id="tryform" class="try" action="/trial.html" method="get">
+    <label for="tryurl">Try it now: paste a public URL</label>
+    <div class="row"><input id="tryurl" name="url" type="url" required value="https://example.com" placeholder="https://example.com/article" autocomplete="url" inputmode="url"><button class="btn" type="submit">Read it</button></div>
+    <p class="note" id="trystatus" aria-live="polite"></p>
+    <p class="note">Live API, no signup. Plain pages only, 50 a day per visitor. Read only pages you are allowed to read. JavaScript pages need a <a href="/trial.html">free key</a>.</p>
+   </form>
+   <div class="hero-cta"><a class="btn lime" href="/trial.html">Get 1,000 free credits</a><a class="btn ghost" href="#docs">Quickstart</a></div>
   </div>
-</details></nav>
-<div class="chapters">
-<div class="chapter" id="deploy" data-chapter>
-<p class="eyebrow">PUBLIC WEB DATA · BUILT FOR DEVELOPERS AND AI AGENTS</p>
-<h1 tabindex="-1" data-anchor-heading>Turn the public web into <em>clean, structured data.</em></h1>
-<p class="lede">Already on Firecrawl? Change one URL and your code keeps working, at about half the monthly price: $49 for 100,000 pages, against $99. Clean Markdown and structured fields from public pages, PDFs and Word files, with 1,000 free credits to start.</p>
-<div class="cta"><a class="btn" href="/trial.html">Start free →</a><a class="btn ghost" href="#pricing">See pricing</a></div><p class="note">Start in your browser. No email or card required.</p><pre class="hero-switch" tabindex="0" aria-label="Switch from Firecrawl in one line"><code><span class="del">- api_url="https://api.firecrawl.dev"</span>
-<span class="add">+ api_url="https://webscraper.apexflowlabs.com"</span></code></pre><p class="checkout-feedback" role="status" aria-live="polite"></p>
-<p class="sr-only">Illustration: crawler robots leave the scraper engine, walk across a sample web page, follow its links to other pages, scan the content and send six extracted records into a structured dataset. The animation is an illustration, not a live crawl.</p>
-</div>
-<div class="chapter" id="discover" data-chapter>
-<p class="eyebrow"><b>01</b>Discover</p>
-<h2 tabindex="-1" data-anchor-heading>It finds the pages <em>for you.</em></h2>
-<p class="lede">Point it at a site. It reads the sitemaps, follows the links and maps what is there. Crawls obey robots.txt and pace themselves host by host.</p>
-</div>
-<div class="chapter" id="extract" data-chapter>
-<p class="eyebrow"><b>02</b>Extract</p>
-<h2 tabindex="-1" data-anchor-heading>Clean Markdown, and <em>the fields you name.</em></h2>
-<p class="lede">Headings stay headings, tables become real tables, cookie banners and navigation are removed. Name the CSS fields you want and they come back as data, with no AI-model charge.</p>
-</div>
-<div class="chapter" id="structure" data-chapter>
-<p class="eyebrow"><b>03</b>Structure</p>
-<h2 tabindex="-1" data-anchor-heading>Records your pipeline <em>can use.</em></h2>
-<p class="lede">Every result carries a retrieval receipt and chunks sized for retrieval. Try it on your own URLs with 1,000 free credits.</p>
-<div class="cta"><a class="btn" href="/trial.html">Start free →</a><a class="btn ghost" href="/docs.html">Read the API docs</a></div>
-</div>
 
-</div>
-<div class="hero-bar">
-<ol class="stages" aria-label="Crawl chapters"><li><a href="#deploy">Deploy</a></li><li><a href="#discover">Discover</a></li><li><a href="#extract">Extract</a></li><li><a href="#structure">Structure</a></li></ol>
-<div class="hero-tools" hidden>
-  <button type="button" id="crawl-motion">Play crawl</button>
-  <button type="button" id="robot-opt-in" aria-pressed="false" hidden>Robot cursor</button>
-  <span class="sr-only" id="motion-status" role="status"></span>
-</div>
-</div>
-</div>
-</div>
-</header>
-
-<div class="wrap">
-<div class="marquee" aria-hidden="true"><div class="tr"><span>Web pages</span><span>PDF</span><span>DOCX</span><span>Sitemaps</span><span>Tables</span><span>Code blocks</span><span>JS rendering</span><span>Screenshots</span><span>Change tracking</span><span>Owned search</span><span>MCP tools</span><span>robots.txt</span></div></div>
-<main id="main" tabindex="-1">
-<div class="stats rv">
-<div class="stat"><b>97.9%</b><span>Markdown fidelity checks passed (92 of 94) · <a href="https://github.com/Apexflowlabsllc/apex-flow-web-scraper/blob/main/BENCHMARK-2026-11-05.md">5 Nov benchmark</a></span></div>
-<div class="stat"><b>1.45 s</b><span>Median per URL, 30-URL benchmark · <a href="https://github.com/Apexflowlabsllc/apex-flow-web-scraper/blob/main/BENCHMARK-2026-11-05.md">5 Nov benchmark</a></span></div>
-<div class="stat"><b>31→1.2 s</b><span>Hacker News after our Crawl-delay fix · <a href="https://github.com/Apexflowlabsllc/apex-flow-web-scraper/blob/main/BENCHMARK-2026-11-05.md">5 Nov benchmark</a></span></div>
-<div class="stat"><b>$0</b><span>Per page self-hosted. No key, no meter. <a href="#start">Self-hosting setup</a>.</span></div>
-</div>
-
-<section id="try" class="rv"><p class="eyebrow">Live proof · no signup</p><h2>Paste a public URL. See what your AI gets.</h2><p class="lede">Real output from the live API: clean Markdown, the exact source, and what the call cost. Plain pages only, 50 a day per visitor. Use pages you are allowed to read.</p><form id="tryform" class="tryform"><input id="tryurl" type="url" required placeholder="https://example.com/article" value="https://example.com" aria-label="Public URL"><button type="submit">Scrape it</button></form><p id="trystatus" class="note" aria-live="polite"></p><div id="tryout" hidden><p class="note" id="trymeta"></p><pre id="trymd" style="max-height:340px;overflow:auto;white-space:pre-wrap"></pre></div><p class="note">PDFs, Word files and JavaScript-heavy pages work with a free key (1,000 credits, no card): <a href="/trial.html">get one in 10 seconds →</a></p><script>
-document.getElementById('tryform').addEventListener('submit',async e=>{e.preventDefault();const st=document.getElementById('trystatus'),out=document.getElementById('tryout');st.textContent='Reading the page…';out.hidden=true;
-try{const r=await fetch('/v1/scrape',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:document.getElementById('tryurl').value,render:'never',outputs:['markdown']})});const d=await r.json();
-if(!r.ok){st.textContent=d.code==='insufficient_credits'?'Today's free reads from your network are used up. A free key gives you 1,000 more.':(d.error||'That page could not be read.');return}
-const res=d.result||d;const md=res.markdown||(res.outputs&&res.outputs.markdown)||JSON.stringify(res,null,2);
-document.getElementById('trymeta').textContent='Source: '+(res.url||document.getElementById('tryurl').value)+' · Credits used: '+(d.credits_used??1)+' · Credits left today: '+(d.credits_left??'')+' · '+md.length.toLocaleString()+' characters of Markdown';
-document.getElementById('trymd').textContent=md.slice(0,6000);out.hidden=false;st.textContent='';}catch(x){st.textContent='The service is busy. Please retry.'}});
-</script></section>
-<section id="packages" class="rv"><p class="eyebrow">Ready-made data · live-tested 9 December 2026</p><h2>The answers Zillow and Glassdoor will not sell you.</h2><p class="lede">Those sites ban scraping. These packages return the same answers as structured JSON from sources whose terms let you use and resell the data. One call, one credit.</p><div class="connect pkg"><a href="/zillow-data-alternative.html"><i aria-hidden="true">HM</i><b>Housing</b><span>Sacramento: price index 407.34, up 12.6% in 5 years. 1-bedroom rent $1,832. 30-year rate 7.21%.</span></a><a href="/glassdoor-salary-api.html"><i aria-hidden="true">PY</i><b>Salaries</b><span>Software developer, Sacramento: median $141,030, 90th percentile $210,460, 7,410 employed.</span></a><a href="/company-jobs-api.html"><i aria-hidden="true">JB</i><b>Company jobs</b><span>Stripe: 734 open roles, read from its own career board with titles, places and links.</span></a></div><p class="note">Sources: FHFA house price index, HUD fair market rents FY2026, Freddie Mac weekly rates, Bureau of Labor Statistics wages, company career boards. Every answer names its source. <a href="/docs.html#packages">See the API →</a></p></section>
-<section id="connect" class="rv"><p class="eyebrow">Works where you work</p><h2>Every AI gets the live web.</h2><p class="lede">One address and one key. Pick your assistant or framework for the exact setup, checked against its own documentation.</p><div class="connect"><a href="/integrations/claude-code.html"><i aria-hidden="true">CC</i><b>Claude Code</b></a><a href="/integrations/cursor.html"><i aria-hidden="true">CU</i><b>Cursor</b></a><a href="/integrations/vs-code.html"><i aria-hidden="true">VS</i><b>VS Code + Copilot</b></a><a href="/integrations/codex.html"><i aria-hidden="true">CX</i><b>Codex CLI</b></a><a href="/integrations/gemini-cli.html"><i aria-hidden="true">GM</i><b>Gemini CLI</b></a><a href="/integrations/claude-api.html"><i aria-hidden="true">AN</i><b>Claude API</b></a><a href="/integrations/openai-responses.html"><i aria-hidden="true">OA</i><b>OpenAI API</b></a><a href="/integrations/langchain.html"><i aria-hidden="true">LC</i><b>LangChain</b></a></div><p class="note"><a href="/integrations/">See all 24 integrations →</a> including Claude Desktop, Windsurf, Cline, Roo Code, Warp, Zed, LM Studio, Google ADK, Pydantic AI, Mastra, the Vercel AI SDK, n8n, Make, Zapier and plain HTTP.</p></section>
-<section id="difference" class="rv"><p class="eyebrow">Real output · captured 22 November 2026</p><h2>Your AI reads less. It understands more.</h2>
-<p class="lede">The same page, as the website sends it and as our engine returns it. Pick one.</p>
-<div class="diff" id="sample-output" data-nosnippet>
-<details class="sample" open>
-<summary>Wikipedia article</summary>
-<div id="sample-panel-0">
-  <div class="diff-body">
-    <div class="diff-pane raw"><span class="ph">What the website sends · <b>319 KB · 81,738 tokens</b></span><pre tabindex="0" role="region" aria-label="Wikipedia article raw HTML excerpt">&lt;h1 id=&quot;firstHeading&quot; class=&quot;firstHeading mw-first-heading&quot;&gt;&lt;span lang=&quot;en&quot; dir=&quot;ltr&quot;&gt;&lt;span class=&quot;mw-page-title-main&quot;&gt;Markdown&lt;/span&gt;&lt;/span&gt;&lt;/h1&gt; &lt;div id=&quot;p-lang-btn&quot; class=&quot;vector-dropdown mw-portlet mw-portlet-lang&quot; &gt; &lt;input type=&quot;checkbox&quot; id=&quot;p-lang-btn-checkbox&quot; role=&quot;button&quot; aria-haspopup=&quot;true&quot; data-event-name=&quot;ui.dropdown-p-lang-btn&quot; class=&quot;vector-dropdown-checkbox mw-interlanguage-selector&quot; aria-label=&quot;33 languages&quot; aria-description=&quot;Go to an article in another language. Available in 33 languages&quot; &gt; &lt;label id=&quot;p-lang-btn-label&quot; for=&quot;p-lang-btn-checkbox&quot; class=&quot;vector-dropdown-label cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--weight-quiet cdx-button--action-progressive mw-portlet-lang-heading-33&quot; aria-hidden=&quot;true&quot; &gt;&lt;span class=&quot;vector-icon mw-ui-icon-language-progressive mw-ui-icon-wikimedia-language-progressive cdx-button__icon&quot;&gt;&lt;/span&gt; &lt;span class=&quot;vector-dropdown-label-text&quot;&gt;33 languages&lt;/span&gt; &lt;/label&gt; &lt;div class=&quot;vector-dropdown-content&quot;&gt; &lt;div class=&quot;vector-menu-content&quot;&gt; &lt;ul class=&quot;vector-menu-content-list&quot;&gt; &lt;li class=&quot;interlanguage-link interwiki-als mw-list-item&quot;&gt;&lt;a href=&quot;https://als.wikipedia.org/wiki/Markdown&quot; title=&quot;Markdown – Alemannic&quot; lang=&quot;gsw&quot; hreflang=&quot;gsw&quot; data-title=&quot;Markdown&quot; data-language-autonym=&quot;Alemannisch&quot; data-language-local-name=&quot;Alemannic&quot; class=&quot;interlanguage-link-target&quot;&gt;&lt;span&gt;Alemannisch&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;&lt;li class=&quot;interlanguage-link interwiki-ar mw-list-item&quot;&gt;&lt;a href=&quot;https://ar.wikipedia.org/wiki/%D9</pre></div>
-    <div class="diff-meter"><b>89%</b><span>fewer tokens</span></div>
-    <div class="diff-pane md"><span class="ph">What your AI gets · <b>36 KB · 9,134 tokens</b></span><pre tabindex="0" role="region" aria-label="Wikipedia article Markdown excerpt"># Markdown
-
-From Wikipedia, the free encyclopedia
-
-For the marketing term, see [Price markdown](https://en.wikipedia.org/wiki/Price_markdown).
-
-| Markdown |  |
-| --- | --- |
-| [![](https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Markdown-mark.svg/120px-Markdown-mark.svg.png?utm_source=en.wikipedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail)](https://en.wikipedia.org/wiki/File:Markdown-mark.svg) |  |
-| [Filename extensions](https://en.wikipedia.org/wiki/Filename_extension) | `.md`, `.markdown`[1][2] |
-| [Internet media type](https://en.wikipedia.org/wiki/Media_type) | `text/markdown`[2] |
-| [Uniform Type Identifier (UTI)](https://en.wikipedia.org/wiki/Uniform_Type_Identifier) | `net.daringfireball.markdown` |
-| UTI conformation | `public.utf8-plain-text` |
-| [Magic number](https://en.wikipedia.org/wiki/File_format#Magic_number) | None |
-| Developed by | [John Gruber](https://en.wikipedia.org/wiki/John_Gruber) |
-| Initial release | March 9, 2004 (22 years ago)[3][4] |
-| [Latest release](https://en.wikipedia.org/wiki/Software_release_life_cycle) | 1.0.1 December 17, 2004 (21 years ago)[5] |
-| Type of format | [Open file format](https://en.wikipedia.org/wiki/Open_file_format)[6] |
-| Extended to | [pandoc](https://en.wikipedia.org/wiki/Pandoc), [MultiMarkdown](https://en.wikipedia.org/wiki/MultiMarkdown), [Markdown Extra](https://en.wikipedia.org/wiki/Markdown_Extra), CommonMark,[7] [RMarkdown](https://en.wikipedia.org/wiki/RMarkdown)[8] |
-| Website | [daringfireball.net/projects/markdown/](https://daringfireball.net/projects/markdown/) |
-
-**Markdown**[9] is a [lightweight markup language](https://en.wikipedia.org/wiki/Lightweight_markup_language) for creating [for</pre></div>
+  <div class="scene">
+   <div class="pane raw"><p class="ph">What the website sends <span>577 bytes</span></p>
+<pre aria-label="Raw HTML of example.com"><b>&lt;!doctype html&gt;&lt;html lang=en&gt;</b>
+&lt;head&gt;&lt;meta charset=utf-8&gt;
+&lt;title&gt;Example Domain&lt;/title&gt;
+&lt;style&gt;html{color-scheme:light dark;
+background:light-dark(#eee,#222)}
+body{font:16px/1.6 system-ui;...}&lt;/style&gt;
+&lt;/head&gt;&lt;body&gt;&lt;p&gt;This domain is for use in
+documentation examples without needing
+permission. This is not a service...&lt;/p&gt;
+<i>&lt;script src=/s.js&gt;&lt;/script&gt;</i></pre></div>
+   <span class="flow" aria-hidden="true">v v v  READ  v v v</span>
+   <div class="pane clean"><p class="ph">What your AI gets <span>1 credit</span></p>
+<pre id="trymd">This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.</pre></div>
+   <div class="receipt" id="receipt" role="group" aria-label="Source receipt">
+     <p class="ph"><span id="r-head">SOURCE RECEIPT</span><span>#1</span></p>
+     <dl>
+      <dt>url</dt><dd id="r-url">https://example.com/</dd>
+      <dt>status</dt><dd id="r-status">200</dd>
+      <dt>robots.txt</dt><dd id="r-robots">allowed</dd>
+      <dt>fetched</dt><dd id="r-at">2026-12-11T20:11:00Z</dd>
+      <dt>sha256</dt><dd id="r-sha">0a080719be9fbb82...</dd>
+      <dt>size</dt><dd id="r-chars">159 chars</dd>
+      <dt>credits</dt><dd id="r-credits">1</dd>
+     </dl>
+     <div class="stamp" id="r-stamp">ROBOTS: ALLOWED</div>
+     <p class="src" id="r-src">Real receipt from the live API, 11 Dec 2026. Press Read it to print your own.</p>
+   </div>
   </div>
-  <p class="note diff-src">Source: <a href="https://en.wikipedia.org/wiki/Markdown" rel="noopener">https://en.wikipedia.org/wiki/Markdown</a> (CC BY-SA 4.0, Wikipedia contributors). Whole page measured; the panes show its opening. Tokens estimated at four characters each, the rule the API reports.</p>
-</div>
-</details>
-<details class="sample">
-<summary>Python documentation</summary>
-<div id="sample-panel-1">
-  <div class="diff-body">
-    <div class="diff-pane raw"><span class="ph">What the website sends · <b>108 KB · 27,736 tokens</b></span><pre tabindex="0" role="region" aria-label="Python documentation raw HTML excerpt">&lt;h1&gt;&lt;span class=&quot;section-number&quot;&gt;5. &lt;/span&gt;Data Structures&lt;a class=&quot;headerlink&quot; href=&quot;#data-structures&quot; title=&quot;Link to this heading&quot;&gt;¶&lt;/a&gt;&lt;/h1&gt; &lt;p&gt;This chapter describes some things you’ve learned about already in more detail, and adds some new things as well.&lt;/p&gt; &lt;section id=&quot;more-on-lists&quot;&gt; &lt;span id=&quot;tut-morelists&quot;&gt;&lt;/span&gt;&lt;h2&gt;&lt;span class=&quot;section-number&quot;&gt;5.1. &lt;/span&gt;More on Lists&lt;a class=&quot;headerlink&quot; href=&quot;#more-on-lists&quot; title=&quot;Link to this heading&quot;&gt;¶&lt;/a&gt;&lt;/h2&gt; &lt;p&gt;The &lt;a class=&quot;reference internal&quot; href=&quot;../builtins/stdtypes.html#typesseq-list&quot;&gt;&lt;span class=&quot;std std-ref&quot;&gt;list&lt;/span&gt;&lt;/a&gt; data type has some more methods. Here are all of the methods of list objects:&lt;/p&gt; &lt;dl class=&quot;py method&quot;&gt; &lt;dt class=&quot;sig sig-object py&quot;&gt; &lt;span class=&quot;sig-prename descclassname&quot;&gt;&lt;span class=&quot;pre&quot;&gt;list.&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;sig-name descname&quot;&gt;&lt;span class=&quot;pre&quot;&gt;append&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;sig-paren&quot;&gt;(&lt;/span&gt;&lt;em class=&quot;sig-param&quot;&gt;&lt;span class=&quot;n&quot;&gt;&lt;span class=&quot;pre&quot;&gt;value&lt;/span&gt;&lt;/span&gt;&lt;/em&gt;, &lt;em class=&quot;sig-param&quot;&gt;&lt;span class=&quot;positional-only-separator o&quot;&gt;&lt;abbr title=&quot;Positional-only parameter separator (PEP 570)&quot;&gt;&lt;span class=&quot;pre&quot;&gt;/&lt;/span&gt;&lt;/abbr&gt;&lt;/span&gt;&lt;/em&gt;&lt;span class=&quot;sig-paren&quot;&gt;)&lt;/span&gt;&lt;/dt&gt; &lt;dd&gt;&lt;p&gt;Add an item to the end of the list. Similar to &lt;code class=&quot;docutils literal notranslate&quot;&gt;&lt;span class=&quot;pre&quot;&gt;a[len(a):]&lt;/span&gt; &lt;span class=&quot;pre&quot;&gt;=&lt;/span&gt; &lt;span class=&quot;pre&quot;&gt;[x]&lt;/span&gt;&lt;/code&gt;.&lt;/p&gt; &lt;/dd&gt;&lt;/dl&gt; &lt;dl class=&quot;py method&quot;&gt; &lt;dt class=&quot;sig sig-object py&quot;&gt; &lt;span class=&quot;sig-prename descclassna</pre></div>
-    <div class="diff-meter"><b>75%</b><span>fewer tokens</span></div>
-    <div class="diff-pane md"><span class="ph">What your AI gets · <b>27 KB · 7,031 tokens</b></span><pre tabindex="0" role="region" aria-label="Python documentation Markdown excerpt"># 5. Data Structures
+ </div>
 
-This chapter describes some things you’ve learned about already in more detail, and adds some new things as well.
+ <div class="stats" id="features" role="list" aria-label="Measured baseline">
+  <div role="listitem"><b>93.7%</b><span>89 of 95 scored URLs read correctly</span></div>
+  <div role="listitem"><b>1.43<small>s</small></b><span>median time per page; 95th percentile 6.64 s</span></div>
+  <div role="listitem"><b>1.10</b><span>credits per successful page. Error-status pages charged 0.</span></div>
+  <div role="listitem"><b>48</b><span>MCP tools, keyless, listed 11 Dec 2026</span></div>
+ </div>
+ <p class="note stats-note">Our own baseline: 100-URL set v1.0 (95 scored), run 11 Dec 2026, one attempt per URL, cache off, using an operator Scale key; yours may differ. Baseline, not compared with any other vendor. Misses are listed under <a href="#compare">How we compare</a>.</p>
+</div></div>
 
-## 5.1. More on Lists
+<section id="packages" aria-labelledby="h-packages"><div class="wrap">
+ <div class="sec-head"><p class="eyebrow">Data packages. Measured 9 Dec 2026</p>
+ <h2 id="h-packages">Answers, not pages. <em>One credit each.</em></h2>
+ <p class="lede">Housing, pay and job answers as structured JSON, built from public-data sources whose terms allow reuse. Every answer names its source. Numbers below are real calls made with a trial key on 9 December 2026.</p></div>
+ <div class="pk">
+  <article class="card"><span class="tag">Housing. Sacramento, CA</span><div class="big">407.34<small>FHFA house price index, 2026-Q3</small></div>
+   <ul class="kv"><li><span>5-year change</span><span>+12.6%</span></li><li><span>1-bedroom rent, HUD FY2026</span><span>$1,832</span></li><li><span>30-year rate, Freddie Mac, week of 3 Dec</span><span>7.21%</span></li></ul>
+   <pre class="code" tabindex="0"><span class="k">POST</span> /v1/packages/home
+{"region":"Sacramento, CA"}</pre><a href="/zillow-data-alternative.html">Housing data API</a></article>
+  <article class="card"><span class="tag">Pay. Software developer, Sacramento</span><div class="big">$141,030<small>median annual wage, BLS May 2024</small></div>
+   <ul class="kv"><li><span>90th percentile</span><span>$210,460</span></li><li><span>Employed</span><span>7,410</span></li><li><span>Jobs covered</span><span>about 800 titles per metro</span></li></ul>
+   <pre class="code" tabindex="0"><span class="k">POST</span> /v1/packages/pay
+{"job":"software developer","region":"Sacramento, CA"}</pre><a href="/glassdoor-salary-api.html">Salary data API</a></article>
+  <article class="card"><span class="tag">Company jobs. Stripe</span><div class="big">734<small>open roles, read from its own career board</small></div>
+   <ul class="kv"><li><span>Fields</span><span>title, place, link</span></li><li><span>Boards</span><span>Greenhouse, Lever</span></li><li><span>Cost</span><span>1 credit</span></li></ul>
+   <pre class="code" tabindex="0"><span class="k">POST</span> /v1/packages/jobs
+{"company":"stripe","limit":10}</pre><a href="/company-jobs-api.html">Company jobs API</a></article>
+ </div>
+ <div class="more"><a class="chip" href="/docs.html#packages">Rent by bedroom</a><a class="chip" href="/docs.html#packages">Mortgage rates</a><a class="chip" href="/docs.html#packages">NPR headlines</a><a class="chip" href="/shopify-store-tracker.html">Shopify store tracker</a><a class="chip" href="/docs.html#packages">All packages in the docs</a></div>
+ <p class="note" style="margin-top:14px">Sources: FHFA house price index, HUD fair market rents FY2026, Freddie Mac weekly rates, Bureau of Labor Statistics wages, company career boards. About twenty more packages are on the <a href="#next">Coming next</a> list; they are not live.</p>
+</div></section>
 
-The [list](https://docs.python.org/3/builtins/stdtypes.html#typesseq-list) data type has some more methods. Here are all of the methods of list objects:
+<section id="compare" aria-labelledby="h-compare"><div class="wrap">
+ <div class="sec-head"><p class="eyebrow">How we compare. Firecrawl facts read 11 Dec 2026</p>
+ <h2 id="h-compare">Where we are ahead. Where they are ahead. <em>What we have not measured.</em></h2>
+ <p class="lede">Every Firecrawl fact below comes from their own public pages, read on 11 December 2026 through our scraper. Where a page does not say something, we write "not documented on the pages we read", which is not the same as "absent". We have not run Firecrawl on our URL set, so there is no head-to-head speed or pass-rate claim here.</p></div>
+ <div class="cmp">
+  <article class="card"><h3><span class="dot us" aria-hidden="true"></span>Where Apex is ahead (documented or measured)</h3>
+   <ul>
+    <li><b>List price per 1,000 credits at 100,000 credits:</b> Apex Starter $0.49 against Firecrawl Standard $0.99 monthly or $0.83 annual (annual effective 4 Sep 2026). A plain page is 1 credit on both sides.</li>
+    <li><b>A receipt on every reply:</b> hash, final URL, status, robots.txt result, fetch time. Measured on live replies, 11 Dec 2026. Firecrawl: not documented on the pages we read.</li>
+    <li><b>Error pages:</b> Apex charged 0 credits on 5 of 5 error-status URLs in our run (not run on Firecrawl). Firecrawl's billing page says a returned 403 or 404 document costs 1 credit.</li>
+    <li><b>One-time $5 Project Pass</b> for 10,000 credits over 30 days. Firecrawl lists monthly plans and pay-as-you-go top-ups on paid plans; no one-time pass on the pages we read.</li>
+    <li><b>Flat one-credit data packages</b> for housing, rent, pay, jobs, mortgage rates and NPR headlines.</li>
+   </ul><p class="src">Sources: firecrawl.dev/pricing and docs.firecrawl.dev/billing, read 11 Dec 2026; our pricing.md and live replies.</p></article>
+  <article class="card"><h3><span class="dot fc" aria-hidden="true"></span>Where Firecrawl is ahead (documented)</h3>
+   <ul>
+    <li><b>Stateful browser:</b> Interact and richer page actions. Apex offers wait, click, fill and scroll only; no stateful session today.</li>
+    <li><b>Webhooks:</b> 13 or more signed event types. Webhooks are not documented in our public docs.</li>
+    <li><b>Compliance:</b> SOC 2 Type II (renewal in progress, their security page), zero data retention on Enterprise, SSO, a public status page. Apex has none of these and no SLA.</li>
+    <li><b>Top-plan capacity:</b> 100 concurrent browsers and 10,000 requests a minute on Scale. Our public pricing page lists 20 concurrent on Scale.</li>
+    <li><b>SDKs:</b> Python and Node plus Go, Java, Rust, Ruby, .NET, PHP and Elixir. Apex has Python and Node (both published, version 0.13.2) and works with their SDKs through a base URL change.</li>
+    <li><b>Free tier:</b> 1,000 credits every month. Ours is 1,000 once.</li>
+    <li><b>JavaScript pages and extraction cost:</b> Firecrawl bills 1 credit per scraped page and +4 for JSON extraction. Apex bills 3 for a rendered page and +150 for AI extraction.</li>
+    <li><b>Cache and extras:</b> 2-day cached copies that speed repeats (our baseline ran with cache off), search, PII redaction and PDF layout parsing.</li>
+   </ul><p class="src">Sources: docs.firecrawl.dev (billing, rate-limits, security, webhook-events, interact, parse), firecrawl.dev/pricing and status page, read 11 Dec 2026.</p></article>
+ </div>
 
-**list.append(*value*, */*)**
+ <div class="tablewrap" tabindex="0" role="region" aria-label="List prices, Apex and Firecrawl">
+  <table><caption>Published list price per month, by credit allowance (plain page = 1 credit on both)</caption>
+   <thead><tr><th scope="col">Credits a month</th><th scope="col">Apex Flow</th><th scope="col">Firecrawl, monthly billing</th><th scope="col">Firecrawl, annual billing</th></tr></thead>
+   <tbody>
+    <tr><th scope="row">100,000</th><td class="w" data-l="Apex Flow">$49 ($0.49 per 1,000)</td><td data-l="Firecrawl monthly">$99 Standard ($0.99)</td><td data-l="Firecrawl annual">$83 ($0.83)</td></tr>
+    <tr><th scope="row">500,000</th><td class="w" data-l="Apex Flow">$199 ($0.40 per 1,000)</td><td data-l="Firecrawl monthly">$399 Growth ($0.80)</td><td data-l="Firecrawl annual">$333 ($0.67)</td></tr>
+    <tr><th scope="row">1,000,000</th><td class="w" data-l="Apex Flow">$359 ($0.36 per 1,000)</td><td data-l="Firecrawl monthly">$749 Scale ($0.75)</td><td data-l="Firecrawl annual">$599 ($0.60)</td></tr>
+    <tr><th scope="row">Rendered JavaScript page</th><td data-l="Apex Flow">3 credits</td><td class="l" data-l="Firecrawl monthly">1 credit</td><td class="l" data-l="Firecrawl annual">1 credit</td></tr>
+   </tbody></table></div>
 
-Add an item to the end of the list. Similar to `a[len(a):] = [x]`.
+ <div class="cmp" style="margin-top:20px">
+  <article class="card"><h3>Our baseline, with the misses</h3>
+   <p class="note" style="margin:0">Pass rate by category, 100-URL set v1.0, run 11 Dec 2026 (95 scored). One attempt each, cache off. Baseline, not compared.</p>
+   <div class="bars" role="img" aria-label="Pass rate by category: api 6 of 6, docs 6 of 6, ecom 6 of 6, error 5 of 5, feed 4 of 5, forum 5 of 5, gov 5 of 6, heavy 4 of 4, i18n 8 of 8, lazy 5 of 5, news 4 of 5, pdf 5 of 7, redirect 3 of 3, spa 9 of 10, static 8 of 8, table 6 of 6"><div class="bar"><span>api</span><i><s style="width:100.0%"></s></i><em>6/6</em></div><div class="bar"><span>docs</span><i><s style="width:100.0%"></s></i><em>6/6</em></div><div class="bar"><span>ecom</span><i><s style="width:100.0%"></s></i><em>6/6</em></div><div class="bar"><span>error</span><i><s style="width:100.0%"></s></i><em>5/5</em></div><div class="bar low"><span>feed</span><i><s style="width:80.0%"></s></i><em>4/5</em></div><div class="bar"><span>forum</span><i><s style="width:100.0%"></s></i><em>5/5</em></div><div class="bar low"><span>gov</span><i><s style="width:83.3%"></s></i><em>5/6</em></div><div class="bar"><span>heavy</span><i><s style="width:100.0%"></s></i><em>4/4</em></div><div class="bar"><span>i18n</span><i><s style="width:100.0%"></s></i><em>8/8</em></div><div class="bar"><span>lazy</span><i><s style="width:100.0%"></s></i><em>5/5</em></div><div class="bar low"><span>news</span><i><s style="width:80.0%"></s></i><em>4/5</em></div><div class="bar low"><span>pdf</span><i><s style="width:71.4%"></s></i><em>5/7</em></div><div class="bar"><span>redirect</span><i><s style="width:100.0%"></s></i><em>3/3</em></div><div class="bar low"><span>spa</span><i><s style="width:90.0%"></s></i><em>9/10</em></div><div class="bar"><span>static</span><i><s style="width:100.0%"></s></i><em>8/8</em></div><div class="bar"><span>table</span><i><s style="width:100.0%"></s></i><em>6/6</em></div></div>
+   <p class="note" style="margin:0">Six misses of 95: two bot-walled hard sites, two PDFs over 100 pages, one empty page, one JavaScript page that needed render. Hard-site tier alone: 3 of 5.</p></article>
+  <article class="card"><h3>Not compared, not measured</h3>
+   <ul>
+    <li><b>Head-to-head pass rate, speed and cost per success:</b> not run. We publish none until both tools run the same URLs within the same two hours.</li>
+    <li><b>Keyless limits:</b> Firecrawl documents keyless use but the page we read gives no numbers. Ours is 50 plain pages a day per visitor.</li>
+    <li><b>Keyless reach:</b> of 61 public URLs read keyless on 11 Dec 2026, 34 worked, 7 partly, 10 were blocked by the platform, 7 were our bugs, 3 untestable. Median 1.8 s.</li>
+    <li><b>Not measured at all:</b> login-protected pages, Cloudflare-challenged sites, crawls over 100 pages, concurrency under load.</li>
+   </ul><p class="src">Method and per-URL results: <a href="/benchmarks.html">benchmarks</a>, <a href="/apex-vs-firecrawl.html">Apex versus Firecrawl</a>. Firecrawl facts can change; this page is dated 11 Dec 2026.</p></article>
+ </div>
+</div></section>
 
-**list.extend(*iterable*, */*)**
+<section id="pricing" aria-labelledby="h-pricing"><div class="wrap">
+ <div class="sec-head"><p class="eyebrow">Pricing. No overage surprises</p>
+ <h2 id="h-pricing">Pay for pages <em>that worked.</em></h2>
+ <p class="lede">One credit for a plain page, three for a rendered one. Failed pages return their reserved credits. When credits run out, requests stop; nothing is billed automatically.</p></div>
+ <div class="plans"><div class="plan"><h3>Free trial</h3><div class="pr"><data value="0">$0</data></div><p class="note" style="margin:0">Try the real API</p><ul><li>1,000 credits, once</li><li>Markdown, documents and chunks</li><li>Rendering and screenshots</li><li>Batch, map and saved-page search</li><li>Crawl up to 10 pages</li><li>No payment details required</li></ul><div class="per">No credit card required</div><a class="btn ghost" href="/trial.html">Start free</a></div><div class="plan"><h3>Starter</h3><div class="pr"><data value="49">$49</data><small>/mo</small></div><p class="note" style="margin:0">Your first production pipeline</p><ul><li>100,000 credits a month</li><li>Markdown, documents and chunks</li><li>Rendering and screenshots</li><li>Batch, map and saved-page search</li><li>Crawl up to 100 pages</li><li>Cancel online any time</li></ul><div class="per">$0.49 per 1,000 credits</div><button class="btn ghost" type="button" data-plan="starter">Choose Starter</button></div><div class="plan hot"><h3>Growth</h3><div class="pr"><data value="199">$199</data><small>/mo</small></div><p class="note" style="margin:0">Room for your data workflows</p><ul><li>500,000 credits a month</li><li>Markdown, documents and chunks</li><li>Rendering and screenshots</li><li>Batch, map and saved-page search</li><li>Crawl up to 500 pages</li><li>Cancel online any time</li></ul><div class="per">$0.40 per 1,000 credits</div><button class="btn" type="button" data-plan="growth">Choose Growth</button></div><div class="plan"><h3>Scale</h3><div class="pr"><data value="359">$359</data><small>/mo</small></div><p class="note" style="margin:0">Larger recurring workloads</p><ul><li>1,000,000 credits a month</li><li>Markdown, documents and chunks</li><li>Rendering and screenshots</li><li>Batch, map and saved-page search</li><li>Crawl up to 1,000 pages</li><li>Cancel online any time</li></ul><div class="per">$0.36 per 1,000 credits</div><button class="btn ghost" type="button" data-plan="scale">Choose Scale</button></div></div>
+ <div class="pass"><div><h3>Project Pass: $5 once</h3><p class="note" style="margin:6px 0 0">10,000 credits, valid 30 days, no subscription. Enough for 10,000 plain pages or 3,333 rendered pages. Each pass includes its own API key.</p></div>
+  <button class="btn lime" type="button" data-plan="pass">Buy a $5 pass</button></div>
+ <p class="fb checkout-feedback" aria-live="polite"></p>
+ <p class="note">Prices in US dollars. Credit meaning: plain page 1, rendered page 3, data package answer 1, CSS extraction free, AI schema extraction +150 on paid plans, saved-page search free. Details in <a href="/pricing.md">pricing.md</a>.</p>
+</div></section>
 
-Extend the list by appending all the items from the iterable. Similar to `a[len(a):] = iterable`.
-
-**list.insert(*index*, *value*, */*)**
-
-Insert an item at a given position. The first argument is the index of the element before which to insert, so `a.insert(0, x)` inserts at the front of the list, and `a.insert(len(a), x)` is equivalent to `a.append(x)`.
-
-**list.remove(*value*, */*)**
-
-Remove the first item from the list whose value is equal to *value*. It raises a [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueError) if there is no such item.
-
-**list.pop(*index=-1*, */*)**
-
-Remove the item at the given position in the list, and return it. If no index is specified, `a.pop()` removes and returns the last item in the list. It raises an [`IndexError`](https://docs.python.org/3/builtins/exceptions.html#IndexError) if the list is empty or the index is outside the list range.
-
-**list.clear()**
-</pre></div>
+<section id="docs" aria-labelledby="h-docs"><div class="wrap">
+ <div class="sec-head"><p class="eyebrow">Quickstart</p>
+ <h2 id="h-docs">First read in <em>under a minute.</em></h2>
+ <p class="lede">The plain-page calls below work with no key. Add a free key for JavaScript pages, screenshots and extraction.</p></div>
+ <div class="tabs">
+  <div role="tablist" aria-label="Language">
+   <button role="tab" id="t-curl" aria-controls="p-curl" aria-selected="true">curl</button>
+   <button role="tab" id="t-py" aria-controls="p-py" aria-selected="false" tabindex="-1">Python</button>
+   <button role="tab" id="t-js" aria-controls="p-js" aria-selected="false" tabindex="-1">JavaScript</button>
+   <button role="tab" id="t-mcp" aria-controls="p-mcp" aria-selected="false" tabindex="-1">MCP</button>
   </div>
-  <p class="note diff-src">Source: <a href="https://docs.python.org/3/tutorial/datastructures.html" rel="noopener">https://docs.python.org/3/tutorial/datastructures.html</a> (Python Software Foundation licence). Whole page measured; the panes show its opening. Tokens estimated at four characters each, the rule the API reports.</p>
-</div>
-</details>
-<details class="sample">
-<summary>MDN reference page</summary>
-<div id="sample-panel-2">
-  <div class="diff-body">
-    <div class="diff-pane raw"><span class="ph">What the website sends · <b>242 KB · 61,919 tokens</b></span><pre tabindex="0" role="region" aria-label="MDN reference page raw HTML excerpt">&lt;h1&gt;&lt;code&gt;&amp;lt;table&amp;gt;&lt;/code&gt; HTML table element&lt;/h1&gt; &lt;details class=&quot;baseline-indicator high&quot; data-glean-toggle-open=&quot;baseline_toggle_open&quot; &gt; &lt;summary&gt; &lt;span class=&quot;indicator&quot; role=&quot;img&quot; aria-label=&quot;Baseline Check&quot; &gt;&lt;/span&gt; &lt;div class=&quot;status-title&quot;&gt; Baseline &lt;/div&gt; &lt;div class=&quot;pill&quot;&gt;Widely available&lt;/div&gt; &lt;div class=&quot;asterisk&quot;&gt;*&lt;/div&gt; &lt;div class=&quot;browsers&quot;&gt; &lt;span class=&quot;engine&quot; title=&quot;Supported in Chrome and Edge&quot;&gt; &lt;span class=&quot;browser chrome supported&quot; role=&quot;img&quot; aria-label=&quot;Chrome check&quot; &gt;&lt;/span&gt;&lt;span class=&quot;browser edge supported&quot; role=&quot;img&quot; aria-label=&quot;Edge check&quot; &gt;&lt;/span&gt; &lt;/span&gt;&lt;span class=&quot;engine&quot; title=&quot;Supported in Firefox&quot;&gt; &lt;span class=&quot;browser firefox supported&quot; role=&quot;img&quot; aria-label=&quot;Firefox check&quot; &gt;&lt;/span&gt; &lt;/span&gt;&lt;span class=&quot;engine&quot; title=&quot;Supported in Safari&quot;&gt; &lt;span class=&quot;browser safari supported&quot; role=&quot;img&quot; aria-label=&quot;Safari check&quot; &gt;&lt;/span&gt;</pre></div>
-    <div class="diff-meter"><b>80%</b><span>fewer tokens</span></div>
-    <div class="diff-pane md"><span class="ph">What your AI gets · <b>49 KB · 12,458 tokens</b></span><pre tabindex="0" role="region" aria-label="MDN reference page Markdown excerpt"># `&lt;table&gt;` HTML table element
-
-**Baseline Widely available ***
-
-This feature is well established and works across many devices and browser versions. It’s been available across browsers since July 2015.
-
-* Some parts of this feature may have varying levels of support.
-
-- See full compatibility
-- [Learn more](https://developer.mozilla.org/en-US/docs/Glossary/Baseline/Compatibility)
-
-&gt;
-
-The **`&lt;table&gt;`** [HTML](https://developer.mozilla.org/en-US/docs/Web/HTML) element represents tabular data—that is, information presented in a two-dimensional table comprised of rows and columns of cells containing data.
-
-## Try it
-
-```html
-&lt;table&gt;
-  &lt;caption&gt;
-    Front-end web developer course 2021
-  &lt;/caption&gt;
-  &lt;thead&gt;
-    &lt;tr&gt;
-      &lt;th scope=&quot;col&quot;&gt;Person&lt;/th&gt;
-      &lt;th scope=&quot;col&quot;&gt;Most interest in&lt;/th&gt;
-      &lt;th scope=&quot;col&quot;&gt;Age&lt;/th&gt;
-    &lt;/tr&gt;
-  &lt;/thead&gt;
-  &lt;tbody&gt;</pre></div>
-  </div>
-  <p class="note diff-src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Element/table" rel="noopener">https://developer.mozilla.org/en-US/docs/Web/HTML/Element/table</a> (CC BY-SA 2.5, Mozilla contributors). Whole page measured; the panes show its opening. Tokens estimated at four characters each, the rule the API reports.</p>
-</div>
-</details>
-</div>
-<p class="pan-cue" aria-hidden="true">Scroll sideways to see the full table →</p><div class="tablewrap diff-table" tabindex="0" role="region" aria-label="Token savings by sample page"><table><caption class="sr-only">Tokens before and after, whole page</caption><thead><tr><th>Page</th><th>Tokens as served</th><th>Tokens as Markdown</th><th>Saving</th></tr></thead><tbody><tr><td>Wikipedia article</td><td>81,738</td><td>9,134</td><td class="win">89% fewer</td></tr><tr><td>Python documentation</td><td>27,736</td><td>7,031</td><td class="win">75% fewer</td></tr><tr><td>MDN reference page</td><td>61,919</td><td>12,458</td><td class="win">80% fewer</td></tr></tbody></table></div>
-
-</section>
-<section id="quickstart" class="rv"><p class="eyebrow">From URL to useful data</p><h2>Your first API call. In seconds.</h2><p class="lede">Get your key, send a URL, and use the Markdown. No browser fleet to manage.</p><p class="pan-cue" aria-hidden="true">Scroll sideways for the full command →</p><pre tabindex="0" role="region" aria-label="First API call example"><code>curl https://webscraper.apexflowlabs.com/v1/scrape \
-  -H "Authorization: Bearer YOUR_API_KEY" \
+  <div role="tabpanel" id="p-curl" aria-labelledby="t-curl"><h3 class="tp">curl</h3>
+<pre class="code" tabindex="0"><span class="c"># keyless, plain pages</span>
+curl https://webscraper.apexflowlabs.com/v1/scrape \
   -H "Content-Type: application/json" \
-  -d '{"url":"https://example.com","render":"never"}'</code></pre><div class="cta"><a class="btn" href="/trial.html">Get my free API key →</a><a class="btn ghost" href="/docs.html">Read the API docs</a></div></section>
-<section id="start" class="rv"><p class="eyebrow">Prefer to self-host?</p><h2>Your machine. Your data. Your rules.</h2><p class="note">The self-hosted edition adds crawling, site maps, local search, change tracking and your own model extraction. No hosted account required.</p>
-<p class="pan-cue" aria-hidden="true">Scroll sideways for the full example →</p><pre tabindex="0" role="region" aria-label="Self-hosting command examples"><span class="c"># Install (Python 3.11+)</span>
-pip install <span class="s">"git+https://github.com/Apexflowlabsllc/apex-flow-web-scraper.git"</span>
+  -d '{"url":"https://example.com","render":"never"}'
 
-<span class="c"># Python</span>
-<span class="k">from</span> rainbo_scrape <span class="k">import</span> scrape, map_site
-page = scrape(<span class="s">"https://docs.python.org/3/"</span>, max_age=3600000)
-print(page.markdown)           <span class="c"># headings, GFM tables, fenced code with language</span>
-urls = map_site(<span class="s">"https://example.com"</span>)[<span class="s">"urls"</span>]   <span class="c"># sitemaps (indexes, gzip) + links</span>
+<span class="c"># with a key: JavaScript pages cost 3 credits</span>
+curl https://webscraper.apexflowlabs.com/v1/scrape \
+  -H "Authorization: Bearer YOUR_API_KEY" -H "Content-Type: application/json" \
+  -d '{"url":"https://react.dev/learn","render":"auto"}'</pre></div>
+  <div role="tabpanel" id="p-py" aria-labelledby="t-py" hidden><h3 class="tp">Python</h3>
+<pre class="code" tabindex="0"><span class="c"># pip install requests</span>
+import requests
+r = requests.post("https://webscraper.apexflowlabs.com/v1/scrape",
+                  json={"url": "https://example.com", "render": "never"})
+page = r.json()["result"]
+print(page["markdown"])
+print(page["receipt"]["content_sha256"])
 
-<span class="c"># Command line</span>
-rainbo-scrape fetch https://example.com
-rainbo-scrape index https://example.com/ &amp;&amp; rainbo-scrape search <span class="s">"pricing"</span></pre></section>
+<span class="c"># or keep your Firecrawl SDK, change one URL</span>
+from firecrawl import Firecrawl
+fc = Firecrawl(api_key="YOUR_API_KEY", api_url="https://webscraper.apexflowlabs.com")
+print(fc.scrape("https://example.com", formats=["markdown"]).markdown)
 
-<section id="features" class="rv"><p class="eyebrow">One engine. Two ways to use it.</p><h2 tabindex="-1" data-anchor-heading>Clean structure, from messy sources.</h2><p class="note">Hosted API: single-page and parallel batch scraping, whole-site crawling, change tracking with diffs, reads sized to a token budget, a labelled archive fallback for pages that refuse automated readers, sitemap discovery, CSS extraction, saved-page search, rendering, screenshots and RAG chunks. The full self-hosted toolkit also includes the crawl, search and model tools below.</p>
-<div class="bento">
-<div class="cell w"><h3>Markdown that keeps its shape</h3><p>Headings stay headings, tables become real tables, code keeps its language. Cookie banners and navigation are removed.</p><p><a href="/docs.html">Read the first API call →</a></p></div>
-<div class="cell w"><h3>Schema extraction</h3><p>JSON Schema in, validated JSON out. On the hosted API it costs 150 extra credits per page on paid plans; CSS field extraction is free on every plan.</p><p><a href="/docs.html#extract">See extraction options →</a></p></div>
-<div class="cell w"><h3>Crawl a whole site</h3><p>One call starts a background crawl of a site’s own pages: up to 100 on Pass and Starter, 500 on Growth and 1,000 on Scale. Read pages as they arrive. Failed pages are free.</p><p><a href="/docs.html#crawl">Read the crawl guide →</a></p></div>
-<div class="cell w"><h3>Agent ready</h3><p>Hosted MCP tools for page scrapes, parallel batches, change checks, site maps, whole-site crawls, saved-page search and your credit balance. Every error says whether to retry and where to add credits. Page text is treated as untrusted data.</p><p><a href="/integrations/">Connect your assistant →</a></p></div>
-</div><p class="note"><a href="/docs.html#feature-details">See the full feature reference →</a></p></section>
+<span class="c"># or our package: pip install apex-flow-web-scraper (PyPI 0.13.2)</span></pre></div>
+  <div role="tabpanel" id="p-js" aria-labelledby="t-js" hidden><h3 class="tp">JavaScript</h3>
+<pre class="code" tabindex="0"><span class="c">// Node 18+, no dependencies</span>
+const res = await fetch("https://webscraper.apexflowlabs.com/v1/scrape", {
+  method: "POST", headers: {"Content-Type": "application/json"},
+  body: JSON.stringify({url: "https://example.com", render: "never"})
+});
+const {result} = await res.json();
+console.log(result.markdown, result.receipt.status);
 
-<section id="bench" class="rv"><p class="eyebrow">Benchmark · 5 Nov 2026</p><h2 tabindex="-1" data-anchor-heading>Measured, not claimed.</h2>
-<p class="note">30 public URLs, 94 hand-chosen reference checks, fresh process per URL, cache off. <a href="https://github.com/Apexflowlabsllc/apex-flow-web-scraper/blob/main/BENCHMARK-2026-11-05.md">Read the dated method and results</a>, or re-run it: <code>python tests/benchmark/run_benchmark.py</code></p>
-<div class="bars" id="bars">
-<div class="row"><div class="lab"><strong>Fidelity checks passed</strong><span>of 94</span></div>
-<div class="track"><div class="fill old" style="--w:94.7%"></div></div><div class="note">0.1.0 · 89</div>
-<div class="track"><div class="fill new" style="--w:97.9%"></div></div><div class="note">0.2.0 · 92</div></div>
-<div class="row"><div class="lab"><strong>URLs fetched</strong><span>of 30</span></div>
-<div class="track"><div class="fill old" style="--w:83.3%"></div></div><div class="note">0.1.0 · 25</div>
-<div class="track"><div class="fill new" style="--w:86.7%"></div></div><div class="note">0.2.0 · 26</div></div>
-<div class="row"><div class="lab"><strong>Mean time per URL</strong><span>shorter is better</span></div>
-<div class="track"><div class="fill old" style="--w:100%"></div></div><div class="note">0.1.0 · 4,602 ms</div>
-<div class="track"><div class="fill new" style="--w:47.2%"></div></div><div class="note">0.2.0 · 2,170 ms</div></div>
-</div>
-<h3 style="margin:40px 0 0;font-size:22px">Head to head with Firecrawl</h3>
-<p class="note">24 URLs with hand-checked references, Firecrawl's free keyless tier, scored with the same checks. <a href="https://github.com/Apexflowlabsllc/apex-flow-web-scraper/blob/main/BENCHMARK-2026-11-05.md">Read the dated comparison</a>.</p>
-<p class="pan-cue" aria-hidden="true">Scroll sideways to see the full table →</p><div class="tablewrap" tabindex="0" role="region" aria-label="Benchmark results for Apex and Firecrawl"><table>
-<caption class="sr-only">Apex Flow Web Scraper versus Firecrawl on 24 pages</caption>
-<thead><tr><th>Measure</th><th>Apex Flow Web Scraper</th><th>Firecrawl</th></tr></thead>
-<tbody>
-<tr><td>Fidelity checks passed</td><td class="win">91 / 93</td><td>85 / 93</td></tr>
-<tr><td>Pages where we score higher</td><td class="win">6</td><td>0</td></tr>
-<tr><td>Pages tied</td><td>18</td><td>18</td></tr>
-<tr><td>URLs returned of 30</td><td>26</td><td class="win">30</td></tr>
-</tbody></table></div>
-<p class="note" style="margin-top:12px">Firecrawl returns content for all 30, including two pages we skip because robots.txt disallows us. Its Zillow and Glassdoor output was front-page navigation, not listings or reviews. Hand-scored, one run each, speed not measured.</p></section>
+<span class="c">// or our package: npm install apex-flow-web-scraper (npm 0.13.2)</span>
+import { Apex } from "apex-flow-web-scraper/hosted.mjs";
+const apex = new Apex({ apiKey: process.env.APEX_SCRAPER_API_KEY });
+console.log((await apex.scrape("https://example.com", { outputs: ["markdown"] })).result.markdown);</pre></div>
+  <div role="tabpanel" id="p-mcp" aria-labelledby="t-mcp" hidden><h3 class="tp">MCP</h3>
+<pre class="code" tabindex="0"><span class="c"># Claude Code, keyless: 48 tools listed on 11 Dec 2026</span>
+claude mcp add --transport http apex-scraper https://webscraper.apexflowlabs.com/v1/mcp
 
-<section id="pricing" class="rv"><p class="eyebrow">Simple pricing. No overage surprises.</p><h2 tabindex="-1" data-anchor-heading>Same page counts as Firecrawl, at about half the monthly price.</h2><p class="lede">$49 a month for 100,000 pages, against $99 on Firecrawl Standard. One credit for a plain page. Three for a rendered page. Failed requests return their reserved credits.</p><div class="versus" style="margin:24px 0"><h3>Project Pass</h3><p><b>$5 once · 10,000 credits · 30 days</b></p><p>Enough for 10,000 successful plain pages or 3,333 fully rendered pages. Each pass includes its own API key.</p><button class="btn" data-plan="pass">Buy a $5 pass →</button></div><div class="plans"><div class="plan "><h3>Free trial</h3><div class="pr">$0<small></small></div><small class="note">Try the real API</small><ul><li>1,000 credits, once</li><li>Markdown, documents &amp; chunks</li><li>Rendering &amp; screenshots</li><li>Batch, map &amp; saved-page search</li><li>No payment details required</li></ul><div class="per">No credit card required</div><a class="btn" href="/trial.html">Start free →</a></div><div class="plan "><h3>Starter</h3><div class="pr"><data value="49">$49</data><small> /mo</small></div><small class="note">Your first production pipeline</small><ul><li><data class="plan-credits" value="100000">100,000</data> credits, per month</li><li>Markdown, documents &amp; chunks</li><li>Rendering &amp; screenshots</li><li>Batch, map &amp; saved-page search</li><li>Cancel online anytime</li></ul><div class="per">$0.49 per 1,000 credits</div><button class="btn" data-plan="starter">Choose Starter →</button></div><div class="plan hot"><h3>Growth</h3><div class="pr"><data value="199">$199</data><small> /mo</small></div><small class="note">Room for your data workflows</small><ul><li><data class="plan-credits" value="500000">500,000</data> credits, per month</li><li>Markdown, documents &amp; chunks</li><li>Rendering &amp; screenshots</li><li>Batch, map &amp; saved-page search</li><li>Cancel online anytime</li></ul><div class="per">$0.40 per 1,000 credits</div><button class="btn" data-plan="growth">Choose Growth →</button></div><div class="plan "><h3>Scale</h3><div class="pr"><data value="359">$359</data><small> /mo</small></div><small class="note">Larger recurring workloads</small><ul><li><data class="plan-credits" value="1000000">1,000,000</data> credits, per month</li><li>Markdown, documents &amp; chunks</li><li>Rendering &amp; screenshots</li><li>Batch, map &amp; saved-page search</li><li>Cancel online anytime</li></ul><div class="per">$0.36 per 1,000 credits</div><button class="btn" data-plan="scale">Choose Scale →</button></div></div><div class="calc" id="cost">
-<div class="calc-head"><h3>What would your workload cost?</h3><p class="note">Published monthly prices. Apex also offers 1,000 one-time trial credits. Firecrawl’s free allowance renews monthly.</p></div>
-<div class="calc-controls" hidden><label for="calc-pages">Monthly page volume</label><label for="calc-exact">Pages a month <input id="calc-exact" type="number" min="1000" max="1000000" step="1" value="50000" inputmode="numeric"></label>
-<input type="range" id="calc-pages" min="0" max="1000" step="1" value="475" aria-valuetext="50,000 plain pages per month" aria-describedby="calc-conversion">
-<fieldset class="seg"><legend>Page type</legend><label><input type="radio" name="page-kind" value="1" checked>Plain pages</label><label><input type="radio" name="page-kind" value="3">Pages that need JavaScript</label></fieldset></div>
-<p class="note" id="calc-conversion">Example: 50,000 plain pages × 1 credit = 50,000 Apex credits per month.</p>
-<div class="calc-row"><div class="calc-card us"><span>Apex Flow Web Scraper</span><b data-us>$49</b><small data-us-plan>Starter · 100,000 credits per month</small></div>
-<div class="calc-card them"><span>Firecrawl</span><b data-them>$99</b><small data-them-plan>Standard · 100,000 credits per month</small></div></div>
-<p class="calc-verdict" id="calc-verdict" aria-live="polite">You save $50 a month.</p>
-<p class="note">Firecrawl figures from <a href="https://www.firecrawl.dev/pricing" rel="nofollow noopener">its public pricing page</a>, read 22 November 2026: free 1,000 credits a month, Hobby $19 for 5,000, Standard $99 for 100,000, Growth $399 for 500,000, Scale $749 for 1,000,000, with extra credits added in $5 steps on paid plans. Its annual billing is about 16% lower. Firecrawl counts 1 credit per scraped page; we count 1 for a plain page and 3 for a page rendered in a browser. A one-off job? Our $5 pass covers 10,000 credits once.</p>
-</div>
-<noscript><p class="note">Online checkout requires JavaScript. <a href="mailto:apexflowlabs@gmail.com">Contact support</a> for help choosing a plan.</p></noscript><p class="checkout-feedback" role="status" aria-live="polite"></p><p class="note">Secure checkout with Stripe. USD. Starter, Growth and Scale renew monthly until canceled. Unused credits do not roll over. No automatic overage charges. Requests per minute: 30 on the trial, 60 on Pass and Starter, 120 on Growth, 240 on Scale. Simultaneous page scrapes: 2 on the trial, 6 on Pass and Starter, 12 on Growth, 20 on Scale. Shared capacity and source crawl delays apply. Up to 2 browser renders run at once across the service.</p><div class="versus"><b>Self-hosted is free.</b> Run the self-hosted edition on your infrastructure, or use our hosted API, dashboard and discovery tools. Hosted plans do not include managed proxies or CAPTCHA solving. <a href="/docs.html">Compare capabilities →</a></div><p class="note">Dated price comparisons: <a href="/firecrawl-alternative.html">Firecrawl</a> · <a href="/scrapingbee-alternative.html">ScrapingBee</a> · <a href="/scraperapi-alternative.html">ScraperAPI</a> · <a href="/scrapfly-alternative.html">Scrapfly</a> · <a href="/zenrows-alternative.html">ZenRows</a> · <a href="/apify-alternative.html">Apify</a>.</p><p class="note" style="text-align:center">Parallel requests: Pass 6 · Starter 10 · Growth 25 · Scale 50. Requests per minute: 60 · 120 · 300 · 600. Measured 9 December 2026: 25 pages at once, 45 of 50 returned, none rate-limited.</p>
-</section>
+<span class="c"># add a key for account tools and rendering</span>
+claude mcp add --transport http apex-scraper https://webscraper.apexflowlabs.com/v1/mcp \
+  --header "Authorization: Bearer $APEX_SCRAPER_API_KEY"
 
-<section id="honest" class="rv"><p class="eyebrow">Straight talk</p><h2>What we do not claim.</h2>
-<div class="honest"><p>We do not solve CAPTCHAs or evade bot walls. Sites behind bot walls, such as glassdoor.com, still block live reads; we return a dated Internet Archive copy instead, and it can be days or years old. Our search covers the pages you have read, not the whole web. Rendered pages take 4 to 5 seconds. AI extraction returns valid JSON but can get a field wrong, so check results. The Python and Node clients are in the GitHub repository and are not yet on PyPI or npm. </p></div></section>
-<section id="faq" class="rv"><p class="eyebrow">Questions</p><h2>Answers before you sign up.</h2><details><summary>What is Apex Flow Web Scraper?</summary><p>A hosted API and MCP server that turns public web pages, PDFs and DOCX files into clean Markdown for developers and AI agents. It can read one page, a batch, or crawl a whole site, and it reports what changed since your last read.</p></details><details><summary>How much does it cost?</summary><p>You start with 1,000 free credits. After that it is $5 once for 10,000 credits, or $49, $199 or $359 a month for 100,000, 500,000 or 1,000,000 credits. A plain page costs 1 credit and a rendered page costs 3. Failed and blocked pages cost nothing and there are no automatic overage charges.</p></details><details><summary>How is it different from Firecrawl?</summary><p>It has a $5 one-time option, reports change status on every read, splits pages to fit a token budget, and returns a dated archive copy when a live site refuses. It does not disguise requests or use proxies to get past bot walls, so Firecrawl reads some live pages that we do not; for those we return a labelled archive copy.</p></details><details><summary>Can my AI agent use it?</summary><p>Yes. Connect any MCP client to https://webscraper.apexflowlabs.com/v1/mcp with your API key. There are eight tools for scraping, batches, change checks, site maps, crawls, saved-page search and credits. Errors tell the agent whether to retry and where to add credits.</p></details><details><summary>Does it get past CAPTCHAs and bot walls?</summary><p>No. It does not solve CAPTCHAs, disguise requests or rotate addresses. When a live site refuses, you can ask for the most recent Internet Archive copy, which is labelled with its capture time.</p></details><details><summary>What happens when I run out of credits?</summary><p>Requests return an error with a link to buy more. Nothing is charged automatically. The one-time pass and the monthly plans are on the pricing section of this page.</p></details><details><summary>What happens after I sign up?</summary><p>Free access opens directly in your browser. For purchases, Stripe returns you to your access page after payment. Copy your API key there and keep it safe. Open the dashboard to see your credits or scrape your first page.</p></details><details><summary>What counts as a credit?</summary><p>A standard page costs 1 credit. A page rendered in Brave, including screenshots, costs 3. The API reserves the maximum possible cost first and refunds unused credits. Failed scrapes are not charged.</p></details><details><summary>Can I cancel my subscription?</summary><p>Yes. Open your dashboard, enter your API key and choose Manage billing. Stripe lets you cancel at the end of your paid period and download invoices.</p></details><details><summary>Can it scrape every website?</summary><p>No. Crawls obey robots.txt, and a page you name is read on your request. We do not bypass CAPTCHAs, paywalls or bot walls; a refused page comes back as a labelled archive copy. Our benchmark returned 26 of 30 URLs. Use the free trial to check the public sources your project needs.</p></details><details><summary>Can I use this for RAG?</summary><p>Yes. Send a public URL and a chunks option to get clean Markdown and text chunks. You choose your own embedding model and vector database.</p></details><details><summary>Do I need to install anything?</summary><p>No for the hosted API: any HTTP client works. The self-hosted edition needs Python 3.11 or later, and Brave for rendered pages.</p></details></section>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is Apex Flow Web Scraper?", "acceptedAnswer": {"@type": "Answer", "text": "A hosted API and MCP server that turns public web pages, PDFs and DOCX files into clean Markdown for developers and AI agents. It can read one page, a batch, or crawl a whole site, and it reports what changed since your last read."}}, {"@type": "Question", "name": "How much does it cost?", "acceptedAnswer": {"@type": "Answer", "text": "You start with 1,000 free credits. After that it is $5 once for 10,000 credits, or $49, $199 or $359 a month for 100,000, 500,000 or 1,000,000 credits. A plain page costs 1 credit and a rendered page costs 3. Failed and blocked pages cost nothing and there are no automatic overage charges."}}, {"@type": "Question", "name": "How is it different from Firecrawl?", "acceptedAnswer": {"@type": "Answer", "text": "It has a $5 one-time option, reports change status on every read, splits pages to fit a token budget, and returns a dated archive copy when a live site refuses. It does not disguise requests or use proxies to get past bot walls, so Firecrawl reads some live pages that we do not; for those we return a labelled archive copy."}}, {"@type": "Question", "name": "Can my AI agent use it?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Connect any MCP client to https://webscraper.apexflowlabs.com/v1/mcp with your API key. There are eight tools for scraping, batches, change checks, site maps, crawls, saved-page search and credits. Errors tell the agent whether to retry and where to add credits."}}, {"@type": "Question", "name": "Does it get past CAPTCHAs and bot walls?", "acceptedAnswer": {"@type": "Answer", "text": "No. It does not solve CAPTCHAs, disguise requests or rotate addresses. When a live site refuses, you can ask for the most recent Internet Archive copy, which is labelled with its capture time."}}, {"@type": "Question", "name": "What happens when I run out of credits?", "acceptedAnswer": {"@type": "Answer", "text": "Requests return an error with a link to buy more. Nothing is charged automatically. The one-time pass and the monthly plans are on the pricing section of this page."}}, {"@type": "Question", "name": "What happens after I sign up?", "acceptedAnswer": {"@type": "Answer", "text": "Free access opens directly in your browser. For purchases, Stripe returns you to your access page after payment. Copy your API key there and keep it safe. Open the dashboard to see your credits or scrape your first page."}}, {"@type": "Question", "name": "What counts as a credit?", "acceptedAnswer": {"@type": "Answer", "text": "A standard page costs 1 credit. A page rendered in Brave, including screenshots, costs 3. The API reserves the maximum possible cost first and refunds unused credits. Failed scrapes are not charged."}}, {"@type": "Question", "name": "Can I cancel my subscription?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Open your dashboard, enter your API key and choose Manage billing. Stripe lets you cancel at the end of your paid period and download invoices."}}, {"@type": "Question", "name": "Can it scrape every website?", "acceptedAnswer": {"@type": "Answer", "text": "No. Crawls obey robots.txt, and a page you name is read on your request. We do not bypass CAPTCHAs, paywalls or bot walls; a refused page comes back as a labelled archive copy. Our benchmark returned 26 of 30 URLs. Use the free trial to check the public sources your project needs."}}, {"@type": "Question", "name": "Can I use this for RAG?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Send a public URL and a chunks option to get clean Markdown and text chunks. You choose your own embedding model and vector database."}}, {"@type": "Question", "name": "Do I need to install anything?", "acceptedAnswer": {"@type": "Answer", "text": "No for the hosted API: any HTTP client works. The self-hosted edition needs Python 3.11 or later, and Brave for rendered pages."}}]}</script>
-<section id="go" class="rv" style="text-align:center;padding-bottom:40px"><h2 style="margin-inline:auto">Your next pipeline starts with a URL.</h2>
-<p class="lede" style="margin:0 auto">Try your sources with 1,000 free credits. Upgrade when your pipeline is ready.</p>
-<div class="cta" style="justify-content:center"><a class="btn" href="/trial.html">Get started free →</a><a class="btn ghost" href="/docs.html">Explore the docs</a></div></section>
+<span class="c"># Codex</span>
+codex mcp add apex-scraper --url https://webscraper.apexflowlabs.com/v1/mcp</pre></div>
+ </div>
+ <div class="docs-links"><a class="chip" href="/docs.html">Full API docs</a><a class="chip" href="/openapi.json">OpenAPI 3.1</a><a class="chip" href="/switch-from-firecrawl.html">Switch from Firecrawl</a><a class="chip" href="/integrations/">Integration guides</a><a class="chip" href="/llms.txt">llms.txt</a><a class="chip" href="/SKILL.md">SKILL.md</a></div>
+</div></section>
+
+<section id="channels" aria-labelledby="h-channels"><div class="wrap">
+ <div class="sec-head"><p class="eyebrow">Channels</p><h2 id="h-channels">Where you can use it <em>today.</em></h2>
+ <p class="lede">What is live now is marked Live. Anything under store review or in development is marked so, with the date we last checked.</p></div>
+ <div class="ch">
+  <article class="card"><span class="badge live">Live</span><h3>REST API /v1</h3><p>Scrape, batch, map, crawl, packages. OpenAPI 3.1 spec published.</p></article>
+  <article class="card"><span class="badge live">Live</span><h3>Firecrawl-compatible /v2</h3><p>Scrape, crawl, map, batch. Change the base URL and keep your SDK. Search on /v2 is covered under Coming next.</p></article>
+  <article class="card"><span class="badge live">Live</span><h3>Hosted MCP</h3><p>48 tools, keyless or keyed, listed in the official MCP Registry. Works with Claude Code, Codex, Cursor and more.</p></article>
+  <article class="card"><span class="badge live">Live</span><h3>Python and Node</h3><p>apex-flow-web-scraper 0.13.2 on PyPI and on npm, both verified 11 Dec 2026.</p></article>
+  <article class="card"><span class="badge live">Live</span><h3>Agent files</h3><p>llms.txt, llms-full.txt, SKILL.md, Markdown mirror of every page and integration guides for coding assistants.</p></article>
+  <article class="card"><span class="badge live">Live</span><h3>Dashboard</h3><p>Check credits, manage billing and cancel with your API key.</p></article>
+  <article class="card"><span class="badge soon">In store review</span><h3>Android app</h3><p>Google Play listing, in review as of our 11 Dec 2026 audit. Not downloadable yet.</p></article>
+  <article class="card"><span class="badge soon">In store review</span><h3>iPhone app</h3><p>App Store submission waiting for review as of 9 Dec 2026. Not downloadable yet.</p></article>
+ </div>
+</div></section>
+
+<section id="next" aria-labelledby="h-next"><div class="wrap">
+ <div class="road">
+  <p class="eyebrow" style="color:var(--bl)">Coming next. Not live. No dates promised</p>
+  <h2 id="h-next">The roadmap, <em>labelled as a roadmap.</em></h2>
+  <p class="lede">Nothing in this section works today. It is here because the comparison above shows where Firecrawl is ahead and we would rather tell you what we are closing than hide it.</p>
+  <div class="grid">
+   <div class="item"><h3>Actions parity <span class="badge soon">Planned</span></h3><p>Press keys and run sandboxed JavaScript between steps, plus PDF capture.</p></div>
+   <div class="item"><h3>Pagination and infinite scroll <span class="badge soon">Planned</span></h3><p>One option to scroll until stable or follow pagination up to a page limit.</p></div>
+   <div class="item"><h3>Signed webhooks <span class="badge soon">Planned</span></h3><p>HMAC-signed events for crawl, batch and monitor runs.</p></div>
+   <div class="item"><h3>OCR and tables in PDFs <span class="badge soon">Planned</span></h3><p>Scanned PDFs read with OCR and tables kept as tables. Today PDFs are text only and over-100-page PDFs fail.</p></div>
+   <div class="item"><h3>Typed extraction <span class="badge soon">Planned</span></h3><p>Schema-in, validated-JSON-out at a lower credit price than today's +150.</p></div>
+   <div class="item"><h3>Web search chain <span class="badge soon">Planned</span></h3><p>Open-web search on more than one provider. Today /v1/search covers only pages your account already read.</p></div>
+   <div class="item"><h3>About 20 more data packages <span class="badge soon">Planned</span></h3><p>Open-data sources such as SEC filings, FDA recalls, weather, census and product-safety notices, at one credit.</p></div>
+   <div class="item"><h3>Render-required detection <span class="badge soon">Planned</span></h3><p>Never return a loading shell as a success; offer a one-click rendered retry.</p></div>
+   <div class="item"><h3>Trust track <span class="badge soon">Planned</span></h3><p>Signed receipts, a public status page with history, a DPA template and a no-retention mode.</p></div>
+  </div>
+ </div>
+</div></section>
+
+<section id="trust" aria-labelledby="h-trust"><div class="wrap">
+ <div class="sec-head"><p class="eyebrow">Trust</p><h2 id="h-trust">Proof you can <em>check yourself.</em></h2></div>
+ <div class="trust">
+  <ul>
+   <li><b>Receipts.</b> Every successful reply includes the requested and final URL, HTTP status, fetch time, robots.txt result, whether it was rendered, and SHA-256 hashes of the source and the content.</li>
+   <li><b>Robots.</b> Crawls and maps always obey robots.txt and Crawl-delay. A page you name is read on your request, with the robots result recorded in the receipt.</li>
+   <li><b>No evasion.</b> We do not solve CAPTCHAs, rotate proxies or disguise requests. When a live site refuses, you can receive a labelled Internet Archive copy, with its capture time, or the error.</li>
+   <li><b>Untrusted by default.</b> Replies are flagged <code>untrusted_source</code> so agents treat page text as data, not instructions.</li>
+   <li><b>Fair billing.</b> Failed pages are free, no automatic overage, cancel online.</li>
+   <li><b>What we do not have yet.</b> No SOC 2 report, no SLA, no uptime guarantee. See <a href="/security.html">security</a> and <a href="/status.html">status</a>.</li>
+  </ul>
+  <div>
+<pre class="code" tabindex="0" aria-label="Example receipt JSON"><span class="c">// real reply, example.com, 11 Dec 2026</span>
+"receipt": {
+  "requested_url": "https://example.com/",
+  "final_url": "https://example.com/",
+  "status": 200,
+  "fetched_at": "2026-12-11T20:11:00Z",
+  "robots_txt": "allowed",
+  "rendered": false,
+  "content_sha256": "0a080719be9fbb82a86a45b80dc8c2a4...",
+  "source_sha256": "25ddf2c883e0d1958ea971d279a7e4f0..."
+}</pre>
+  </div>
+ </div>
+</div></section>
+
+<section id="faq" aria-labelledby="h-faq"><div class="wrap">
+ <div class="sec-head"><p class="eyebrow">Questions</p><h2 id="h-faq">Answers before <em>you sign up.</em></h2></div>
+ <div class="faq"><details><summary>What is Apex Flow Web Scraper?</summary><p>A hosted API and MCP server that turns public web pages, PDFs and Word files into clean Markdown for developers and AI agents. It reads one page, a batch, or a whole site, and every reply carries a source receipt: content hash, final URL, HTTP status, robots.txt result and fetch time.</p></details><details><summary>How much does it cost?</summary><p>You start with 1,000 free credits, once, with no card. After that it is $5 once for 10,000 credits that last 30 days, or $49, $199 or $359 a month for 100,000, 500,000 or 1,000,000 credits. A plain page costs 1 credit and a rendered JavaScript page costs 3. Failed pages return their credits, and there are no automatic overage charges.</p></details><details><summary>How does it compare with Firecrawl?</summary><p>On list price a 100,000-credit plan is $49 here and $99 monthly ($83 annual) at Firecrawl, read from their pricing page on 11 December 2026. Firecrawl is ahead on a stateful browser, webhooks, SOC 2 Type II, SDK languages, concurrency at the top plan and a monthly free tier. We have not yet run both tools on the same URL set, so we publish no head-to-head speed or pass-rate claim. The full list, with dates, is in the How we compare section.</p></details><details><summary>Can my AI agent use it without signing up?</summary><p>Yes for plain pages. The hosted MCP server at https://webscraper.apexflowlabs.com/v1/mcp lists 48 tools (checked 11 December 2026) and works without a key; the REST demo on this page reads 50 plain pages a day per visitor. JavaScript rendering, screenshots and extraction need a free key.</p></details><details><summary>Does it get past CAPTCHAs and bot walls?</summary><p>No. It does not solve CAPTCHAs, rotate proxies or disguise requests. When a live site refuses, you can receive the most recent Internet Archive copy, labelled with its capture time. Of 61 public URLs we read keyless on 11 December 2026, 34 worked fully, 7 partly, 10 were blocked by the platform, 7 failed because of our own bugs and 3 were untestable.</p></details><details><summary>What counts as a credit?</summary><p>A plain page is 1 credit. A page rendered in a browser, including screenshots, is 3. A data package answer is 1. CSS field extraction is free. AI schema extraction adds 150 credits per page on paid plans, which is more than Firecrawl&#x27;s documented +4. The API reserves the maximum cost first and refunds what it does not use.</p></details><details><summary>What happens when I run out of credits?</summary><p>Requests return an error with a link to buy more. Nothing is charged automatically.</p></details><details><summary>Can I cancel?</summary><p>Yes. Open the dashboard, enter your API key and choose Manage billing. Stripe lets you cancel at the end of the paid period and download invoices. If you subscribed through Apple or Google Play, cancel in that store; the support page has the steps.</p></details><details><summary>Which features are not live yet?</summary><p>Actions parity (press, JavaScript execution), pagination and infinite scroll as one option, webhooks, OCR and tables for PDFs, typed extraction, web search on a provider chain and about twenty more data packages are planned. They are listed under Coming next and are not available today.</p></details></div>
+</div></section>
+
+<section id="support" aria-labelledby="h-support"><div class="wrap">
+ <div class="support"><div><p class="eyebrow">Support</p><h2 id="h-support">A person answers.</h2><p class="lede" style="margin-top:12px">Email <a href="mailto:apexflowlabs@gmail.com">apexflowlabs@gmail.com</a>. Cancellation and refund steps, including Apple and Google Play, are on the support page.</p></div>
+  <div class="hero-cta" style="margin:0"><a class="btn" href="/support.html">Support page</a><a class="btn ghost" href="/trial.html">Get a free key</a></div></div>
+</div></section>
 </main>
-<footer><div>Apex Flow Web Scraper · by Apex Flow Labs · Owned infrastructure, no hosted scraping calls.</div><div><a href="https://github.com/Apexflowlabsllc/apex-flow-web-scraper" rel="noopener">GitHub</a> · <a href="https://glama.ai/mcp/servers/Apexflowlabsllc/apex-flow-web-scraper">Glama</a> · <a href="https://glama.ai/mcp/connectors/io.github.Apexflowlabsllc/apex-flow-web-scraper">Remote MCP on Glama</a> · <a href="/docs.html">Docs</a> · <a href="/integrations/">Integrations</a> · <a href="/openapi.json">OpenAPI</a> · <a href="/compare.html">Compare</a> · <a href="/faq.html">FAQ</a> · <a href="/apex-vs-firecrawl.html">Vs Firecrawl</a> · <a href="/migrate-from-firecrawl.html">Migrate</a> · <a href="/web-scraping-api-for-ai-agents.html">For agents</a> · <a href="/changelog.html">Changelog</a> · <a href="/status.html">Status</a> · <a href="/security.html">Security</a> · <a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="/support.html">Support</a> · <a href="https://pulse.apexflowlabs.com">Apex Flow Pulse</a> · <a href="https://www.apexflowlabs.com">Apex Flow Labs</a></div></footer>
-<p data-apex-pulse-account="auto" hidden style="max-width:1180px;margin:0 auto;padding:1rem 20px;color:#9aa4b2;font-size:12px;display:none">Apex Flow Pulse</p>
-<aside class="pulse-preview" aria-labelledby="pulse-preview-title">
-  <h2 id="pulse-preview-title">Apex Flow Pulse</h2>
-  <a href="https://www.apexflowlabs.com/pulse/apex-flow-web-scraper/live">View live activity →</a>
-</aside>
-</div>
-<script type="module" src="/assets/hero/launch.js"></script>
-<script defer src="/enhance.js"></script>
+
+<footer class="foot"><div class="wrap">
+ <div>Apex Flow Web Scraper by Apex Flow Labs LLC. Page dated 2026-12-11. Public-web reads only; follow each site's terms.</div>
+ <nav class="links" aria-label="Footer">
+  <a href="/docs.html">Docs</a><a href="/integrations/">Integrations</a><a href="/openapi.json">OpenAPI</a><a href="/compare.html">Compare</a><a href="/faq.html">FAQ</a><a href="/apex-vs-firecrawl.html">Vs Firecrawl</a><a href="/migrate-from-firecrawl.html">Migrate</a><a href="/web-scraping-api-for-ai-agents.html">For agents</a><a href="/changelog.html">Changelog</a><a href="/status.html">Status</a><a href="/security.html">Security</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/support.html">Support</a><a href="https://github.com/Apexflowlabsllc/apex-flow-web-scraper" rel="noopener">GitHub</a><a href="https://www.npmjs.com/package/apex-flow-web-scraper" rel="noopener">npm</a><a href="https://pypi.org/project/apex-flow-web-scraper/" rel="noopener">PyPI</a>
+ </nav>
+ <p data-apex-pulse-account="auto" hidden style="display:none">Apex Flow Pulse</p>
+ <aside class="pulse-preview" aria-labelledby="pulse-preview-title"><h2 id="pulse-preview-title">Apex Flow Pulse</h2><a href="https://www.apexflowlabs.com/pulse/apex-flow-web-scraper/live">View live activity</a></aside>
+</div></footer>
+<link rel="stylesheet" href="/network-footer.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/network-footer.css"></noscript>
 <section class="afl-network-footer" data-afl-site="webscraper" data-afl-roster="2026-12-08.1" aria-label="Apex Flow Labs network">
   <div data-afl-part="inner">
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "@id": "https://webscraper.apexflowlabs.com/#organization", "name": "Apex Flow Web Scraper", "url": "https://webscraper.apexflowlabs.com", "parentOrganization": {"@type": "Organization", "@id": "https://www.apexflowlabs.com/#organization", "name": "Apex Flow Labs", "url": "https://www.apexflowlabs.com"}, "sameAs": ["https://www.youtube.com/@ApexFlowWebScraper", "https://www.facebook.com/1479346898593125", "https://www.instagram.com/apexflow.webscraper/"]}</script>
@@ -573,5 +587,92 @@ rainbo-scrape index https://example.com/ &amp;&amp; rainbo-scrape search <span c
     </nav>
   </div>
 </section>
-<script src="https://assist.159.223.109.53.nip.io/w.js" async></script></body>
+<script>(()=>{
+'use strict';
+var d=document,$=function(s,r){return (r||d).querySelector(s)};
+/* mobile menu */
+var menu=$('.menu');
+if(menu){
+  d.addEventListener('keydown',function(e){if(e.key==='Escape'&&menu.open){menu.open=false;$('summary',menu).focus()}});
+  menu.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){menu.open=false})});
+}
+/* tabs */
+var tabs=$('.tabs');
+if(tabs){
+  var list=$('[role=tablist]',tabs),btns=[].slice.call(list.querySelectorAll('[role=tab]'));
+  var pick=function(b,focus){
+    btns.forEach(function(x){
+      var on=x===b;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;
+      $('#'+x.getAttribute('aria-controls')).hidden=!on;
+    });
+    if(focus)b.focus();
+  };
+  btns.forEach(function(b,i){
+    b.addEventListener('click',function(){pick(b)});
+    b.addEventListener('keydown',function(e){
+      var n=null;
+      if(e.key==='ArrowRight')n=btns[(i+1)%btns.length];
+      else if(e.key==='ArrowLeft')n=btns[(i+btns.length-1)%btns.length];
+      else if(e.key==='Home')n=btns[0];else if(e.key==='End')n=btns[btns.length-1];
+      if(n){e.preventDefault();pick(n,true)}
+    });
+  });
+}
+/* live keyless demo: prints a real receipt */
+var form=$('#tryform');
+if(form){
+  var API=window.APEX_API_BASE||'';
+  var st=$('#trystatus'),out=$('#tryout'),rc=$('#receipt'),mdbox=$('#trymd'),btn=$('button',form);
+  var set=function(id,v){var e=$('#'+id);if(e)e.textContent=v};
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var url=$('#tryurl').value.trim();
+    st.textContent='Reading the page...';btn.disabled=true;
+    var ctl=new AbortController(),t=setTimeout(function(){ctl.abort()},45000);
+    fetch(API+'/v1/scrape',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:url,render:'never',outputs:['markdown']}),signal:ctl.signal})
+      .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
+      .then(function(x){
+        var j=x.j;
+        if(!x.ok){
+          st.textContent=j.code==='insufficient_credits'?'Free reads from your network are used up for today. A free key gives you 1,000 more.':(j.error||'That page could not be read.');
+          return;
+        }
+        var res=j.result||j,rcp=res.receipt||{},md=res.markdown||(res.outputs&&res.outputs.markdown)||'';
+        mdbox.textContent=(md||'(no text on this page; it may need rendering, which needs a free key)').slice(0,1400);
+        set('r-url',rcp.final_url||res.url||url);set('r-status',String(rcp.status||''));
+        set('r-robots',rcp.robots_txt||'');set('r-at',rcp.fetched_at||'');
+        set('r-sha',(rcp.content_sha256||'').slice(0,16)+'...');
+        set('r-credits',String(j.credits_used==null?1:j.credits_used));
+        set('r-chars',md.length.toLocaleString()+' chars');
+        var stamp=$('#r-stamp');if(stamp)stamp.textContent='ROBOTS: '+String(rcp.robots_txt||'n/a').toUpperCase();
+        set('r-head','LIVE RECEIPT');set('r-src','Printed just now by the live API. Not a sample.');
+        rc.classList.remove('fresh');void rc.offsetWidth;rc.classList.add('fresh');
+        st.textContent='';
+      })
+      .catch(function(){st.textContent='The service is busy or the page timed out. Please retry.'})
+      .then(function(){clearTimeout(t);btn.disabled=false});
+  });
+}
+/* idle extras: page view, checkout, pulse */
+var idle=function(f){('requestIdleCallback' in window)?requestIdleCallback(f,{timeout:2500}):setTimeout(f,1200)};
+var load=function(src){var s=d.createElement('script');s.src=src;s.defer=true;d.head.appendChild(s)};
+window.addEventListener('load',function(){
+  idle(function(){
+    if(/^(localhost|127\.)/.test(location.hostname))return;
+    try{var b=JSON.stringify({event:'page_view'});if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/event',new Blob([b],{type:'application/json'}))))fetch('/api/event',{method:'POST',headers:{'Content-Type':'application/json'},body:b,keepalive:true}).catch(function(){})}catch(x){}
+    load('/pulse-status.js');
+    load('/checkout.js');
+  });
+},{once:true});
+d.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-plan]');
+  if(!b||b.dataset.ready)return;
+  e.preventDefault();e.stopPropagation();
+  if(window.__apexCheckout)return;
+  var s=d.createElement('script');s.src='/checkout.js';s.onload=function(){b.click()};d.head.appendChild(s);
+},true);
+})();
+</script>
+<script src="https://assist.159.223.109.53.nip.io/w.js" async></script>
+</body>
 </html>
