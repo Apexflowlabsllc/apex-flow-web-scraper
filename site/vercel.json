@@ -20,6 +20,7 @@
     {"source":"/apex-vs-firecrawl","destination":"/apex-vs-firecrawl.html"},
     {"source":"/migrate-from-firecrawl","destination":"/migrate-from-firecrawl.html"},
     {"source":"/privacy","destination":"/privacy.html"},
+    {"source":"/support","destination":"/support.html"},
     {"source":"/security","destination":"/security.html"},
     {"source":"/benchmarks","destination":"/benchmarks.html"},
     {"source":"/switch-from-firecrawl","destination":"/switch-from-firecrawl.html"},
