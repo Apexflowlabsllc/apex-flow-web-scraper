@@ -7,7 +7,7 @@
   <url><loc>https://webscraper.apexflowlabs.com/compare.html</loc><lastmod>2026-12-04</lastmod><priority>0.9</priority></url>
   <url><loc>https://webscraper.apexflowlabs.com/trial.html</loc><lastmod>2026-12-03</lastmod><priority>0.7</priority></url>
   <url><loc>https://webscraper.apexflowlabs.com/firecrawl-alternative.html</loc><lastmod>2026-12-04</lastmod><priority>0.9</priority></url>
-  <url><loc>https://webscraper.apexflowlabs.com/switch-from-firecrawl.html</loc><lastmod>2026-12-04</lastmod><priority>0.8</priority></url>
+  <url><loc>https://webscraper.apexflowlabs.com/switch-from-firecrawl.html</loc><lastmod>2026-12-12</lastmod><priority>0.8</priority></url>
   <url><loc>https://webscraper.apexflowlabs.com/fit-web-page-in-llm-context.html</loc><lastmod>2026-12-01</lastmod><priority>0.7</priority></url>
   <url><loc>https://webscraper.apexflowlabs.com/track-web-page-changes-api.html</loc><lastmod>2026-12-01</lastmod><priority>0.7</priority></url>
   <url><loc>https://webscraper.apexflowlabs.com/scrapingbee-alternative.html</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
@@ -49,13 +49,24 @@
   <url><loc>https://webscraper.apexflowlabs.com/migrate-from-firecrawl.html</loc><lastmod>2026-12-04</lastmod><priority>0.9</priority></url>
   <url><loc>https://webscraper.apexflowlabs.com/faq.html</loc><lastmod>2026-12-04</lastmod><priority>0.9</priority></url>
   <url><loc>https://webscraper.apexflowlabs.com/web-scraping-api-for-ai-agents.html</loc><lastmod>2026-12-04</lastmod><priority>0.9</priority></url>
-  <url><loc>https://webscraper.apexflowlabs.com/security.html</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
+  <url><loc>https://webscraper.apexflowlabs.com/security.html</loc><lastmod>2026-12-12</lastmod><priority>0.6</priority></url>
   <url><loc>https://webscraper.apexflowlabs.com/support.html</loc><lastmod>2026-12-11</lastmod><priority>0.6</priority></url>
-  <url><loc>https://webscraper.apexflowlabs.com/status.html</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
-  <url><loc>https://webscraper.apexflowlabs.com/changelog.html</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
+  <url><loc>https://webscraper.apexflowlabs.com/status.html</loc><lastmod>2026-12-12</lastmod><priority>0.6</priority></url>
+  <url><loc>https://webscraper.apexflowlabs.com/changelog.html</loc><lastmod>2026-12-12</lastmod><priority>0.6</priority></url>
   <url><loc>https://webscraper.apexflowlabs.com/startups.html</loc><lastmod>2026-12-04</lastmod><priority>0.5</priority></url>
   <url><loc>https://webscraper.apexflowlabs.com/benchmarks.html</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
   <url><loc>https://webscraper.apexflowlabs.com/llms.txt</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
   <url><loc>https://webscraper.apexflowlabs.com/llms-full.txt</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
   <url><loc>https://webscraper.apexflowlabs.com/agent-onboarding/SKILL.md</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
+  <url><loc>https://webscraper.apexflowlabs.com/pricing.html</loc><lastmod>2026-12-12</lastmod><priority>0.9</priority></url>
+  <url><loc>https://webscraper.apexflowlabs.com/plans.html</loc><lastmod>2026-12-12</lastmod><priority>0.8</priority></url>
+  <url><loc>https://webscraper.apexflowlabs.com/enterprise.html</loc><lastmod>2026-12-12</lastmod><priority>0.7</priority></url>
+  <url><loc>https://webscraper.apexflowlabs.com/switch.html</loc><lastmod>2026-12-12</lastmod><priority>0.7</priority></url>
+  <url><loc>https://webscraper.apexflowlabs.com/switch-from-apify.html</loc><lastmod>2026-12-12</lastmod><priority>0.6</priority></url>
+  <url><loc>https://webscraper.apexflowlabs.com/switch-from-bright-data.html</loc><lastmod>2026-12-12</lastmod><priority>0.6</priority></url>
+  <url><loc>https://webscraper.apexflowlabs.com/switch-from-zyte.html</loc><lastmod>2026-12-12</lastmod><priority>0.6</priority></url>
+  <url><loc>https://webscraper.apexflowlabs.com/switch-from-oxylabs.html</loc><lastmod>2026-12-12</lastmod><priority>0.6</priority></url>
+  <url><loc>https://webscraper.apexflowlabs.com/switch-from-scraperapi.html</loc><lastmod>2026-12-12</lastmod><priority>0.6</priority></url>
+  <url><loc>https://webscraper.apexflowlabs.com/switch-from-scrapingbee.html</loc><lastmod>2026-12-12</lastmod><priority>0.6</priority></url>
+  <url><loc>https://webscraper.apexflowlabs.com/switch-from-scrapfly.html</loc><lastmod>2026-12-12</lastmod><priority>0.6</priority></url>
 </urlset>

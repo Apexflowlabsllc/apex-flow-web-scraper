@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Switch from ScrapingBee · Apex Flow Web Scraper</title><meta name="description" content="Moving from ScrapingBee to Apex Flow Web Scraper: documented pains with sources and dates, where ScrapingBee is ahead, and how to try your own pages."><link rel="canonical" href="https://webscraper.apexflowlabs.com/switch-from-scrapingbee.html"><link rel="stylesheet" href="/app.css">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="text/markdown" href="/switch-from-scrapingbee.md">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://webscraper.apexflowlabs.com/#org","name":"Apex Flow Labs","url":"https://apexflowlabs.com","logo":"https://webscraper.apexflowlabs.com/assets/favicon.svg","sameAs":["https://github.com/Apexflowlabsllc","https://registry.modelcontextprotocol.io/v0/servers?search=io.github.Apexflowlabsllc/apex-flow-web-scraper"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://webscraper.apexflowlabs.com/#app","name":"Apex Flow Web Scraper","alternateName":["Apex Scraper","Apex Flow Scraper"],"url":"https://webscraper.apexflowlabs.com/","applicationCategory":"DeveloperApplication","applicationSubCategory":"Web scraping API","operatingSystem":"Any (hosted API); Windows, macOS, Linux (self-hosted)","description":"Web scraping API and MCP server for AI agents. Turns public web pages, PDFs and DOCX files into clean Markdown, crawls and maps sites, tracks changes with diffs and fits pages into a token budget. Failed pages are free; no automatic overage.","featureList":["URL to Markdown","JavaScript rendering","Batch scrape","Site crawl","Site map","Change tracking with diffs","Token-budget reads","Internet Archive fallback","CSS field extraction","JSON Schema extraction","Hosted MCP server","OpenAPI 3.1"],"publisher":{"@id":"https://webscraper.apexflowlabs.com/#org"},"offers":[{"@type":"Offer","name":"Free trial","price":"0","priceCurrency":"USD","description":"1,000 credits, no card"},{"@type":"Offer","name":"Project Pass","price":"5","priceCurrency":"USD","description":"10,000 credits, one time, valid 30 days"},{"@type":"Offer","name":"Starter","price":"49","priceCurrency":"USD","priceSpecification":{"@type":"UnitPriceSpecification","price":"49","priceCurrency":"USD","billingDuration":"P1M"},"description":"100,000 credits per month"},{"@type":"Offer","name":"Growth","price":"199","priceCurrency":"USD","description":"500,000 credits per month"},{"@type":"Offer","name":"Scale","price":"359","priceCurrency":"USD","description":"1,000,000 credits per month"}],"softwareHelp":{"@type":"CreativeWork","url":"https://webscraper.apexflowlabs.com/docs.html"}}</script>
+<meta property="og:title" content="Switch from ScrapingBee · Apex Flow Web Scraper">
+<meta property="og:description" content="Moving from ScrapingBee to Apex Flow Web Scraper: documented pains with sources and dates, where ScrapingBee is ahead, and how to try your own pages.">
+<meta property="og:url" content="https://webscraper.apexflowlabs.com/switch-from-scrapingbee.html">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://webscraper.apexflowlabs.com/assets/og-scraper-2026-11-22.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Crawler robots walking across a web page and filling a structured dataset">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Switch from ScrapingBee · Apex Flow Web Scraper">
+<meta name="twitter:description" content="Moving from ScrapingBee to Apex Flow Web Scraper: documented pains with sources and dates, where ScrapingBee is ahead, and how to try your own pages.">
+<meta name="twitter:image" content="https://webscraper.apexflowlabs.com/assets/og-scraper-2026-11-22.jpg">
+<meta name="twitter:image:alt" content="Crawler robots walking across a web page and filling a structured dataset">
+<script src="/navigation.js" defer></script>
+</head><body><nav aria-label="Primary"><a href="/">APEX FLOW WEB SCRAPER</a><span class="desktop-nav"><a href="/dashboard.html">Dashboard →</a></span><details class="mobile-nav">
+  <summary>Menu</summary>
+  <div class="mobile-nav-links">
+    <a href="/#features">Features</a>
+    <a href="/docs.html">Docs</a>
+    <a href="/integrations/">Integrations</a>
+    <a href="/compare.html">Compare</a>
+    <a href="/pricing.html">Pricing</a><a href="/plans.html">Plans</a><a href="/status.html">Status</a>
+    <a href="/dashboard.html">Dashboard</a>
+    <a href="https://github.com/Apexflowlabsllc/apex-flow-web-scraper" rel="noopener">GitHub</a>
+  </div>
+</details></nav><main>
+<p class="eyebrow">Switch from ScrapingBee</p>
+<h1>Moving from ScrapingBee to Apex Flow Web Scraper.</h1>
+<p class="lede">Who this is for: teams that read public pages into Markdown or structured data, and that want a flat per-page price and receipts. Who should stay with ScrapingBee: anyone whose pages need proxies, CAPTCHA solving or other ways around bot walls. We do not offer those.</p>
+<h2>Documented pains with ScrapingBee</h2>
+<p>Each row is a paraphrase of a source we read, with the date. Nothing here is our opinion of ScrapingBee's quality.</p>
+<p>ScrapingBee's G2 page returned HTTP 403 to our reader and we did not work around it, so there are no review counts here. The Prospeo article is published by a company that sells a competing data product; read it with that in mind.</p>
+<div style="overflow-x:auto"><table><thead><tr><th>Pain</th><th>How many</th><th>Source</th><th>Date</th><th>What Apex does today</th></tr></thead><tbody><tr><td>JavaScript rendering costs 5 credits against 1 for a plain request</td><td>Vendor pricing page</td><td><a href="https://www.scrapingbee.com/pricing/" rel="noopener">ScrapingBee pricing</a></td><td>Read 13 Nov 2026</td><td>A rendered page is 3 credits.</td></tr><tr><td>Stealth proxy requests cost many more credits (one aggregator says 75)</td><td>Secondary source</td><td><a href="https://prospeo.io/s/scrapingbee-alternatives" rel="noopener">Prospeo</a></td><td>2026</td><td>One flat table: plain page 1 credit, rendered page 3, no per-site multipliers (<a href="/pricing.html">pricing</a>).</td></tr></tbody></table></div>
+<h2>Where ScrapingBee is ahead</h2>
+<ul><li>The lowest price per basic credit among the paid APIs we read: $0.10 per 1,000 on its $99 plan against our $0.40 on Growth (its pricing page, 13 November 2026).</li><li>Managed proxies, including stealth; we offer none.</li><li>100 concurrent requests on its Startup plan according to our notes, against our 20 on Scale.</li></ul>
+<h2>Try it on your own pages</h2>
+<p>Get a key, then send one of your own URLs. Replace the URL with a page ScrapingBee struggles with and read the receipt in the reply.</p>
+<pre>curl -X POST https://webscraper.apexflowlabs.com/v1/scrape \
+  -H "Authorization: Bearer $APEX_SCRAPER_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://example.com","render":"auto"}'</pre>
+<p><code>render</code> is <code>never</code> (1 credit), <code>auto</code> (1 to 3) or <code>always</code> (3). Parameters differ between services, so map yours against the <a href="/docs.html">docs</a>; we do not claim a drop-in match for ScrapingBee.</p>
+<p class="muted"><small>Competitor facts expire. Pains and prices are from the sources and dates shown; check them before you decide. See also <a href="/compare.html">every comparison</a> and <a href="/switch.html">the other switch guides</a>.</small></p>
+<p><a class="button" href="/trial.html">Get 1,000 free credits →</a> <a class="button secondary" href="/plans.html">Compare plans</a></p>
+</main><script src="https://assist.159.223.109.53.nip.io/w.js" async></script></body></html>

@@ -69,3 +69,26 @@ A plain page is 1 credit, a rendered page is 3, and JSON schema extraction is 15
 Crawls and maps obey robots.txt. A page you name in a single scrape is read even where robots.txt disallows it, and the receipt says so. ignoreRobotsTxt is rejected.
 
 [Get an Apex key →](/trial.html) [Price comparison](/firecrawl-alternative.html)
+
+## Documented pains with Firecrawl
+
+Each row is a paraphrase of a source we read, with the date. Nothing here is our opinion of Firecrawl's quality.
+
+| Pain | How many | Source | Date | What Apex does today |
+|---|---|---|---|---|
+| Credits run out faster than expected | 284 reviews mention it | [G2 Firecrawl](https://www.g2.com/products/firecrawl/reviews) | Nov-Dec 2026 | One flat table: plain page 1 credit, rendered page 3, no per-site multipliers ([pricing](/pricing.html)). |
+| Subscription plans feel expensive | 273 reviews | [G2 Firecrawl](https://www.g2.com/products/firecrawl/reviews) | Nov-Dec 2026 | A $5 Project Pass for 10,000 credits, valid 30 days, with no subscription and no renewal. |
+| Credit cost differs by feature and endpoint | 160 reviews | [G2 Firecrawl](https://www.g2.com/products/firecrawl/reviews) | Nov-Dec 2026 | One flat table: plain page 1 credit, rendered page 3, no per-site multipliers ([pricing](/pricing.html)). |
+| Free tier used up quickly (one reviewer: 1,000 credits gone in about 15 days) | 116 reviews | [G2 Firecrawl](https://www.g2.com/products/firecrawl/reviews) | Oct-Dec 2026 | Our trial is also 1,000 credits, once. We are not ahead here. |
+| Wants pay-as-you-go or a one-time purchase | 93 reviews | [G2 Firecrawl](https://www.g2.com/products/firecrawl/reviews) | Nov 2026 | A $5 Project Pass for 10,000 credits, valid 30 days, with no subscription and no renewal. |
+| A page that returns 403 or 404 still costs 1 credit | Vendor billing page | [Firecrawl billing](https://docs.firecrawl.dev/billing) | Read 11 Dec 2026 | A page that returns an error status was charged 0 credits on 5 of 5 test URLs (11 December 2026). |
+| Local MCP install fails on some systems (Windows, WSL, startup errors) | GitHub issues #18, #36, #133 | [firecrawl-mcp-server issues](https://github.com/firecrawl/firecrawl-mcp-server/issues/18) | 2025-2026 | A hosted MCP URL: paste `https://webscraper.apexflowlabs.com/v1/mcp` and your key into your client; nothing to install. |
+
+G2 theme counts are G2's own automatic tagging of real reviews: the number is how many reviews mention the theme, not a score. Read between 11 November and 12 December 2026; re-read before relying on them.
+
+## Where Firecrawl is ahead
+
+- A monthly free allowance of 1,000 credits.
+- More simultaneous requests on the larger plans (100 on Scale against our 20).
+- SOC 2 Type II on its security page; we have no SOC 2 report.
+- A stateful browser session, more SDK languages and a much larger catalogue of ready-made data sources.

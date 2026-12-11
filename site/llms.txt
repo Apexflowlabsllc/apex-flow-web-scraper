@@ -59,3 +59,11 @@ Python: `pip install apex-flow-web-scraper` (on PyPI). Hosted MCP over stdio: `u
 - YouTube: https://www.youtube.com/@ApexFlowWebScraper
 - Facebook: https://www.facebook.com/1479346898593125
 - Instagram: https://www.instagram.com/apexflow.webscraper/
+
+## Plans, status and switch guides
+- Pricing and what is billed: https://webscraper.apexflowlabs.com/pricing.html
+- Plan comparison: https://webscraper.apexflowlabs.com/plans.html
+- Live API health and uptime (unmonitored until a monitor is attached): https://webscraper.apexflowlabs.com/status.html
+- Security and enterprise checklist (no SOC 2): https://webscraper.apexflowlabs.com/security.html and https://webscraper.apexflowlabs.com/enterprise.html
+- Switch guides for Firecrawl, Apify, Bright Data, Zyte, Oxylabs, ScraperAPI, ScrapingBee and Scrapfly: https://webscraper.apexflowlabs.com/switch.html
+- Changelog: https://webscraper.apexflowlabs.com/changelog.html
