@@ -87,17 +87,42 @@ const sum=(a,k)=>a.reduce((s,x)=>s+(x[k]||0),0);
 function comingCard(title,why){return `<div class="card ph"><h3>${title} ${soon()}</h3><p class="muted small" style="margin:0">${why}</p></div>`;}
 
 /* ---------- agent setup ---------- */
-const TOOLS=[['claude-code','Claude Code'],['cursor','Cursor'],['codex','Codex'],['chatgpt','ChatGPT'],['claude-desktop','Claude Desktop'],['grok','Grok Build'],['vscode','VS Code'],['n8n','n8n'],['langchain','LangChain'],['curl','cURL'],['python','Python'],['node','Node.js']];
+const TOOLS=[['claude-code','Claude Code'],['cursor','Cursor'],['codex','Codex'],['chatgpt','ChatGPT'],['claude-desktop','Claude Desktop'],['gemini','Gemini'],['grok','Grok Build'],['vscode','VS Code'],['windsurf','Windsurf'],['cline','Cline'],['n8n','n8n, Make, Zapier'],['langchain','LangChain'],['llamaindex','LlamaIndex'],['curl','cURL'],['python','Python'],['node','Node.js']];
 function snippet(t,K){const U=BASE+'/v1/mcp';
  const m={
  'claude-code':['Open a terminal and paste this one line. Then restart Claude Code.',`claude mcp add --transport http apex-scraper ${U} --header "Authorization: Bearer ${K}"`],
  'cursor':['Open .cursor/mcp.json in your project (or ~/.cursor/mcp.json for every project) and paste this.',`{\n  "mcpServers": {\n    "apex-scraper": {\n      "url": "${U}",\n      "headers": { "Authorization": "Bearer ${K}" }\n    }\n  }\n}`],
  'codex':['Paste these two lines in your terminal. The first saves your key for this session.',`export APEX_SCRAPER_API_KEY=${K}\ncodex mcp add apex-scraper --url ${U} --bearer-token-env-var APEX_SCRAPER_API_KEY`],
- 'chatgpt':['In ChatGPT, add a custom connector (MCP server). Enter this address and this header. We have not tested the current ChatGPT screens, so follow its own help if a label differs.',`Server URL:  ${U}\nHeader:      Authorization: Bearer ${K}`],
+ 'chatgpt':['The ChatGPT app only takes MCP servers that use OAuth or no sign-in, so use a custom GPT instead. Create a GPT, open Configure, Actions, Create new action, and import this address. Then set Authentication to API Key, Auth Type Bearer, and paste your key.',`Import URL:  ${BASE}/openapi.json
+Authentication:  API Key, Bearer
+Key:  ${K}`],
+ 'gemini':['Add this to ~/.gemini/settings.json (Gemini CLI). Then restart it.',`{
+  "mcpServers": {
+    "apex-scraper": {
+      "httpUrl": "${U}",
+      "headers": { "Authorization": "Bearer ${K}" }
+    }
+  }
+}`],
+ 'windsurf':['Create .devin/mcp_config.json in your project (or ~/.config/devin/mcp_config.json for every project) and paste this. Keep a real key in .devin/mcp_config.local.json so it stays out of version control.',`{
+  "mcpServers": {
+    "apex-scraper": {
+      "url": "${U}",
+      "headers": { "Authorization": "Bearer ${K}" }
+    }
+  }
+}`],
+ 'cline':['Paste this in a terminal.',`cline mcp add apex-scraper ${U} --transport http \
+  --header "Authorization: Bearer ${K}" --yes`],
+ 'llamaindex':['Install the adapter, then paste the code (async).',`pip install llama-index-tools-mcp
+
+from llama_index.tools.mcp import BasicMCPClient, McpToolSpec
+client = BasicMCPClient("${U}", headers={"Authorization": "Bearer ${K}"})
+tools = await McpToolSpec(client=client).to_tool_list_async()`],
  'claude-desktop':['Open Settings, Developer, Edit Config. Paste this into claude_desktop_config.json. You need Node.js. Restart the app.',`{\n  "mcpServers": {\n    "apex-scraper": {\n      "command": "npx",\n      "args": ["-y","mcp-remote","${U}","--header","Authorization:\${AUTH_HEADER}"],\n      "env": { "AUTH_HEADER": "Bearer ${K}" }\n    }\n  }\n}`],
  'grok':['Add a remote MCP server in Grok Build with this address and header. We have no tested guide for Grok Build yet, so check its own help for the exact screen.',`Server URL:  ${U}\nHeader:      Authorization: Bearer ${K}`],
  'vscode':['Create .vscode/mcp.json and paste this. VS Code will ask for your key once. Paste the key from step 1 when it asks.',`{\n  "inputs": [{ "type": "promptString", "id": "apex-scraper-key", "description": "Apex Flow Web Scraper API key", "password": true }],\n  "servers": {\n    "apex-scraper": {\n      "type": "http",\n      "url": "${U}",\n      "headers": { "Authorization": "Bearer \${input:apex-scraper-key}" }\n    }\n  }\n}`],
- 'n8n':['Add an HTTP Request node. Method POST. Use this address. Add the header below. Send JSON.',`URL:     ${BASE}/v1/scrape\nHeader:  Authorization: Bearer ${K}\nBody:    {"url":"https://example.com","render":"never"}`],
+ 'n8n':['In n8n use an HTTP Request node, in Make an HTTP module, in Zapier a Webhooks step. Method POST. Use this address. Add the header below. Send JSON.',`URL:     ${BASE}/v1/scrape\nHeader:  Authorization: Bearer ${K}\nBody:    {"url":"https://example.com","render":"never"}`],
  'langchain':['Install the adapter, then paste the code.',`pip install langchain-mcp-adapters\n\nfrom langchain_mcp_adapters.client import MultiServerMCPClient\nclient = MultiServerMCPClient({"apex-scraper": {\n  "transport": "http",\n  "url": "${U}",\n  "headers": {"Authorization": "Bearer ${K}"}}})\ntools = await client.get_tools()`],
  'curl':['Paste this in a terminal.',`curl -s ${BASE}/v1/scrape \\\n  -H "Authorization: Bearer ${K}" -H "Content-Type: application/json" \\\n  -d '{"url":"https://example.com","render":"never"}'`],
  'python':['Install the package, then paste the code.',`pip install "git+https://github.com/Apexflowlabsllc/apex-flow-web-scraper.git"\n\nimport os\nos.environ["APEX_SCRAPER_API_KEY"] = "${K}"\nfrom rainbo_scrape.hosted_client import Apex\napex = Apex()\nprint(apex.scrape("https://example.com", outputs=["markdown"])["result"]["markdown"])`],

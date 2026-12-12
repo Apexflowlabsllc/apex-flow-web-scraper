@@ -1,0 +1,244 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Connect your AI to Apex Flow Web Scraper: Claude, ChatGPT, Gemini, Cursor and more</title><meta name="description" content="One address, one key, one copy-paste block for every AI: Claude, ChatGPT, Gemini, Cursor, VS Code, Windsurf, Cline, n8n, LangChain, LlamaIndex and plain HTTP."><link rel="canonical" href="https://webscraper.apexflowlabs.com/connect.html"><meta name="theme-color" content="#050d13"><link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/integrations/int.css"><link rel="stylesheet" href="/network-footer.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/network-footer.css"></noscript>
+<script src="/navigation.js" defer></script>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Connect your AI to Apex Flow Web Scraper">
+<meta property="og:description" content="One copy-paste block for every AI you use.">
+<meta property="og:url" content="https://webscraper.apexflowlabs.com/connect.html">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://webscraper.apexflowlabs.com/assets/og-scraper-2026-11-22.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Crawler robots walking across a web page and filling a structured dataset">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Connect your AI to Apex Flow Web Scraper">
+<meta name="twitter:description" content="One copy-paste block for every AI you use.">
+<meta name="twitter:image" content="https://webscraper.apexflowlabs.com/assets/og-scraper-2026-11-22.jpg">
+<meta name="twitter:image:alt" content="Crawler robots walking across a web page and filling a structured dataset">
+<link rel="alternate" type="text/markdown" href="/connect.md"><style>.keybox{border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:18px 0;background:linear-gradient(160deg,#0c2230,#07141c)}.keybox ol{margin:8px 0 0;padding-left:20px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.chips a{border:1px solid var(--line);border-radius:999px;padding:8px 14px;text-decoration:none;color:var(--ink);background:#0a1a24}.chips a:hover,.chips a:focus-visible{border-color:var(--v)}.ai{padding-top:12px;border-top:1px solid var(--line);margin-top:26px}.grp{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-left:8px;font-weight:600}</style></head><body><nav aria-label="Primary"><a href="/">APEX FLOW WEB SCRAPER</a><span class="nav-links desktop-nav"><a href="/integrations/">Integrations</a><a href="/docs.html">Docs</a><a href="/#pricing">Pricing</a><a class="button" href="/trial.html">Get a free key</a></span><details class="mobile-nav">
+  <summary>Menu</summary>
+  <div class="mobile-nav-links">
+    <a href="/#features">Features</a>
+    <a href="/docs.html">Docs</a>
+    <a href="/integrations/">Integrations</a>
+    <a href="/compare.html">Compare</a>
+    <a href="/#pricing">Pricing</a>
+    <a href="/dashboard.html">Dashboard</a>
+    <a href="https://github.com/Apexflowlabsllc/apex-flow-web-scraper" rel="noopener">GitHub</a>
+  </div>
+</details></nav><main>
+<p class="eyebrow">Connect your AI</p>
+<h1>One address, one key. <em>Every AI you use.</em></h1>
+<p class="lede">Copy the block for your assistant, paste it where it says, replace YOUR_API_KEY. Server address for every MCP client: <code>https://webscraper.apexflowlabs.com/v1/mcp</code></p>
+<div class="keybox"><h2 style="margin:0 0 6px;font-size:20px">Where is my API key?</h2>
+<ol><li>No key yet: <a href="/trial.html">get a free key</a> (1,000 credits, no card). It opens in your browser. Save it.</li>
+<li>Have one: <a href="/dashboard.html">open the dashboard</a>, paste the key, and Setup Agent shows it with your tool snippets filled in. The API keys page lists the key you are signed in with.</li>
+<li>Keep it private. Put it in an environment variable named <code>APEX_SCRAPER_API_KEY</code> where the block allows it.</li></ol></div>
+<nav class="chips" aria-label="Pick your AI"><a href="#claude-desktop">Claude Desktop</a><a href="#claude-code">Claude Code</a><a href="#claude-api">Claude API (Anthropic SDK)</a><a href="#chatgpt">ChatGPT</a><a href="#openai">OpenAI API (Responses)</a><a href="#codex">Codex CLI</a><a href="#gemini-cli">Gemini CLI</a><a href="#gemini-api">Gemini API (Python)</a><a href="#cursor">Cursor</a><a href="#vscode">VS Code and GitHub Copilot</a><a href="#windsurf">Windsurf</a><a href="#cline">Cline</a><a href="#automation">n8n, Make and Zapier</a><a href="#langchain">LangChain and LangGraph</a><a href="#llamaindex">LlamaIndex</a><a href="#http">curl, Python, Node</a></nav>
+<section id="claude-desktop" class="ai"><h2>Claude Desktop <span class="grp">Claude</span></h2><p>Settings, Developer, Edit Config. Needs Node.js (the mcp-remote bridge runs through npx).</p><h3>Paste into claude_desktop_config.json, then restart the app</h3><div class="code"><button type="button" class="copy" data-copy>Copy</button><pre><code class="lang-json">{
+  &quot;mcpServers&quot;: {
+    &quot;apex-scraper&quot;: {
+      &quot;command&quot;: &quot;npx&quot;,
+      &quot;args&quot;: [&quot;-y&quot;, &quot;mcp-remote&quot;, &quot;https://webscraper.apexflowlabs.com/v1/mcp&quot;, &quot;--header&quot;, &quot;Authorization:${AUTH_HEADER}&quot;],
+      &quot;env&quot;: { &quot;AUTH_HEADER&quot;: &quot;Bearer YOUR_API_KEY&quot; }
+    }
+  }
+}</code></pre></div><p class="checked">Checked against <a href="https://github.com/geelen/mcp-remote" rel="noopener">the Claude Desktop documentation</a> on 21 November 2026.</p></section>
+<section id="claude-code" class="ai"><h2>Claude Code <span class="grp">Claude</span></h2><p>One line in your terminal. Type /mcp afterwards to confirm it is connected.</p><h3>Terminal</h3><div class="code"><button type="button" class="copy" data-copy>Copy</button><pre><code class="lang-bash">claude mcp add --transport http apex-scraper https://webscraper.apexflowlabs.com/v1/mcp \
+  --header &quot;Authorization: Bearer YOUR_API_KEY&quot;</code></pre></div><p class="checked">Checked against <a href="https://code.claude.com/docs/en/mcp" rel="noopener">the Claude Code documentation</a> on 21 November 2026.</p></section>
+<section id="claude-api" class="ai"><h2>Claude API (Anthropic SDK) <span class="grp">Claude</span></h2><p>The MCP connector, from Python.</p><h3>Python</h3><div class="code"><button type="button" class="copy" data-copy>Copy</button><pre><code class="lang-python">import os, anthropic
+
+client = anthropic.Anthropic()
+response = client.beta.messages.create(
+    model=&quot;claude-opus-5-5&quot;,
+    max_tokens=2000,
+    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Read https://example.com and summarise it in three points.&quot;}],
+    mcp_servers=[{
+        &quot;type&quot;: &quot;url&quot;,
+        &quot;url&quot;: &quot;https://webscraper.apexflowlabs.com/v1/mcp&quot;,
+        &quot;name&quot;: &quot;apex-scraper&quot;,
+        &quot;authorization_token&quot;: os.environ[&quot;APEX_SCRAPER_API_KEY&quot;],
+    }],
+    tools=[{&quot;type&quot;: &quot;mcp_toolset&quot;, &quot;mcp_server_name&quot;: &quot;apex-scraper&quot;}],
+    betas=[&quot;mcp-client-2025-11-20&quot;],
+)
+print(response.content)</code></pre></div><p class="checked">Checked against <a href="https://platform.claude.com/docs/en/agents-and-tools/mcp-connector" rel="noopener">the Claude API documentation</a> on 21 November 2026.</p></section>
+<section id="chatgpt" class="ai"><h2>ChatGPT <span class="grp">OpenAI</span></h2><p>The ChatGPT app adds custom MCP servers with OAuth or no authentication only, and ours uses a bearer key, so use a custom GPT Action instead: it accepts an API key.</p><h3>1. Create a GPT, open Configure, then Actions, then Create new action. Import this address</h3><div class="code"><button type="button" class="copy" data-copy>Copy</button><pre><code class="lang-text">https://webscraper.apexflowlabs.com/openapi.json</code></pre></div><h3>2. Authentication: choose API Key, then Auth Type Bearer, and paste your key</h3><div class="code"><button type="button" class="copy" data-copy>Copy</button><pre><code class="lang-text">Authorization: Bearer YOUR_API_KEY</code></pre></div><p class="note">Want your own code to call it with OpenAI models? See the OpenAI API block below.</p><p class="checked">Checked against <a href="https://developers.openai.com/api/docs/actions/authentication" rel="noopener">OpenAI: custom MCP servers and GPT Action authentication, read December 2026</a>.</p></section>
+<section id="openai" class="ai"><h2>OpenAI API (Responses) <span class="grp">OpenAI</span></h2><p>The hosted MCP tool in the Responses API. OpenAI does not store the authorization value, so send it with every request.</p><h3>Python</h3><div class="code"><button type="button" class="copy" data-copy>Copy</button><pre><code class="lang-python">import os
+from openai import OpenAI
+
+client = OpenAI()
+resp = client.responses.create(
+    model=&quot;gpt-6.2-astra&quot;,
+    tools=[{
+        &quot;type&quot;: &quot;mcp&quot;,
+        &quot;server_label&quot;: &quot;apex_scraper&quot;,
+        &quot;server_description&quot;: &quot;Read, crawl and watch public web pages as Markdown.&quot;,
+        &quot;server_url&quot;: &quot;https://webscraper.apexflowlabs.com/v1/mcp&quot;,
+        &quot;authorization&quot;: os.environ[&quot;APEX_SCRAPER_API_KEY&quot;],
+        &quot;require_approval&quot;: &quot;never&quot;,
+    }],
+    input=&quot;Read https://example.com and summarise it in three points.&quot;,
+)
+print(resp.output_text)</code></pre></div><p class="checked">Checked against <a href="https://platform.openai.com/docs/guides/tools-connectors-mcp" rel="noopener">the OpenAI Responses API documentation</a> on 21 November 2026.</p></section>
+<section id="codex" class="ai"><h2>Codex CLI <span class="grp">OpenAI</span></h2><h3>Terminal</h3><div class="code"><button type="button" class="copy" data-copy>Copy</button><pre><code class="lang-bash">export APEX_SCRAPER_API_KEY=YOUR_API_KEY
+codex mcp add apex-scraper --url https://webscraper.apexflowlabs.com/v1/mcp \
+  --bearer-token-env-var APEX_SCRAPER_API_KEY</code></pre></div><p class="checked">Checked against <a href="https://developers.openai.com/codex/config-reference" rel="noopener">the Codex CLI documentation</a> on 21 November 2026.</p></section>
+<section id="gemini-cli" class="ai"><h2>Gemini CLI <span class="grp">Google</span></h2><p>Add to ~/.gemini/settings.json. Gemini CLI uses httpUrl for Streamable HTTP servers.</p><h3>settings.json</h3><div class="code"><button type="button" class="copy" data-copy>Copy</button><pre><code class="lang-json">{
+  &quot;mcpServers&quot;: {
+    &quot;apex-scraper&quot;: {
+      &quot;httpUrl&quot;: &quot;https://webscraper.apexflowlabs.com/v1/mcp&quot;,
+      &quot;headers&quot;: { &quot;Authorization&quot;: &quot;Bearer YOUR_API_KEY&quot; }
+    }
+  }
+}</code></pre></div><p class="checked">Checked against <a href="https://github.com/google-gemini/gemini-cli/blob/main/docs/tools/mcp-server.md" rel="noopener">the Gemini CLI documentation</a> on 21 November 2026.</p></section>
+<section id="gemini-api" class="ai"><h2>Gemini API (Python) <span class="grp">Google</span></h2><p>The google-genai SDK takes an MCP session as a tool. Install: pip install google-genai mcp</p><h3>Python</h3><div class="code"><button type="button" class="copy" data-copy>Copy</button><pre><code class="lang-python">import os, asyncio
+from mcp import ClientSession
+from mcp.client.streamable_http import streamablehttp_client
+from google import genai
+
+client = genai.Client()
+headers = {&quot;Authorization&quot;: &quot;Bearer &quot; + os.environ[&quot;APEX_SCRAPER_API_KEY&quot;]}
+
+async def run():
+    async with streamablehttp_client(&quot;https://webscraper.apexflowlabs.com/v1/mcp&quot;, headers=headers) as (read, write, _):
+        async with ClientSession(read, write) as session:
+            await session.initialize()
+            response = await client.aio.models.generate_content(
+                model=&quot;gemini-3.8-flash&quot;,
+                contents=&quot;Read https://example.com and summarise it in three points.&quot;,
+                config=genai.types.GenerateContentConfig(tools=[session]),
+            )
+            print(response.text)
+
+asyncio.run(run())</code></pre></div><p class="checked">Checked against <a href="https://googleapis.github.io/python-genai/" rel="noopener">python-genai README (MCP session as a tool), read December 2026</a>.</p></section>
+<section id="cursor" class="ai"><h2>Cursor <span class="grp">Editors</span></h2><p>Project file .cursor/mcp.json, or ~/.cursor/mcp.json for every project. Cursor fills in the environment variable.</p><h3>mcp.json</h3><div class="code"><button type="button" class="copy" data-copy>Copy</button><pre><code class="lang-json">{
+  &quot;mcpServers&quot;: {
+    &quot;apex-scraper&quot;: {
+      &quot;url&quot;: &quot;https://webscraper.apexflowlabs.com/v1/mcp&quot;,
+      &quot;headers&quot;: { &quot;Authorization&quot;: &quot;Bearer ${env:APEX_SCRAPER_API_KEY}&quot; }
+    }
+  }
+}</code></pre></div><p class="checked">Checked against <a href="https://cursor.com/docs/context/mcp" rel="noopener">the Cursor documentation</a> on 21 November 2026.</p></section>
+<section id="vscode" class="ai"><h2>VS Code and GitHub Copilot <span class="grp">Editors</span></h2><p>Create .vscode/mcp.json. VS Code asks for the key the first time the server starts.</p><h3>.vscode/mcp.json</h3><div class="code"><button type="button" class="copy" data-copy>Copy</button><pre><code class="lang-json">{
+  &quot;inputs&quot;: [
+    { &quot;type&quot;: &quot;promptString&quot;, &quot;id&quot;: &quot;apex-scraper-key&quot;, &quot;description&quot;: &quot;Apex Flow Web Scraper API key&quot;, &quot;password&quot;: true }
+  ],
+  &quot;servers&quot;: {
+    &quot;apex-scraper&quot;: {
+      &quot;type&quot;: &quot;http&quot;,
+      &quot;url&quot;: &quot;https://webscraper.apexflowlabs.com/v1/mcp&quot;,
+      &quot;headers&quot;: { &quot;Authorization&quot;: &quot;Bearer ${input:apex-scraper-key}&quot; }
+    }
+  }
+}</code></pre></div><p class="checked">Checked against <a href="https://code.visualstudio.com/docs/agents/reference/mcp-configuration" rel="noopener">the VS Code and GitHub Copilot documentation</a> on 21 November 2026.</p></section>
+<section id="windsurf" class="ai"><h2>Windsurf <span class="grp">Editors</span></h2><p>Project file .devin/mcp_config.json (or ~/.config/devin/mcp_config.json for every project). Keep a real key in .devin/mcp_config.local.json, out of version control.</p><h3>mcp_config.json</h3><div class="code"><button type="button" class="copy" data-copy>Copy</button><pre><code class="lang-json">{
+  &quot;mcpServers&quot;: {
+    &quot;apex-scraper&quot;: {
+      &quot;url&quot;: &quot;https://webscraper.apexflowlabs.com/v1/mcp&quot;,
+      &quot;headers&quot;: { &quot;Authorization&quot;: &quot;Bearer YOUR_API_KEY&quot; }
+    }
+  }
+}</code></pre></div><p class="checked">Checked against <a href="https://docs.devin.ai/cli/extensibility/mcp/configuration" rel="noopener">the Windsurf (Devin Local) documentation</a> on 21 November 2026.</p></section>
+<section id="cline" class="ai"><h2>Cline <span class="grp">Editors</span></h2><h3>Terminal</h3><div class="code"><button type="button" class="copy" data-copy>Copy</button><pre><code class="lang-bash">cline mcp add apex-scraper https://webscraper.apexflowlabs.com/v1/mcp --transport http \
+  --header &quot;Authorization: Bearer YOUR_API_KEY&quot; --yes</code></pre></div><h3>Or in the extension settings (MCP Servers, Remote Servers, Streamable HTTP)</h3><div class="code"><button type="button" class="copy" data-copy>Copy</button><pre><code class="lang-json">{
+  &quot;mcpServers&quot;: {
+    &quot;apex-scraper&quot;: {
+      &quot;type&quot;: &quot;streamableHttp&quot;,
+      &quot;url&quot;: &quot;https://webscraper.apexflowlabs.com/v1/mcp&quot;,
+      &quot;headers&quot;: { &quot;Authorization&quot;: &quot;Bearer YOUR_API_KEY&quot; }
+    }
+  }
+}</code></pre></div><p class="checked">Checked against <a href="https://docs.cline.bot/mcp/connecting-to-a-remote-server" rel="noopener">the Cline documentation</a> on 21 November 2026.</p></section>
+<section id="automation" class="ai"><h2>n8n, Make and Zapier <span class="grp">No-code</span></h2><p>Add an HTTP request step (n8n: HTTP Request, Make: HTTP, Zapier: Webhooks). Store the key in the tool&#x27;s own credential store.</p><h3>Fields</h3><div class="code"><button type="button" class="copy" data-copy>Copy</button><pre><code class="lang-text">Method   POST
+URL      https://webscraper.apexflowlabs.com/v1/scrape
+Header   Authorization: Bearer YOUR_API_KEY
+Header   Content-Type: application/json
+Body     {&quot;url&quot;: &quot;https://example.com&quot;, &quot;render&quot;: &quot;never&quot;}</code></pre></div><p class="note">To watch a page, call it on a schedule and branch on change.status in the reply: new, unchanged or changed.</p><p class="checked">Setup follows <a href="/docs.html">Our API reference</a>.</p></section>
+<section id="langchain" class="ai"><h2>LangChain and LangGraph <span class="grp">Frameworks</span></h2><p>Install: pip install langchain-mcp-adapters</p><h3>Python (async)</h3><div class="code"><button type="button" class="copy" data-copy>Copy</button><pre><code class="lang-python">import os
+from langchain_mcp_adapters.client import MultiServerMCPClient
+from langchain.agents import create_agent
+
+client = MultiServerMCPClient({
+    &quot;apex-scraper&quot;: {
+        &quot;transport&quot;: &quot;http&quot;,
+        &quot;url&quot;: &quot;https://webscraper.apexflowlabs.com/v1/mcp&quot;,
+        &quot;headers&quot;: {&quot;Authorization&quot;: f&quot;Bearer {os.environ[&#x27;APEX_SCRAPER_API_KEY&#x27;]}&quot;},
+    }
+})
+tools = await client.get_tools()
+agent = create_agent(&quot;openai:gpt-4.1&quot;, tools)
+reply = await agent.ainvoke({&quot;messages&quot;: &quot;Read https://example.com and summarise it in three points.&quot;})</code></pre></div><p class="checked">Checked against <a href="https://github.com/langchain-ai/langchain-mcp-adapters" rel="noopener">the LangChain and LangGraph documentation</a> on 21 November 2026.</p></section>
+<section id="llamaindex" class="ai"><h2>LlamaIndex <span class="grp">Frameworks</span></h2><p>Install: pip install llama-index-tools-mcp. BasicMCPClient takes the headers.</p><h3>Python (async)</h3><div class="code"><button type="button" class="copy" data-copy>Copy</button><pre><code class="lang-python">import os
+from llama_index.tools.mcp import BasicMCPClient, McpToolSpec
+
+client = BasicMCPClient(
+    &quot;https://webscraper.apexflowlabs.com/v1/mcp&quot;,
+    headers={&quot;Authorization&quot;: &quot;Bearer &quot; + os.environ[&quot;APEX_SCRAPER_API_KEY&quot;]},
+)
+tools = await McpToolSpec(client=client).to_tool_list_async()</code></pre></div><p class="note">Pass tools to any LlamaIndex agent.</p><p class="checked">Checked against <a href="https://developers.llamaindex.ai/python/framework-api-reference/tools/mcp/" rel="noopener">LlamaIndex MCP API reference, read December 2026</a>.</p></section>
+<section id="http" class="ai"><h2>curl, Python, Node <span class="grp">Plain HTTP</span></h2><p>No SDK needed. POST /v1/scrape for Apex fields, or /v2/scrape and /v2/search for the Firecrawl shapes.</p><h3>curl</h3><div class="code"><button type="button" class="copy" data-copy>Copy</button><pre><code class="lang-bash">curl https://webscraper.apexflowlabs.com/v1/scrape \
+  -H &quot;Authorization: Bearer YOUR_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;url&quot;:&quot;https://example.com&quot;,&quot;render&quot;:&quot;never&quot;}&#x27;</code></pre></div><h3>Python</h3><div class="code"><button type="button" class="copy" data-copy>Copy</button><pre><code class="lang-python">import os, requests
+
+r = requests.post(&quot;https://webscraper.apexflowlabs.com/v1/scrape&quot;,
+    headers={&quot;Authorization&quot;: f&quot;Bearer {os.environ[&#x27;APEX_SCRAPER_API_KEY&#x27;]}&quot;},
+    json={&quot;url&quot;: &quot;https://example.com&quot;, &quot;render&quot;: &quot;never&quot;}, timeout=60)
+print(r.json()[&quot;result&quot;][&quot;markdown&quot;])</code></pre></div><h3>Node 18+</h3><div class="code"><button type="button" class="copy" data-copy>Copy</button><pre><code class="lang-js">const r = await fetch(&#x27;https://webscraper.apexflowlabs.com/v1/scrape&#x27;, {
+  method: &#x27;POST&#x27;,
+  headers: { Authorization: `Bearer ${process.env.APEX_SCRAPER_API_KEY}`, &#x27;Content-Type&#x27;: &#x27;application/json&#x27; },
+  body: JSON.stringify({ url: &#x27;https://example.com&#x27;, render: &#x27;never&#x27; }),
+});
+console.log((await r.json()).result.markdown);</code></pre></div><p class="note">A rendered page (&quot;render&quot;:&quot;auto&quot;) costs 3 credits instead of 1. Already use the Firecrawl SDK? Change only the base URL: see the migration guide.</p><p class="checked">Setup follows <a href="/docs.html">Our API reference</a>.</p></section>
+
+<p class="note">Not listed? Any MCP client that supports Streamable HTTP and a custom header works with the address above. Everything else: <a href="/integrations/">all integrations</a> or the <a href="/docs.html">API reference</a>.</p>
+</main><footer><span>Apex Flow Web Scraper, by Apex Flow Labs.</span><a href="/integrations/">Integrations</a><a href="/docs.html">Docs</a><a href="/compare.html">Compare</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a></footer><script src="/integrations/int.js" defer></script><section class="afl-network-footer" data-afl-site="webscraper" data-afl-roster="2026-12-08.1" aria-label="Apex Flow Labs network">
+  <div data-afl-part="inner">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "@id": "https://webscraper.apexflowlabs.com/#organization", "name": "Apex Flow Web Scraper", "url": "https://webscraper.apexflowlabs.com", "parentOrganization": {"@type": "Organization", "@id": "https://www.apexflowlabs.com/#organization", "name": "Apex Flow Labs", "url": "https://www.apexflowlabs.com"}, "sameAs": ["https://www.youtube.com/@ApexFlowWebScraper", "https://www.facebook.com/1479346898593125", "https://www.instagram.com/apexflow.webscraper/"]}</script>
+    <div data-afl-part="intro"><h2>Explore the Apex Flow network</h2><p>Find your next store, studio, or tool from Apex Flow Labs.</p></div>
+    <nav aria-label="Apex Flow businesses" data-afl-part="directory">
+      <div data-afl-part="group"><h3>Software &amp; AI</h3><ul>
+        <li><a href="https://apexflowaivideogenerator.com" rel="nofollow">Apex Flow AI</a><span data-afl-part="social" aria-label="Apex Flow AI on social media"><a href="https://www.youtube.com/@ApexFlowAI" target="_blank" rel="noopener me">YouTube</a></span></li>
+        <li><a href="https://3d.apexflowlabs.com" rel="nofollow">Apex Flow 3D Studio</a><span data-afl-part="social" aria-label="Apex Flow 3D Studio on social media"><a href="https://www.youtube.com/@APEXFLOW3D" target="_blank" rel="noopener me">YouTube</a></span></li>
+        <li><a href="https://shield.apexflowlabs.com" rel="nofollow">Apex Flow Shield</a><span data-afl-part="social" aria-label="Apex Flow Shield on social media"><a href="https://www.youtube.com/@ApexFlowShield" target="_blank" rel="noopener me">YouTube</a></span></li>
+        <li><a href="https://rainbo.apexflowlabs.com" rel="nofollow">RAINBO</a><span data-afl-part="social" aria-label="RAINBO on social media"><a href="https://www.youtube.com/@ApexFlowRAINBO" target="_blank" rel="noopener me">YouTube</a></span></li>
+        <li><a href="https://pulse.apexflowlabs.com" rel="nofollow">Apex Flow Pulse</a><span data-afl-part="social" aria-label="Apex Flow Pulse on social media"><a href="https://www.youtube.com/@ApexFlowPulse" target="_blank" rel="noopener me">YouTube</a></span></li>
+        <li><a href="https://scheduler.apexflowlabs.com" rel="nofollow">Apex Flow Scheduler</a><span data-afl-part="social" aria-label="Apex Flow Scheduler on social media"><a href="https://www.youtube.com/@ApexFlowScheduler" target="_blank" rel="noopener me">YouTube</a></span></li>
+        <li><a href="https://webscraper.apexflowlabs.com" aria-current="true">Apex Flow Web Scraper</a><span data-afl-part="social" aria-label="Apex Flow Web Scraper on social media"><a href="https://www.youtube.com/@ApexFlowWebScraper" target="_blank" rel="noopener me">YouTube</a></span></li>
+      </ul></div>
+      <div data-afl-part="group"><h3>Business &amp; services</h3><ul>
+        <li><a href="https://digital.apexflowlabs.com" rel="nofollow">Apex Flow Digital</a><span data-afl-part="social" aria-label="Apex Flow Digital on social media"><a href="https://www.youtube.com/@ApexFlowDigitalOfficial" target="_blank" rel="noopener me">YouTube</a></span></li>
+        <li><a href="https://affiliates.apexflowlabs.com" rel="nofollow">Apex Flow Affiliates</a><span data-afl-part="social" aria-label="Apex Flow Affiliates on social media"><a href="https://www.youtube.com/@ApexFlowAffiliates" target="_blank" rel="noopener me">YouTube</a></span></li>
+        <li><a href="https://partner-cloud.apexflowlabs.com" rel="nofollow">Apex Flow Partner Cloud</a><span data-afl-part="social" aria-label="Apex Flow Partner Cloud on social media"><a href="https://www.youtube.com/@ApexFlowPartnerCloud" target="_blank" rel="noopener me">YouTube</a></span></li>
+        <li><a href="https://revenue.apexflowlabs.com" rel="nofollow">Apex Flow Revenue</a><span data-afl-part="social" aria-label="Apex Flow Revenue on social media"><a href="https://www.youtube.com/@ApexFlowRevenue" target="_blank" rel="noopener me">YouTube</a></span></li>
+        <li><a href="https://press.apexflowlabs.com" rel="nofollow">Apex Flow Press</a><span data-afl-part="social" aria-label="Apex Flow Press on social media"><a href="https://www.youtube.com/@ApexFlowPress" target="_blank" rel="noopener me">YouTube</a></span></li>
+        <li><a href="https://www.spikercarpetandtilecare.com" rel="nofollow">Spiker Carpet &amp; Tile Care</a></li>
+      </ul></div>
+      <div data-afl-part="group"><h3>Shops &amp; everyday</h3><ul>
+        <li><a href="https://beauty.apexflowlabs.com" rel="nofollow">Apex Flow Beauty</a><span data-afl-part="social" aria-label="Apex Flow Beauty on social media"><a href="https://www.youtube.com/@ApexFlowBeauty" target="_blank" rel="noopener me">YouTube</a><a href="https://www.facebook.com/1190460610822302" target="_blank" rel="noopener me">Facebook</a><a href="https://www.instagram.com/apexflowbeauty/" target="_blank" rel="noopener me">Instagram</a><a href="https://www.pinterest.com/beauty3725/" target="_blank" rel="noopener me">Pinterest</a></span></li>
+        <li><a href="https://health.apexflowlabs.com" rel="nofollow">Apex Flow Health</a><span data-afl-part="social" aria-label="Apex Flow Health on social media"><a href="https://www.youtube.com/@ApexFlowHealth" target="_blank" rel="noopener me">YouTube</a><a href="https://www.facebook.com/1457544514105776" target="_blank" rel="noopener me">Facebook</a><a href="https://www.instagram.com/apexflowhealth/" target="_blank" rel="noopener me">Instagram</a><a href="https://www.pinterest.com/health0545/" target="_blank" rel="noopener me">Pinterest</a></span></li>
+        <li><a href="https://nutrition.apexflowlabs.com" rel="nofollow">Apex Flow Coach</a></li>
+        <li><a href="https://cards.apexflowlabs.com" rel="nofollow">Apex Flow Cards</a></li>
+        <li><a href="https://autopilot.apexflowlabs.com" rel="nofollow">Apex Flow Store Autopilot</a></li>
+        <li><a href="https://pets.apexflowlabs.com" rel="nofollow">Apex Flow Pets</a><span data-afl-part="social" aria-label="Apex Flow Pets on social media"><a href="https://www.youtube.com/@ApexFlowPets" target="_blank" rel="noopener me">YouTube</a><a href="https://www.facebook.com/1326729130514501" target="_blank" rel="noopener me">Facebook</a><a href="https://www.instagram.com/apexflowpets/" target="_blank" rel="noopener me">Instagram</a><a href="https://www.pinterest.com/pets0332/" target="_blank" rel="noopener me">Pinterest</a></span></li>
+        <li><a href="https://gear.apexflowlabs.com" rel="nofollow">Apex Flow Gear</a><span data-afl-part="social" aria-label="Apex Flow Gear on social media"><a href="https://www.youtube.com/@ApexFlowGear" target="_blank" rel="noopener me">YouTube</a></span></li>
+        <li><a href="https://lukasdeans.com" rel="nofollow">Lukas Dean’s</a></li>
+        <li><a href="https://www.apexflowlabs.com/bug-out" rel="nofollow">Apex Flow Bug Out</a></li>
+      </ul></div>
+      <div data-afl-part="group"><h3>Media &amp; learning</h3><ul>
+        <li><a href="https://audio.apexflowlabs.com" rel="nofollow">Apex Flow Audio</a><span data-afl-part="social" aria-label="Apex Flow Audio on social media"><a href="https://www.youtube.com/@ApexFlowAudio" target="_blank" rel="noopener me">YouTube</a></span></li>
+        <li><a href="https://books.apexflowlabs.com" rel="nofollow">Apex Flow Publishing House</a><span data-afl-part="social" aria-label="Apex Flow Publishing House on social media"><a href="https://www.youtube.com/@ApexFlowPublishingHouse" target="_blank" rel="noopener me">YouTube</a></span></li>
+        <li><a href="https://academy.apexflowlabs.com" rel="nofollow">Apex Flow Academy</a><span data-afl-part="social" aria-label="Apex Flow Academy on social media"><a href="https://www.youtube.com/@ApexFlowAcademy" target="_blank" rel="noopener me">YouTube</a></span></li>
+        <li><a href="https://kids.apexflowlabs.com" rel="nofollow">Apex Flow Kids</a><span data-afl-part="social" aria-label="Apex Flow Kids on social media"><a href="https://www.youtube.com/@ApexFlowKids" target="_blank" rel="noopener me">YouTube</a></span></li>
+        <li><a href="https://media.apexflowlabs.com" rel="nofollow">Apex Flow Media</a><span data-afl-part="social" aria-label="Apex Flow Media on social media"><a href="https://www.youtube.com/@ApexFlowMediaOfficial" target="_blank" rel="noopener me">YouTube</a></span></li>
+      </ul></div>
+    </nav>
+    <p data-afl-part="follow"><strong>Follow Apex Flow Labs</strong><span data-afl-part="social" aria-label="Apex Flow Labs on social media"><a href="https://www.youtube.com/@apexflowlabs" target="_blank" rel="noopener me">YouTube</a><a href="https://www.facebook.com/718185281388990" target="_blank" rel="noopener me">Facebook</a><a href="https://www.instagram.com/apexflowlabz/" target="_blank" rel="noopener me">Instagram</a><a href="https://www.pinterest.com/apexflowlabz/" target="_blank" rel="noopener me">Pinterest</a></span></p>
+    <nav aria-label="Network resources" data-afl-part="resources">
+      <a href="https://www.apexflowlabs.com">Apex Flow Labs</a>
+      <a href="https://www.apexflowlabs.com/ecosystem">Business directory</a>
+      <a href="https://www.apexflowlabs.com/embed/arcade">Luke’s Arcade</a>
+    </nav>
+  </div>
+</section>
+<script src="https://assist.159.223.109.53.nip.io/w.js" async></script></body></html>

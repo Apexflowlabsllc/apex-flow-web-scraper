@@ -1,15 +1,16 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Dashboard · Apex Flow Web Scraper</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="index,follow"><title>Dashboard · Apex Flow Web Scraper</title>
 <meta name="description" content="Your Apex Flow Web Scraper dashboard: set up your agent, run pages, see credits, receipts and usage.">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="canonical" href="https://webscraper.apexflowlabs.com/dashboard.html">
 <link rel="alternate" type="text/markdown" href="/dashboard.md">
 <link rel="stylesheet" href="dashboard.css"><script src="dashboard.js" defer></script></head>
 <body>
 <noscript><p class="card" style="margin:20px">The dashboard needs JavaScript. If you already have a key, <a href="/docs.html">use the API directly</a>.</p></noscript>
-<form id="login" class="card" hidden aria-labelledby="lt">
+<form id="login" class="card" aria-labelledby="lt">
  <p class="small mono muted" style="margin:0">APEX FLOW WEB SCRAPER</p><h1 id="lt">Open your dashboard</h1>
  <p class="muted">Paste your API key. It stays in this tab only. We do not save it in the browser.</p>
  <label for="key">Your API key</label><input id="key" type="password" autocomplete="off" placeholder="rs_live_…" required>
  <button class="btn big" type="submit">Open dashboard</button>
+ <p class="small muted">Where is my key? It was shown once when you started your free trial, and it opens this dashboard in the same browser. Lost it? <a href="/connect.html">See how every AI connects</a> or <a href="mailto:apexflowlabs@gmail.com">contact support</a>.</p>
  <p class="small muted">No key yet? <a href="#" id="newkey">Get a free key (1,000 credits)</a> or <a href="/#pricing">see plans</a>.</p>
  <p id="loginmsg" class="small" role="status" aria-live="polite"></p>
 </form>

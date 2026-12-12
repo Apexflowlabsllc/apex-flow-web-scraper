@@ -7,7 +7,6 @@ Disallow: /api/
 Disallow: /v1/
 Disallow: /v2/
 Disallow: /thanks.html
-Disallow: /dashboard.html
 Allow: /openapi.json
 
 # Named AI crawlers get the same access, stated explicitly
@@ -37,7 +36,6 @@ Disallow: /api/
 Disallow: /v1/
 Disallow: /v2/
 Disallow: /thanks.html
-Disallow: /dashboard.html
 
 Content-Signal: ai-train=yes, search=yes, ai-input=yes
 

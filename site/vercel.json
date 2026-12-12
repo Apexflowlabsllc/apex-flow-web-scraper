@@ -40,7 +40,9 @@
     {"source": "/v2/:path*", "destination": "https://webscraper-api.159.223.109.53.nip.io/v2/:path*"},
     {"source": "/api/:path((?!gateway).*)", "destination": "/api/gateway?route=api/:path"}
   ],
-  "headers": [{"source": "/((?!agent-onboarding).*)\\.md", "headers": [{"key":"X-Robots-Tag","value":"noindex"}]},
+  "headers": [{"source": "/assets/(.*)", "headers": [{"key":"Cache-Control","value":"public, max-age=604800, stale-while-revalidate=86400"}]},
+    {"source": "/(app|dashboard|network-footer)\\.css", "headers": [{"key":"Cache-Control","value":"public, max-age=86400, stale-while-revalidate=604800"}]},
+    {"source": "/((?!agent-onboarding).*)\\.md", "headers": [{"key":"X-Robots-Tag","value":"noindex"}]},
     {"source": "/(.*)", "headers": [
     {"key":"X-Content-Type-Options","value":"nosniff"},
     {"key":"X-Frame-Options","value":"DENY"},
