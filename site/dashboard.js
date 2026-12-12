@@ -14,9 +14,10 @@ const PKEYS=[ // platform keys the connector layer reads (src/connectors/apis.py
  ['guardian','The Guardian','Article search and text from its open API'],['nyt','New York Times','Article search from its official API'],
  ['meta','Meta (Instagram, Facebook)','Public page data from the Graph API']];
 let pk=JSON.parse(localStorage.getItem('afl_pk')||sessionStorage.getItem('afl_pk')||'{}');
-const savePk=remember=>{const s=JSON.stringify(pk);sessionStorage.setItem('afl_pk',s);if(remember)localStorage.setItem('afl_pk',s);else localStorage.removeItem('afl_pk');};
+const savePk=remember=>{if(S.demo)return;const s=JSON.stringify(pk);sessionStorage.setItem('afl_pk',s);if(remember)localStorage.setItem('afl_pk',s);else localStorage.removeItem('afl_pk');};
 const pkHeader=()=>Object.entries(pk).filter(([,v])=>v).map(([k,v])=>k+'='+v).join('; ');
-const mark=k=>{S.done[k]=1;sessionStorage.setItem('afl_done',JSON.stringify(S.done));};
+const mark=k=>{S.done[k]=1;if(S.demo)return;sessionStorage.setItem('afl_done',JSON.stringify(S.done));};
+const saveTool=()=>{if(!S.demo)sessionStorage.setItem('afl_tool',S.tool);};
 const soon=t=>`<span class="soon" title="${esc(t||'Not live yet')}">Coming</span>`;
 
 function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,4000);}
@@ -24,6 +25,7 @@ async function copy(text,btn){try{await navigator.clipboard.writeText(text)}catc
  if(btn){const o=btn.textContent;btn.textContent='Copied';setTimeout(()=>btn.textContent=o,1400);}}
 
 async function api(path,body,opt={}){
+ if(S.demo)return window.AFL_DEMO.api(path,body,opt);
  const t0=performance.now(),h={Authorization:'Bearer '+S.key,...(opt.headers||{})};
  if(body!==undefined)h['Content-Type']='application/json';
  let r,d={};
@@ -62,7 +64,7 @@ function renderSide(){
  <div class="meter"><b style="width:${100-p}%"></b></div><div class="small muted">${esc(plan())} plan${S.acct?.period_end?' · renews '+new Date(S.acct.period_end*1000).toLocaleDateString():''}</div>
  <a class="btn sm" style="margin-top:8px" href="/#pricing">${['free','pass'].includes(plan())?'Upgrade':'Plans'}</a></div>
  <div class="small muted" style="padding:0 6px">Key <span class="mono">${esc(maskKey(S.key))}</span> · <a href="#" id="logout">Sign out</a></div></div>`;
- $('logout').onclick=e=>{e.preventDefault();S.key='';S.acct=null;S.usage=null;S.log=[];$('app').hidden=true;$('login').hidden=false;};
+ $('logout').onclick=e=>{e.preventDefault();if(S.demo){location.assign('/dashboard.html');return;}S.key='';S.acct=null;S.usage=null;S.log=[];$('app').hidden=true;$('login').hidden=false;};
 }
 function view(){const r=route();if(!S.key)return;renderSide();$('side').classList.remove('open');$('menu').setAttribute('aria-expanded','false');const sc=$('scrim');if(sc)sc.remove();
  const fn=PAGES[r]||PAGES.setup;$('view').innerHTML='';Promise.resolve(fn($('view'))).catch(e=>{$('view').innerHTML=`<div class="card"><h2>Something went wrong</h2><p>${esc(e.message)}</p></div>`;});$('main').focus({preventScroll:true});scrollTo(0,0);}
@@ -157,7 +159,7 @@ function setupPage(el){
   <div><h3>Invite a teammate ${soon()}</h3><p class="small muted">Shared workspaces are not live yet.</p></div></div></div>`+byoPanel();
  wire(el);bindByo(el);
  el.querySelectorAll('[data-done]').forEach(b=>b.addEventListener('click',()=>{mark(b.dataset.done);const st=b.closest('.step');st.classList.add('done');st.querySelector('.num').innerHTML='&#10003;';}));
- el.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{S.tool=b.dataset.tool;sessionStorage.setItem('afl_tool',S.tool);setupPage(el);});
+ el.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{S.tool=b.dataset.tool;saveTool();setupPage(el);});
  $('runtest').onclick=async e=>{const b=e.currentTarget;b.disabled=true;$('testout').innerHTML='<p>Working…</p>';
   try{const d=await api('/v1/scrape',{url:'https://example.com',render:'never'});const md=d.result?.markdown||d.result?.text||'';
    mark('s3');$('testout').innerHTML=`<p><span class="pill ok">It worked</span> <span class="small muted">${d.credits_used??1} credit used · status ${esc(d.result?.receipt?.status??'')}</span></p><pre>${esc(md.slice(0,600))}</pre>`;
@@ -187,7 +189,7 @@ function overview(el){
  <div class="card"><h2>Agent integrations</h2><p class="muted">Connect the tools your agent already uses. Pick one to get the ready-to-paste command.</p>
  <div class="grid">${TOOLS.slice(0,9).map(t=>`<a class="card" style="margin:0;text-decoration:none;color:inherit" href="#/setup" data-tool="${t[0]}"><b>${t[1]}</b><div class="small muted">Get install command</div></a>`).join('')}</div>
  <p class="small muted" style="margin-top:12px">Example for Claude Code (key hidden here):</p>${cbox(snippet('claude-code','rs_live_…')[1])}</div>`;
- wire(el);el.querySelectorAll('[data-tool]').forEach(a=>a.onclick=()=>{S.tool=a.dataset.tool;sessionStorage.setItem('afl_tool',S.tool);});}
+ wire(el);el.querySelectorAll('[data-tool]').forEach(a=>a.onclick=()=>{S.tool=a.dataset.tool;saveTool();});}
 
 /* ---------- playground ---------- */
 const resultCard=()=>`<div id="out" class="card" hidden aria-live="polite"></div>`;
@@ -227,7 +229,7 @@ async function dataPage(el){
 
 /* ---------- account ---------- */
 function activity(el){
- el.innerHTML=head('Activity log','Calls made from this dashboard, in this tab. An account-wide log is coming.')+`<div class="card"><div class="tw"><table><thead><tr><th>Time</th><th>Endpoint</th><th>Status</th><th>Time taken</th><th>Credits</th></tr></thead><tbody>${S.log.map(l=>`<tr><td>${new Date(l.t).toLocaleTimeString()}</td><td class="mono">${esc(l.ep)}</td><td><span class="pill ${l.ok?'ok':'bad'}">${l.status||'error'}</span></td><td>${Math.round(l.ms)} ms</td><td>${l.credits}</td></tr>`).join('')||'<tr><td colspan="5"><div class="empty">Nothing yet. Run a scrape and it shows up here.</div></td></tr>'}</tbody></table></div></div>${comingCard('Account-wide activity log','Needs a server-side log endpoint, which the hosted API does not have yet.')}`;}
+ el.innerHTML=head('Activity log','Calls made from this dashboard, in this tab. An account-wide log is coming.')+`<div class="card"><div class="tw"><table><thead><tr><th>Time</th><th>Endpoint</th><th>Status</th><th>Time taken</th><th>Credits</th></tr></thead><tbody>${S.log.map(l=>`<tr><td>${new Date(l.t).toLocaleTimeString()}</td><td class="mono">${esc(l.ep)}${l.url?`<br><span class="small muted">${esc(l.url)}</span>`:''}</td><td><span class="pill ${l.ok?'ok':'bad'}">${l.status||'error'}</span></td><td>${Math.round(l.ms)} ms</td><td>${l.credits}</td></tr>`).join('')||'<tr><td colspan="5"><div class="empty">Nothing yet. Run a scrape and it shows up here.</div></td></tr>'}</tbody></table></div></div>${comingCard('Account-wide activity log','Needs a server-side log endpoint, which the hosted API does not have yet.')}`;}
 function receipts(el){
  const rows=S.log.filter(l=>l.receipt);
  el.innerHTML=head('Receipts','Every successful read carries a receipt: final address, status, hashes and robots result. These are from scrapes in this tab.')+(rows.length?rows.map(l=>`<div class="card"><h3>${esc(l.receipt.final_url||l.receipt.requested_url||l.ep)}</h3><p class="small muted">${new Date(l.t).toLocaleString()} · ${esc(l.ep)}</p><pre>${esc(JSON.stringify(l.receipt,null,2))}</pre><button class="btn sec sm" data-copy="${esc(JSON.stringify(l.receipt))}" type="button">Copy receipt</button></div>`).join(''):'<div class="empty">No receipts yet. Scrape a page and its receipt appears here.</div>')+comingCard('Saved receipt history and signed receipts','Keeping receipts on the server and signing them with a key are not built yet. Today receipts are not signed.');wire(el);}
@@ -277,11 +279,12 @@ const PAGES={setup:setupPage,overview,data:dataPage,scrape:scrapePage,search:sea
 
 /* ---------- start ---------- */
 $('menu').onclick=()=>{const o=$('side').classList.toggle('open');$('menu').setAttribute('aria-expanded',o);if(o){const s=document.createElement('div');s.id='scrim';s.onclick=()=>{$('side').classList.remove('open');s.remove();};document.body.append(s);}else $('scrim')?.remove();};
-async function openDash(){try{await refresh();$('login').hidden=true;$('app').hidden=false;view();}catch(e){S.key='';$('loginmsg').textContent=e.status===401?'That key was not accepted.':e.message;$('login').hidden=false;}}
+function startDemo(){const b=$('demobtn');if(b)b.disabled=true;const go=()=>{S.demo=true;S.key='rs_demo_sample_key_not_real';Object.assign(PAGES,window.AFL_DEMO.pages);S.log=window.AFL_DEMO.log();if(!location.hash)history.replaceState(null,'','#/overview');openDash();};
+ if(window.AFL_DEMO)return go();const sc=document.createElement('script');sc.src='dashboard-demo.js';sc.onload=go;sc.onerror=()=>{if(b)b.disabled=false;$('loginmsg').textContent='Could not load the demo. Try again.';$('login').hidden=false;};document.head.append(sc);}
+async function openDash(){try{await refresh();$('login').hidden=true;$('app').hidden=false;if(S.demo)$('demobar').hidden=false;view();}catch(e){S.key='';$('loginmsg').textContent=e.status===401?'That key was not accepted.':e.message;$('login').hidden=false;}}
+$('demobtn').onclick=e=>{e.preventDefault();startDemo();};
 $('login').onsubmit=e=>{e.preventDefault();S.key=$('key').value.trim();$('key').value='';openDash();};
-$('newkey').onclick=async e=>{e.preventDefault();const m=$('loginmsg');if(!confirm('Start a free account with 1,500 credits every month? By continuing you accept the Terms at /terms.html.'))return;m.textContent='Creating your key…';
- try{const r=await fetch('/api/trial',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({terms:true})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Could not start a trial.');
-  const c=await fetch('/api/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:d.session_id})});const k=await c.json();if(!k.key)throw new Error(k.error||'Key not ready. Try again.');S.key=k.key;openDash();}catch(err){m.textContent=err.message;}};
-(async()=>{const sid=new URLSearchParams(location.search).get('session_id');
+(async()=>{const qp=new URLSearchParams(location.search),sid=qp.get('session_id');
+ if(qp.get('demo')==='1')return startDemo();
  if(sid&&/^(?:cs_(?:test|live)_[A-Za-z0-9]+|trial_[a-f0-9]{32})$/.test(sid)){history.replaceState(null,'',location.pathname);try{const c=await fetch('/api/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:sid})});const k=await c.json();if(k.key){S.key=k.key;return openDash();}}catch{}}
  $('login').hidden=false;})();

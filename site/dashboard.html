@@ -2,22 +2,24 @@
 <meta name="description" content="Your Apex Flow Web Scraper dashboard: set up your agent, run pages, see credits, receipts and usage.">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="canonical" href="https://webscraper.apexflowlabs.com/dashboard.html">
 <link rel="alternate" type="text/markdown" href="/dashboard.md">
-<link rel="stylesheet" href="dashboard.css"><script src="dashboard.js" defer></script></head>
+<script>if(location.search.indexOf("demo=1")>-1)document.documentElement.className="demo"</script><link rel="stylesheet" href="dashboard.css"><script src="dashboard.js" defer></script></head>
 <body>
 <noscript><p class="card" style="margin:20px">The dashboard needs JavaScript. If you already have a key, <a href="/docs.html">use the API directly</a>.</p></noscript>
-<form id="login" class="card" aria-labelledby="lt">
+<form id="login" class="card" aria-labelledby="lt" role="main">
  <p class="small mono muted" style="margin:0">APEX FLOW WEB SCRAPER</p><h1 id="lt">Open your dashboard</h1>
  <p class="muted">Paste your API key. It stays in this tab only. We do not save it in the browser.</p>
  <label for="key">Your API key</label><input id="key" type="password" autocomplete="off" placeholder="rs_live_…" required>
  <button class="btn big" type="submit">Open dashboard</button>
+ <p class="small muted" style="margin:14px 0 0">No key? Look around first with sample data. Nothing is sent to our servers.</p>
+ <button class="btn sec big" id="demobtn" type="button" style="width:100%;justify-content:center;margin-top:8px">View demo dashboard</button>
  <p class="small muted">Where is my key? It was shown once when you started your free trial, and it opens this dashboard in the same browser. Lost it? <a href="/connect.html">See how every AI connects</a> or <a href="mailto:apexflowlabs@gmail.com">contact support</a>.</p>
- <p class="small muted">No key yet? <a href="#" id="newkey">Get a free key (1,500 credits every month)</a> or <a href="/#pricing">see plans</a>.</p>
+ <p class="small muted">No key yet? <a href="/trial.html" id="newkey">Get a free key (1,500 credits a month)</a> or <a href="/#pricing">see plans</a>.</p>
  <p id="loginmsg" class="small" role="status" aria-live="polite"></p>
 </form>
 <div id="app" hidden>
  <header id="top"><button class="btn sec sm" id="menu" aria-expanded="false" aria-controls="side">Menu</button><b>Apex Flow Web Scraper</b></header>
  <aside id="side" aria-label="Dashboard"></aside>
- <main id="main" tabindex="-1"><div id="view"></div></main>
+ <main id="main" tabindex="-1"><div id="demobar" class="banner demo" hidden role="note"><b>Demo data</b><span class="muted">Sample numbers made up in your browser. Nothing is sent to the API or saved.</span><a class="btn sm" href="/trial.html">Get a free key</a></div><div id="view"></div></main>
 </div>
 <dialog id="dlg" aria-labelledby="dlgt"><div id="dlgbody"></div></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>

@@ -58,3 +58,8 @@ dialog{background:var(--card);color:var(--ink);border:1px solid #2c5163;border-r
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .step>div{min-width:0}
 @media(max-width:560px){.step{grid-template-columns:1fr}.step .num{width:30px;height:30px}}
+
+.banner.demo{border-color:#6b5a22;background:linear-gradient(90deg,#2a2410,#0a1a24)}.banner.demo b{color:var(--warn)}.banner.demo .btn{margin-left:auto}
+[data-tip]{position:relative}[data-tip]:hover::after,[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;right:0;bottom:calc(100% + 6px);background:var(--card2);color:var(--ink);border:1px solid #2c5163;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;white-space:nowrap;z-index:5;pointer-events:none}
+.demo #login{display:none}
+#app[hidden]{display:none}
