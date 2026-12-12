@@ -5,7 +5,7 @@ Published plan prices are not edited here.
 
 APEX_KEYLESS=1 (default) allows scrape, map, and web search with no key.
 APEX_KEYLESS_DAILY_PAGES=50 and APEX_KEYLESS_RPM=10 bound that tier. Render is off.
-APEX_FREE_MONTHLY_CREDITS=0 (default) leaves the 1,000-credit trial one-time.
+APEX_FREE_MONTHLY_CREDITS=0 (default) leaves the 1,500-credit monthly free plan one-time.
 A positive value resets a free account's usage every 30 days to that many credits.
 APEX_AUTH_MODE=inline (default) returns a verification code in the signup JSON so an
 agent can finish without a browser. Set it to webhook and APEX_SIGNUP_WEBHOOK to send
