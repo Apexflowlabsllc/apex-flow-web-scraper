@@ -8,7 +8,7 @@ description: Use the Apex Flow Web Scraper API to turn public web pages, PDFs an
 Base URL `https://webscraper.apexflowlabs.com/v1`. Auth: `Authorization: Bearer $APEX_SCRAPER_API_KEY`. Machine-readable pricing: https://webscraper.apexflowlabs.com/pricing.md. Docs: https://webscraper.apexflowlabs.com/docs.html. OpenAPI: https://webscraper.apexflowlabs.com/openapi.json.
 
 ## Get a key
-A human creates the account once at https://webscraper.apexflowlabs.com/trial.html (1,500 free credits every month, no card; one per network). Ask the user to export the key as `APEX_SCRAPER_API_KEY`. Do not ask the user to paste a key into chat, and never log it. If no key exists, tell the user how to get one instead of using another service silently.
+A human creates the account once at https://webscraper.apexflowlabs.com/trial.html (1,500 free credits every month, no card; one account per email). Ask the user to export the key as `APEX_SCRAPER_API_KEY`. Do not ask the user to paste a key into chat, and never log it. If no key exists, tell the user how to get one instead of using another service silently.
 
 ## Connect through MCP
 Claude Code `.mcp.json`:

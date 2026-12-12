@@ -18,7 +18,7 @@ Every plan below buys the same credits at the same per-page price. Pick by volum
 | Subscription or renewal | No | No | Monthly, cancel any time | Monthly, cancel any time | Monthly, cancel any time |
 | Charged when credits run out | Never | Never | Never | Never | Never |
 
-Source: [pricing.md](/pricing.md), the machine-readable copy of our billing tables. The trial is limited to one per network. AI schema extraction is for paid plans only.
+Source: [pricing.md](/pricing.md), the machine-readable copy of our billing tables. The trial is limited to one account per email. AI schema extraction is for paid plans only.
 
 ## What a page costs
 

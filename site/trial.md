@@ -9,7 +9,7 @@ No email or card required. Your key and dashboard open in this browser. Save you
 I agree to the [terms](/terms.html) and have read the [privacy policy](/privacy.html).
 Get my free key →
 
-One trial per network, subject to daily availability. Already have a key? [Open your dashboard](/dashboard.html).
+One free account per email, subject to daily availability. Already have a key? [Open your dashboard](/dashboard.html).
 [Pricing](/#pricing)[Developer docs](/docs.html)[Support](mailto:apexflowlabs@gmail.com)
 
 ## Explore the Apex Flow network

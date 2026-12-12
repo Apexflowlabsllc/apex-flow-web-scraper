@@ -9,7 +9,7 @@ One credit table with three numbers that matter: a plain page is 1 credit, a ren
 
 | Plan | Price | Credits | Per 1,000 plain pages |
 |---|---|---|---|
-| Free | $0 | 1,500 every month (one per email and per network, no card) | n/a |
+| Free | $0 | 1,500 every month (one account per email, no card) | n/a |
 | Project Pass | $5, once | 10,000, valid 30 days, no renewal | $0.50 |
 | Starter | $49 / month | 100,000 | $0.49 |
 | Growth | $199 / month | 500,000 | $0.40 |
