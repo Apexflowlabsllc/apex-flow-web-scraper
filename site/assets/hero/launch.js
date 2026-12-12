@@ -26,8 +26,10 @@ function reveal() {
   setTimeout(hide, 700);
 }
 
+/* No WebGL context is created here: making one on the page thread blocked it for seconds on weak CPUs.
+   The worker creates the context off-thread and reports 'fail' if WebGL2 is missing, which restores the poster layout. */
 function canDraw() {
-  return !!(window.Worker && window.OffscreenCanvas && HTMLCanvasElement.prototype.transferControlToOffscreen && document.createElement('canvas').getContext('webgl2'));
+  return !!(window.Worker && window.OffscreenCanvas && HTMLCanvasElement.prototype.transferControlToOffscreen);
 }
 
 setProgress(8);
@@ -48,8 +50,25 @@ if (reducedMotion.matches || !hero || !canDraw()) {
   else poster?.addEventListener('load', reveal, { once: true });
 } else {
   hero.classList.add('immersive');
-  import('./scene.js').then((mod) => mod.startScene()).catch(() => {
-    hero.classList.remove('immersive');
-    reveal();
-  });
+  const begin = () => {
+    if (begun) return;
+    begun = true;
+    for (const name of wake) removeEventListener(name, begin);
+    import('./scene.js').then((mod) => mod.startScene()).catch(() => {
+      hero.classList.remove('immersive');
+      reveal();
+    });
+  };
+  let begun = false;
+  const wake = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'];
+  for (const name of wake) addEventListener(name, begin, { passive: true, once: true });
+  /* The poster is the first picture. Start the 3D scene once the page has loaded and the main thread is quiet,
+     or on the first touch, key or scroll, or after at most 2.5 s, whichever comes first. */
+  const arm = () => {
+    if (begun) return;
+    if ('requestIdleCallback' in window) requestIdleCallback(begin, { timeout: 2500 });
+    else setTimeout(begin, 300);
+  };
+  if (document.readyState === 'complete') arm();
+  else addEventListener('load', arm, { once: true });
 }
