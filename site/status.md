@@ -19,4 +19,4 @@ There is no external uptime monitor attached to this service, so we publish no u
 
 Security and procurement facts are on [Security](/security.html) and [Enterprise](/enterprise.html).
 
-[Get 1,000 free credits →](/trial.html) [Read the API docs](/docs.html)
+[Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)

@@ -34,7 +34,7 @@ Any company whose careers page runs on Greenhouse or Lever, which covers a large
 No. Those sites forbid scraping. This reads the company's own public board, which is where those sites copy listings from.What does it cost?
 One credit when jobs come back. A name with no board, or a filter with no matches, costs nothing.
 
-[Get 1,000 free credits →](/trial.html) [Read the package docs](/docs.html#packages)
+[Get 1,500 free credits every month →](/trial.html) [Read the package docs](/docs.html#packages)
 Apex Flow Web Scraper, by Apex Flow Labs.[Integrations](/integrations/)[Docs](/docs.html)[Compare](/compare.html)[Terms](/terms.html)[Privacy](/privacy.html)
 
 ## Explore the Apex Flow network

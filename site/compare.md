@@ -27,9 +27,9 @@ Coverage is a separate result: Apex fetched 26 of the 30 benchmark URLs; Firecra
 ## Where another service may fit better
 See the [hosted plan limits](/#pricing) for simultaneous scrapes, rate limits and shared render capacity. Firecrawl offers hosted crawl, search and browser-interaction products. ScrapingBee offers proxies and geotargeting. Tavily offers open-web search and research. Apex’s saved-page search covers your own results. The [hosted API docs](/docs.html) describe crawl jobs and paid schema extraction.
 ## Your workload is the deciding test.
-Start with public sources you actually need, compare the returned content, and check the credit cost. Our free trial includes 1,000 credits once, without a payment card.[Start with your own pages →](/trial.html)
+Start with public sources you actually need, compare the returned content, and check the credit cost. Our free plan includes 1,500 credits every month, without a payment card.[Start with your own pages →](/trial.html)
 ## Price check, 13 November 2026
-We re-read Firecrawl's public pricing page. Per 1,000 plain pages at monthly billing: Firecrawl Hobby $3.80, Standard $0.99, Growth $0.80, Scale $0.75; Apex Starter $0.49, Growth $0.40, Scale $0.36. Firecrawl has a monthly free allowance and higher concurrency; we have a one-time $5 pass and no overage. [Full dated comparison](/firecrawl-alternative.html).
+We re-read Firecrawl's public pricing page. Per 1,000 plain pages at monthly billing: Firecrawl Hobby $3.80, Standard $0.99, Growth $0.80, Scale $0.75; Apex Starter $0.49, Growth $0.40, Scale $0.36. Both have a monthly free allowance (ours 1,500 credits, Firecrawl 1,000), our concurrency matches or beats Firecrawl's at every tier (5 to 100), and we add a one-time $5 pass and no overage. [Full dated comparison](/firecrawl-alternative.html).
 ## Dated price comparisons, one per service
 Each page lists that service's public prices as read on 13 November 2026, where we cost less, and where they are ahead: [Firecrawl](/firecrawl-alternative.html) · [ScrapingBee](/scrapingbee-alternative.html) · [ScraperAPI](/scraperapi-alternative.html) · [Scrapfly](/scrapfly-alternative.html) · [ZenRows](/zenrows-alternative.html) · [Apify](/apify-alternative.html).[Home](/)[Docs](/docs.html)[Terms](/terms.html)[Privacy](/privacy.html)[Support](mailto:apexflowlabs@gmail.com)
 

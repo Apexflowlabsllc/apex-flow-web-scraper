@@ -50,4 +50,4 @@ html, rawHtml, summary, branding, audio, video, ignoreRobotsTxt, enhanced proxy,
 - Every scrape reports what changed since your last read.
 - Every result carries a receipt of how the page was read.
 
-[Get 1,000 free credits →](/trial.html) [Read the API docs](/docs.html)
+[Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)

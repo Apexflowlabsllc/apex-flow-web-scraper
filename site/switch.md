@@ -18,4 +18,4 @@ One page per service. Each lists the pains people have documented, with the sour
 
 Comparisons with prices and plan details are on [Compare](/compare.html) and [Plans](/plans.html).
 
-[Get 1,000 free credits →](/trial.html) [Compare plans](/plans.html)
+[Get 1,500 free credits every month →](/trial.html) [Compare plans](/plans.html)

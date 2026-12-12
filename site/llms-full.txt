@@ -31,9 +31,9 @@ Source: https://webscraper.apexflowlabs.com/llms.txt
 - Fetches public addresses only. No CAPTCHA solving and no bot-wall evasion.
 
 ## Hosted service and limits
-- Hosted API: https://webscraper.apexflowlabs.com/v1 and Firecrawl-compatible https://webscraper.apexflowlabs.com/v2. OpenAPI 3.1: https://webscraper.apexflowlabs.com/openapi.json. Human enrollment: https://webscraper.apexflowlabs.com/trial.html. Free trial: 1,000 credits once, subject to network and daily capacity. Project Pass: $5 once for 10,000 credits valid for 30 days. Monthly plans: $49 for 100,000; $199 for 500,000; $359 for 1,000,000 credits. Plain pages cost 1, rendered pages 3, AI extraction 150 more. No automatic overages.
-- Hosted: page scraping, JavaScript rendering, CSS field extraction, parallel batches of up to 10 URLs (pages at once: 2 on the trial, 6 on Pass and Starter, 12 on Growth, 20 on Scale), change tracking, sitemap mapping, and account-scoped search over your latest scraped URLs (100 on the trial, 1000 on paid plans). A nonempty map costs 1 credit. Saved-page search costs no credits. Web, news, and image search, when the operator has enabled it, costs 1 credit per source for up to 10 results and 1 more credit per source for each further 10. Reading those pages costs the usual page price and is charged only when the request asks for page content.
-- Hosted responses: 256 KiB per response. Longer documents are returned in consecutive parts (pagination.next_page; request with page). Concurrent page scrapes per account: 2 on the trial, 6 on Pass and Starter, 12 on Growth, 20 on Scale. Shared service limits: twenty active page scrapes and two simultaneous browser renders. Source crawl delays apply. Attempts, including failures, are capped at twice the plan's credits per period. Failed scrapes return reserved credits.
+- Hosted API: https://webscraper.apexflowlabs.com/v1 and Firecrawl-compatible https://webscraper.apexflowlabs.com/v2. OpenAPI 3.1: https://webscraper.apexflowlabs.com/openapi.json. Human enrollment: https://webscraper.apexflowlabs.com/trial.html. Free plan: 1,500 credits every 30 days, subject to network and daily capacity. Project Pass: $5 once for 10,000 credits valid for 30 days. Monthly plans: $49 for 100,000; $199 for 500,000; $359 for 1,000,000 credits. Plain pages cost 1, rendered pages 3, AI extraction 150 more. No automatic overages.
+- Hosted: page scraping, JavaScript rendering, CSS field extraction, parallel batches of up to 10 URLs (pages at once: 5 on the free plan, 10 on Pass, 25 on Starter, 50 on Growth, 100 on Scale), change tracking, sitemap mapping, and account-scoped search over your latest scraped URLs (100 on the trial, 1000 on paid plans). A nonempty map costs 1 credit. Saved-page search costs no credits. Web, news, and image search, when the operator has enabled it, costs 1 credit per source for up to 10 results and 1 more credit per source for each further 10. Reading those pages costs the usual page price and is charged only when the request asks for page content.
+- Hosted responses: 256 KiB per response. Longer documents are returned in consecutive parts (pagination.next_page; request with page). Concurrent page scrapes per account: 5 on the free plan, 10 on Pass, 25 on Starter, 50 on Growth, 100 on Scale. Shared service limits: one hundred active page scrapes and two simultaneous browser renders. Source crawl delays apply. Attempts, including failures, are capped at twice the plan's credits per period. Failed scrapes return reserved credits.
 - AI extraction on paid plans: add extract {schema, prompt} to a scrape for 150 extra credits; result.extracted holds data, valid and errors. CSS recipes are free on every plan. Documentation: https://webscraper.apexflowlabs.com/docs.html.
 - Crawl page limits: 10 trial, 100 Pass and Starter, 500 Growth, 1000 Scale. POST /v1/crawl starts an Apex crawl. POST /v2/crawl starts a Firecrawl-shaped crawl. Each successful page costs 1 or 3 credits.
 
@@ -119,7 +119,7 @@ description: Use the Apex Flow Web Scraper API to turn public web pages, PDFs an
 Base URL `https://webscraper.apexflowlabs.com/v1`. Auth: `Authorization: Bearer $APEX_SCRAPER_API_KEY`. Machine-readable pricing: https://webscraper.apexflowlabs.com/pricing.md. Docs: https://webscraper.apexflowlabs.com/docs.html. OpenAPI: https://webscraper.apexflowlabs.com/openapi.json.
 
 ## Get a key
-A human creates the account once at https://webscraper.apexflowlabs.com/trial.html (1,000 free credits, no card; one per network). Ask the user to export the key as `APEX_SCRAPER_API_KEY`. Do not ask the user to paste a key into chat, and never log it. If no key exists, tell the user how to get one instead of using another service silently.
+A human creates the account once at https://webscraper.apexflowlabs.com/trial.html (1,500 free credits every month, no card; one per network). Ask the user to export the key as `APEX_SCRAPER_API_KEY`. Do not ask the user to paste a key into chat, and never log it. If no key exists, tell the user how to get one instead of using another service silently.
 
 ## Connect through MCP
 Claude Code `.mcp.json`:
@@ -237,7 +237,7 @@ Add a recipe to a scrape request. Fields are returned in result.data at no addit
 POST /v1/map with the body below. One credit per successful map call; empty results are free. Up to 1,000 URLs and 20 sitemap files, with a 45-second deadline. Sitemap requests also honor robots.txt.
 {"url":"https://example.com","limit":1000}
 ## Scrape a batch
-POST /v1/batch with 1–10 URLs and the same scrape options. Pages run in parallel: two at once on a trial, six on Pass and Starter, twelve on Growth and twenty on Scale. Results come back in the order you sent the URLs, each with its own status, credit count and change status. The reply reports concurrency and duration_ms. The 80-second batch deadline returns any unprocessed URLs so you can retry them. Successful pages cost the usual 1 or 3 credits.
+POST /v1/batch with 1–10 URLs and the same scrape options. Pages run in parallel: five at once on the free plan, ten on Pass, twenty-five on Starter, fifty on Growth and one hundred on Scale. Results come back in the order you sent the URLs, each with its own status, credit count and change status. The reply reports concurrency and duration_ms. The 80-second batch deadline returns any unprocessed URLs so you can retry them. Successful pages cost the usual 1 or 3 credits.
 {"urls":["https://example.com","https://example.org"],"render":"never"}
 ## Search your saved pages
 POST /v1/search to search the pages you have already scraped: your latest 100 on a trial and your latest 1,000 on any paid plan. This searches your account’s saved text, not the open web. Search uses no credits. limit accepts 1–25 results.
@@ -314,7 +314,7 @@ curl https://webscraper.apexflowlabs.com/v1/usage \
   -H "Authorization: Bearer YOUR_API_KEY"
 Returns credits_left, credits_total, plan, period_end, your limits, the number of saved pages, and daily credits and requests for the last 14 days. Every API response also carries X-Credits-Remaining, X-RateLimit-Limit, X-RateLimit-Remaining and an X-Request-Id you can quote to support.
 ## Limits and errors
-Pass accounts may make 60 API requests per minute, Starter 120, Growth 300 and Scale 600; free accounts may make 30. This shared limit includes credit-free search and usage requests. Batch pages also count toward the scrape limit. Pass and Starter accounts may run six page scrapes at once, Growth twelve and Scale twenty. Free trials allow two. The hosted service accepts twenty active page scrapes in total and runs up to two browser renders at once. Other admitted renders wait within the request deadline. Requests to the same host follow its crawl delay. Scrapes have a 90-second deadline. Responses hold 256 KiB; longer documents are returned in parts. Each billing period permits at most twice the included credit allowance in scrape/map attempts, including failures. Contact support if repeated source failures exhaust this protection limit. The service also applies a shared concurrency cap; retry a 429 response after the Retry-After interval.
+Pass accounts may make 60 API requests per minute, Starter 120, Growth 300 and Scale 600; free accounts may make 30. This shared limit includes credit-free search and usage requests. Batch pages also count toward the scrape limit. Free accounts may run five page scrapes at once, Pass ten, Starter twenty-five, Growth fifty and Scale one hundred. The hosted service accepts one hundred active page scrapes in total and runs up to two browser renders at once. Other admitted renders wait within the request deadline. Requests to the same host follow its crawl delay. Scrapes have a 90-second deadline. Responses hold 256 KiB; longer documents are returned in parts. Each billing period permits at most twice the included credit allowance in scrape/map attempts, including failures. Contact support if repeated source failures exhaust this protection limit. The service also applies a shared concurrency cap; retry a 429 response after the Retry-After interval.
 Every error is JSON with a readable error, a stable code and retryable. A 402 includes credits_left and a buy_url; a 429 includes retry_after in seconds. MCP tool errors carry the same fields, so an agent can decide to retry, stop, or show the purchase link to its user.
 {"error":"needs up to 1 credits, 0 left","code":"insufficient_credits","retryable":false,
  "credits_left":0,"buy_url":"https://webscraper.apexflowlabs.com/#pricing"}
@@ -390,7 +390,7 @@ It depends on the job. For reading public pages, docs, PDFs and news into an LLM
 ## Is there a cheaper alternative to Firecrawl?
 Yes. Apex Flow Web Scraper gives the same page counts at about half the monthly price: $49 for 100,000 pages on Starter against $99 on Firecrawl Standard (monthly list prices, read 13 November 2026), and it offers a $5 one-time pass.
 ## How much does it cost?
-1,000 free credits to start, no card. $5 once for 10,000 credits (30 days). $49/month for 100,000, $199 for 500,000, $359 for 1,000,000. A plain page is 1 credit and a JavaScript-rendered page is 3. Failed scrapes are refunded.
+1,500 free credits every month to start, no card. $5 once for 10,000 credits (30 days). $49/month for 100,000, $199 for 500,000, $359 for 1,000,000. A plain page is 1 credit and a JavaScript-rendered page is 3. Failed scrapes are refunded.
 ## Does it work with Claude, ChatGPT, Cursor and other agents?
 Yes. Connect any Streamable HTTP MCP client to https://webscraper.apexflowlabs.com/v1/mcp with your key as a Bearer token. Setup pages exist for Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Cline, Codex, Gemini CLI, Zed, LM Studio, the OpenAI Agents SDK, LangChain, the Vercel AI SDK, Pydantic AI, Google ADK and Mastra.
 ## Does it render JavaScript?
@@ -410,7 +410,7 @@ Yes: https://webscraper.apexflowlabs.com/openapi.json, /llms.txt, /llms-full.txt
 ## Can I self-host it?
 Yes, for your own use, under the Business Source License 1.1. That license is not an open-source license. Offering the code as a competing hosted scraping or crawling service is not permitted. On 4 December 2030 the license becomes the Apache License 2.0.
 
-[Get 1,000 free credits →](/trial.html) [Read the API docs](/docs.html)
+[Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)
 
 ---
 Source: https://webscraper.apexflowlabs.com/apex-vs-firecrawl.html
@@ -419,7 +419,7 @@ Updated 4 December 2026 · every figure links to its source
 
 # Apex Flow Web Scraper vs Firecrawl
 
-Short answer: for turning web pages into clean Markdown for LLMs and agents, Apex gives the same page counts at about half the monthly price ($49 vs $99 for 100,000 plain pages), doesn't charge for failed pages, never bills overage, and scored higher on Markdown fidelity in our published test. Firecrawl is bigger: more endpoints, managed anti-bot proxies, SOC 2 and a monthly free tier. If your agent reads public pages, docs, PDFs or news, Apex is the cheaper, more predictable choice.
+Short answer: for turning web pages into clean Markdown for LLMs and agents, Apex gives the same page counts at about half the monthly price ($49 vs $99 for 100,000 plain pages), doesn't charge for failed pages, never bills overage, and scored higher on Markdown fidelity in our published test. Firecrawl is bigger: more endpoints, managed anti-bot proxies and SOC 2. If your agent reads public pages, docs, PDFs or news, Apex is the cheaper, more predictable choice.
 
 ## Price per 1,000 plain pages
 
@@ -456,7 +456,7 @@ Field extraction without an LLM | CSS recipes, free | LLM JSON format, +4 credit
 
 MCP server | Hosted, Streamable HTTP, 27 tools | Hosted plus local, keyless tier, OAuth |
 
-Free allowance | 1,000 credits once | 1,000 credits every month |
+Free allowance | 1,500 credits every month | 1,000 credits every month |
 
 Max concurrency | 20 (Scale) | 100 (Scale) |
 
@@ -475,13 +475,13 @@ Firecrawl states that a page responding with an error status such as 403 or 404 
 ### Which gives better Markdown?
 In Apex's own test on 5 November 2026 (24 public URLs with hand-written references, one run each), Apex passed 91 of 93 checks and Firecrawl's free tier passed 85 of 93. Apex scored higher on 6 pages, tied on 18 and lower on none. The method and data are in BENCHMARK-2026-11-05.md.
 ### What does Firecrawl do that Apex does not?
-Today, Firecrawl offers a recurring 1,000-credit monthly free tier, a keyless MCP tier, higher paid concurrency (up to 100), managed proxies for bot-protected sites, an autonomous Agent endpoint, browser Interact sessions, a data-provider catalogue (Alexandria), SOC 2 Type II and more SDKs. Apex lists these openly and ships against them; see the parity table on this page.
+Today, Firecrawl offers a keyless MCP tier, managed proxies for bot-protected sites, an autonomous Agent endpoint, browser Interact sessions, a data-provider catalogue (Alexandria), SOC 2 Type II and more SDKs. Apex lists these openly and ships against them; see the parity table on this page.
 ### Can I switch from Firecrawl without rewriting code?
 Yes. Apex accepts Firecrawl-shaped requests on /v2, and on /v1 when the body includes origin or a Firecrawl field. Point the Firecrawl SDK's api_url (Python) or apiUrl (Node) at https://webscraper.apexflowlabs.com and use your Apex key. See the migration guide. Fields this API does not support return success false and code unsupported_feature.
 
 Sources: [Firecrawl pricing](https://www.firecrawl.dev/pricing), [Firecrawl llms.txt](https://www.firecrawl.dev/llms.txt), [Apex pricing.md](/pricing.md), [full comparison and method](/compare.html).
 
-[Get 1,000 free credits →](/trial.html) [Read the API docs](/docs.html)
+[Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)
 
 ---
 Source: https://webscraper.apexflowlabs.com/migrate-from-firecrawl.html
@@ -538,7 +538,7 @@ html, rawHtml, summary, branding, audio, video, ignoreRobotsTxt, enhanced proxy,
 - Every scrape reports what changed since your last read.
 - Every result carries a receipt of how the page was read.
 
-[Get 1,000 free credits →](/trial.html) [Read the API docs](/docs.html)
+[Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)
 
 ---
 Source: https://webscraper.apexflowlabs.com/web-scraping-api-for-ai-agents.html
@@ -568,7 +568,7 @@ claude mcp add --transport http apex https://webscraper.apexflowlabs.com/v1/mcp 
 
 Other clients: [24 setup guides](/integrations/). Coming from Firecrawl? [Change one URL](/migrate-from-firecrawl.html). Comparing? [Apex vs Firecrawl](/apex-vs-firecrawl.html).
 
-[Get 1,000 free credits →](/trial.html) [Read the API docs](/docs.html)
+[Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)
 
 ---
 Source: https://webscraper.apexflowlabs.com/compare.html
@@ -602,9 +602,9 @@ Coverage is a separate result: Apex fetched 26 of the 30 benchmark URLs; Firecra
 ## Where another service may fit better
 See the [hosted plan limits](/#pricing) for simultaneous scrapes, rate limits and shared render capacity. Firecrawl offers hosted crawl, search and browser-interaction products. ScrapingBee offers proxies and geotargeting. Tavily offers open-web search and research. Apex’s saved-page search covers your own results. The [hosted API docs](/docs.html) describe crawl jobs and paid schema extraction.
 ## Your workload is the deciding test.
-Start with public sources you actually need, compare the returned content, and check the credit cost. Our free trial includes 1,000 credits once, without a payment card.[Start with your own pages →](/trial.html)
+Start with public sources you actually need, compare the returned content, and check the credit cost. Our free plan includes 1,500 credits every month, without a payment card.[Start with your own pages →](/trial.html)
 ## Price check, 13 November 2026
-We re-read Firecrawl's public pricing page. Per 1,000 plain pages at monthly billing: Firecrawl Hobby $3.80, Standard $0.99, Growth $0.80, Scale $0.75; Apex Starter $0.49, Growth $0.40, Scale $0.36. Firecrawl has a monthly free allowance and higher concurrency; we have a one-time $5 pass and no overage. [Full dated comparison](/firecrawl-alternative.html).
+We re-read Firecrawl's public pricing page. Per 1,000 plain pages at monthly billing: Firecrawl Hobby $3.80, Standard $0.99, Growth $0.80, Scale $0.75; Apex Starter $0.49, Growth $0.40, Scale $0.36. Both have a monthly free allowance (ours 1,500 credits, Firecrawl 1,000), our concurrency matches or beats Firecrawl's at every tier (5 to 100), and we add a one-time $5 pass and no overage. [Full dated comparison](/firecrawl-alternative.html).
 ## Dated price comparisons, one per service
 Each page lists that service's public prices as read on 13 November 2026, where we cost less, and where they are ahead: [Firecrawl](/firecrawl-alternative.html) · [ScrapingBee](/scrapingbee-alternative.html) · [ScraperAPI](/scraperapi-alternative.html) · [Scrapfly](/scrapfly-alternative.html) · [ZenRows](/zenrows-alternative.html) · [Apify](/apify-alternative.html).[Home](/)[Docs](/docs.html)[Terms](/terms.html)[Privacy](/privacy.html)[Support](mailto:apexflowlabs@gmail.com)
 
@@ -619,7 +619,7 @@ Source: https://webscraper.apexflowlabs.com/firecrawl-alternative.html
 Compared 13 November 2026
 # A Firecrawl alternative with a one-time price.
 
-Apex Flow Web Scraper turns public web pages, PDFs and Word files into clean Markdown. Start with 1,000 free credits, or buy a $5 pass for 10,000 credits with no subscription. Here is how it differs from Firecrawl, including where Firecrawl is ahead.
+Apex Flow Web Scraper turns public web pages, PDFs and Word files into clean Markdown. Start with 1,500 free credits every month, or buy a $5 pass for 10,000 credits with no subscription. Here is how it differs from Firecrawl, including where Firecrawl is ahead.
 
 ## Price per 1,000 plain pages (monthly billing)
 
@@ -657,7 +657,7 @@ Firecrawl prices from their public pricing page on 13 November 2026 (yearly bill
 
 ## Where Firecrawl is ahead
 
-- 1,000 free credits every month (ours are a one-time 1,000).
+- 1,000 free credits every month (ours are 1,500 every month).
 - Higher concurrency on paid plans (up to 100 against our 20).
 - A larger ecosystem, more integrations and a much bigger team.
 
@@ -667,7 +667,7 @@ Firecrawl prices from their public pricing page on 13 November 2026 (yearly bill
 
 Already calling Firecrawl? [Change the base URL](/switch-from-firecrawl.html) and keep the same SDK calls.
 
-[Try 1,000 free credits →](/trial.html) [Read the API docs](/docs.html)
+[Try 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)
 
 ---
 Source: https://webscraper.apexflowlabs.com/fit-web-page-in-llm-context.html
@@ -690,7 +690,7 @@ For RAG, add "chunks": 800 to get chunks of about that many tokens. Each result 
 ## What it costs
 Plain page 1 credit, rendered page 3, failed pages refunded, no automatic overage. See [pricing](/pricing.md) and the [docs](/docs.html).
 
-[Try 1,000 free credits →](/trial.html)
+[Try 1,500 free credits every month →](/trial.html)
 
 ---
 Source: https://webscraper.apexflowlabs.com/track-web-page-changes-api.html
@@ -720,7 +720,7 @@ Run it from a scheduler of your choice and alert on changed. Pages you scrape ar
 - It does not solve CAPTCHAs or evade bot walls.
 - Credit cost per scrape applies: 1 plain, 3 rendered; failures are refunded.
 
-[Try 1,000 free credits →](/trial.html) [API docs](/docs.html)
+[Try 1,500 free credits every month →](/trial.html) [API docs](/docs.html)
 
 ---
 Source: https://webscraper.apexflowlabs.com/integrations/
@@ -758,7 +758,7 @@ MCP serverhttps://webscraper.apexflowlabs.com/v1/mcpCopy
 - tracked_storesList the stores your account tracks. No credits.
 - credit_balanceRemaining credits, plan, limits and where to add more.
 
-[Get 1,000 free credits →](/trial.html) [Read the API docs](/docs.html)
+[Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)
 
 Each setup page says which vendor documentation it was checked against and when. Something missing or out of date? [Tell us](mailto:apexflowlabs@gmail.com).
 Apex Flow Web Scraper, by Apex Flow Labs.[Integrations](/integrations/)[Docs](/docs.html)[Compare](/compare.html)[Terms](/terms.html)[Privacy](/privacy.html)
@@ -792,7 +792,7 @@ Product version 0.13.0 listed in the MCP registry.
 ## 6 November 2026
 Hosted launch of the public API.
 
-[Get 1,000 free credits →](/trial.html) [Read the API docs](/docs.html)
+[Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)
 
 ---
 Source: https://webscraper.apexflowlabs.com/status.html
@@ -806,7 +806,7 @@ Until that monitor is attached, this page does not claim an uptime percentage.
 
 Loading status.json…
 
-[Get 1,000 free credits →](/trial.html) [Read the API docs](/docs.html)
+[Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)
 
 ---
 Source: https://webscraper.apexflowlabs.com/security.html
@@ -832,4 +832,4 @@ Usage rows record the time, account, kind and credit count. Change tracking keep
 
 The privacy policy is at [/privacy.html](/privacy.html).
 
-[Get 1,000 free credits →](/trial.html) [Read the API docs](/docs.html)
+[Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)

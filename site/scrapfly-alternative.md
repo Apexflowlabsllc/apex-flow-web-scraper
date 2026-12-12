@@ -1,7 +1,7 @@
 Compared 13 November 2026
 # A Scrapfly alternative with a one-time price.
 
-Apex Flow Web Scraper turns public web pages, PDFs and Word files into clean Markdown. Start with 1,000 free credits, or buy a $5 pass for 10,000 credits with no subscription. Here is how it differs from Scrapfly, including where Scrapfly is ahead.
+Apex Flow Web Scraper turns public web pages, PDFs and Word files into clean Markdown. Start with 1,500 free credits every month, or buy a $5 pass for 10,000 credits with no subscription. Here is how it differs from Scrapfly, including where Scrapfly is ahead.
 
 ## Price per 1,000 plain pages (monthly billing)
 
@@ -52,4 +52,4 @@ No, not per plain page. Scrapfly's listed plans cost less per basic credit: $0.1
 
 We do not rotate proxies, disguise requests or solve CAPTCHAs. A site behind a bot wall stays refused on the live read, and you receive a dated archive copy instead. If your work depends on getting through bot walls at volume, Scrapfly is the better fit.
 
-[Try 1,000 free credits →](/trial.html) [See every comparison](/compare.html)
+[Try 1,500 free credits every month →](/trial.html) [See every comparison](/compare.html)

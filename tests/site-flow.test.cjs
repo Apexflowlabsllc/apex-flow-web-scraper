@@ -20,7 +20,7 @@ function page(script, replies, search='?session_id=cs_live_Qa123') {
 }
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
 test('checkout masks credentials and passes only the checkout ID to dashboard',async()=>{
-  const p=page('thanks.js',[{status:200,data:{key:'fixture-private-key',plan:'free',credits_left:1000}}]);
+  const p=page('thanks.js',[{status:200,data:{key:'fixture-private-key',plan:'free',credits_left:1500}}]);
   await settle();
   assert.equal(p.node('access').hidden,false);
   assert(!p.node('api-key').textContent.includes('fixture-private-key'));
@@ -30,10 +30,10 @@ test('checkout masks credentials and passes only the checkout ID to dashboard',a
 });
 test('dashboard claims with browser cookie then authenticates API without exposing key',async()=>{
   const p=page('dashboard.js',[{status:200,data:{key:'fixture-private-key'}},
-    {status:200,data:{plan:'free',active:true,credits_left:1000}}]);
+    {status:200,data:{plan:'free',active:true,credits_left:1500}}]);
   await settle();
   assert.equal(p.node('login').hidden,true);
-  assert.equal(p.node('balance').textContent,'1,000 credits');
+  assert.equal(p.node('balance').textContent,'1,500 credits');
   assert.equal(p.calls.find(x=>x.url==='/api/account').options.headers.Authorization,'Bearer fixture-private-key');
   assert(!JSON.stringify([...p.elements]).includes('fixture-private-key'));
   assert.deepEqual(p.calls[0].history.slice(1),['','/dashboard.html']);

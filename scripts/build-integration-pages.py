@@ -202,7 +202,7 @@ PROMPTS = ["Read https://example.com/pricing and list the plans as a table.",
            "Map docs.example.com, then read the five pages about authentication.",
            "Check these three pages again and show me only what changed.",
            "What has the house price trend been in Sacramento, CA over five years?"]
-FAQ = [("What does it cost?", "A plain page is 1 credit and a rendered page is 3. The free trial is 1,000 credits once, with no card. After that it is $5 once for 10,000 credits or $49 a month for 100,000. Failed pages return their credits and there are no automatic overage charges."),
+FAQ = [("What does it cost?", "A plain page is 1 credit and a rendered page is 3. The free plan is 1,500 credits every month, with no card. After that it is $5 once for 10,000 credits or $49 a month for 100,000. Failed pages return their credits and there are no automatic overage charges."),
        ("Where do I get the key?", "At webscraper.apexflowlabs.com/trial.html. The key is shown once in your browser, so save it in a password manager and put it in an environment variable or your tool's secret store."),
        ("What will it not do?", "It does not solve CAPTCHAs, rotate proxies or disguise requests. Crawls obey robots.txt and Crawl-delay. A page that refuses a live read comes back as a dated Internet Archive copy, labelled as such.")]
 
@@ -232,7 +232,7 @@ def tile(p):
 def build_page(p):
     path = f'/integrations/{p["slug"]}.html'
     title = f'Web scraping for {p["name"]} · Apex Flow Web Scraper'
-    description = f'Connect {p["name"]} to Apex Flow Web Scraper: read, crawl and watch public web pages as clean Markdown. {p["blurb"]} 1,000 free credits, no card.'
+    description = f'Connect {p["name"]} to Apex Flow Web Scraper: read, crawl and watch public web pages as clean Markdown. {p["blurb"]} 1,500 free credits every month, no card.'
     ld = {"@context": "https://schema.org", "@type": "FAQPage",
           "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]}
     steps = "".join(f'<li><h3>{e(label)}</h3><div class="code"><button type="button" class="copy" data-copy>Copy</button><pre><code class="lang-{lang}">{e(code)}</code></pre></div></li>'
@@ -248,7 +248,7 @@ def build_page(p):
 <h1>Web scraping for <em>{e(p["name"])}</em>.</h1>
 <p class="lede">{e(p["blurb"])} Your assistant gets {len(TOOLS)} tools for reading pages as clean Markdown, crawling sites, tracking changes and searching what it has read.</p>
 <ol class="steps">
-<li><h3>Get a key</h3><p>1,000 free credits, no card, no email. <a href="/trial.html">Open the free trial</a>, save the key, and put it in an environment variable named <code>{KEY}</code>.</p></li>
+<li><h3>Get a key</h3><p>1,500 free credits every month, no card, no email. <a href="/trial.html">Open the free trial</a>, save the key, and put it in an environment variable named <code>{KEY}</code>.</p></li>
 {steps}
 <li><h3>Try it</h3><ul class="prompts">{"".join(f"<li>{e(x)}</li>" for x in PROMPTS)}</ul></li>
 </ol>
@@ -257,7 +257,7 @@ def build_page(p):
 <h2>What your assistant can do</h2>
 <div class="tablewrap"><table><thead><tr><th>Tool</th><th>What it does</th></tr></thead><tbody>{tools}</tbody></table></div>
 <h2>Questions</h2>{faq}
-<p class="cta"><a class="button" href="/trial.html">Get 1,000 free credits →</a> <a class="button secondary" href="/docs.html">Read the API docs</a></p>
+<p class="cta"><a class="button" href="/trial.html">Get 1,500 free credits every month →</a> <a class="button secondary" href="/docs.html">Read the API docs</a></p>
 <h2>Other ways to connect</h2><p class="others">{others}</p>
 </main>''' + FOOT)
 
@@ -280,7 +280,7 @@ def build_hub():
 {"".join(groups)}
 <h2>One address, {len(TOOLS)} tools</h2>
 <ul class="toollist">{tools}</ul>
-<p class="cta"><a class="button" href="/trial.html">Get 1,000 free credits →</a> <a class="button secondary" href="/docs.html">Read the API docs</a></p>
+<p class="cta"><a class="button" href="/trial.html">Get 1,500 free credits every month →</a> <a class="button secondary" href="/docs.html">Read the API docs</a></p>
 <p class="checked">Each setup page says which vendor documentation it was checked against and when. Something missing or out of date? <a href="mailto:apexflowlabs@gmail.com">Tell us</a>.</p>
 </main>''' + FOOT)
 

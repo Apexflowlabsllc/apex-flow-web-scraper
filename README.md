@@ -4,7 +4,7 @@
 
 License: [Business Source License 1.1](LICENSE). This is not an open-source license. You may run it yourself. You may not offer it as a competing hosted scraping or crawling service. On 4 December 2030 the license becomes the Apache License 2.0.
 
-**Hosted API for developers and AI agents: scrape, crawl and monitor the public web as clean Markdown.** [Get 1,000 free credits](https://webscraper.apexflowlabs.com/trial.html) · [Docs](https://webscraper.apexflowlabs.com/docs.html) · [Pricing](https://webscraper.apexflowlabs.com/#pricing) · [OpenAPI](https://webscraper.apexflowlabs.com/openapi.json)
+**Hosted API for developers and AI agents: scrape, crawl and monitor the public web as clean Markdown.** [Get 1,500 free credits every month](https://webscraper.apexflowlabs.com/trial.html) · [Docs](https://webscraper.apexflowlabs.com/docs.html) · [Pricing](https://webscraper.apexflowlabs.com/#pricing) · [OpenAPI](https://webscraper.apexflowlabs.com/openapi.json)
 
 ```python
 from rainbo_scrape.hosted_client import Apex   # pip install "git+https://github.com/Apexflowlabsllc/apex-flow-web-scraper.git"
@@ -16,7 +16,7 @@ for page in apex.crawl("https://www.sqlite.org/docs.html", limit=25):
 
 ## Try it in 60 seconds
 
-1. [Get a free key](https://webscraper.apexflowlabs.com/trial.html): 1,000 credits, no card.
+1. [Get a free key](https://webscraper.apexflowlabs.com/trial.html): 1,500 credits every month, no card.
 2. Read a page:
 
 ```bash
@@ -78,7 +78,7 @@ Software is source-available under the Business Source License 1.1; compute, ban
 
 ## Hosted API for agents
 
-[Start a free browser trial](https://webscraper.apexflowlabs.com/trial.html) for 1,000 credits. A Project Pass is $5 once for 10,000 credits valid for 30 days. Starter is $49/month for 100,000 credits. A successful plain page costs one credit and a rendered page costs three.
+[Start a free browser trial](https://webscraper.apexflowlabs.com/trial.html) for 1,500 free credits every month. A Project Pass is $5 once for 10,000 credits valid for 30 days. Starter is $49/month for 100,000 credits. A successful plain page costs one credit and a rendered page costs three.
 
 Connect a Streamable HTTP MCP client to `https://webscraper.apexflowlabs.com/v1/mcp` with a bearer API key. Its tools support page extraction, parallel batches, change checks, sitemap mapping, whole-site crawls, account-scoped search, house prices by metro, NPR headlines and credit balance. Local stdio clients can run the `apex-scraper-mcp` command with `APEX_SCRAPER_API_KEY` in their secret environment.
 

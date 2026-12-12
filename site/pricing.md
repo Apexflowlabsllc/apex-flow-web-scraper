@@ -9,7 +9,7 @@ One credit table with three numbers that matter: a plain page is 1 credit, a ren
 
 | Plan | Price | Credits | Per 1,000 plain pages |
 |---|---|---|---|
-| Free trial | $0, once | 1,000 (one per network, no card) | n/a |
+| Free | $0 | 1,500 every month (one per email and per network, no card) | n/a |
 | Project Pass | $5, once | 10,000, valid 30 days, no renewal | $0.50 |
 | Starter | $49 / month | 100,000 | $0.49 |
 | Growth | $199 / month | 500,000 | $0.40 |
@@ -37,7 +37,6 @@ Seven URLs failed: two bot-wall refusals, two PDFs over our 100-page limit, one 
 ## What is not on this page
 
 - A cost estimate before you run a request and a per-request credit ceiling: planned, not live.
-- A free allowance every month: planned. Today the trial is 1,000 credits once.
 - A claim that Apex passes more pages or answers faster than any other service. We have not run a comparison we are willing to publish.
 
-[Get 1,000 free credits →](/trial.html) [Read the API docs](/docs.html) [Compare plans](/plans.html)
+[Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html) [Compare plans](/plans.html)

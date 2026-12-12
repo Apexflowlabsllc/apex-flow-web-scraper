@@ -5,4 +5,4 @@ Apex Flow Labs can grant extra credits to startups and to maintainers of public 
 
 The engine itself is under the Business Source License 1.1, which is not an open-source license. A credit grant does not change that license.
 
-[Get 1,000 free credits →](/trial.html) [Read the API docs](/docs.html)
+[Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)

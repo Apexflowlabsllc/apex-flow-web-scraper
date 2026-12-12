@@ -31,7 +31,7 @@ MCP serverhttps://webscraper.apexflowlabs.com/v1/mcpCopy
 - tracked_storesList the stores your account tracks. No credits.
 - credit_balanceRemaining credits, plan, limits and where to add more.
 
-[Get 1,000 free credits →](/trial.html) [Read the API docs](/docs.html)
+[Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)
 
 Each setup page says which vendor documentation it was checked against and when. Something missing or out of date? [Tell us](mailto:apexflowlabs@gmail.com).
 Apex Flow Web Scraper, by Apex Flow Labs.[Integrations](/integrations/)[Docs](/docs.html)[Compare](/compare.html)[Terms](/terms.html)[Privacy](/privacy.html)

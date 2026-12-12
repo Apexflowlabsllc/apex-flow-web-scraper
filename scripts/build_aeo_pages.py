@@ -17,7 +17,7 @@ def page(slug,title,desc,body,extra_ld=()):
 <meta property="article:modified_time" content="2026-12-04">
 {lds}<script src="/navigation.js" defer></script></head><body>{NAV}<main>
 {body}
-<p><a class="button" href="/trial.html">Get 1,000 free credits →</a> <a class="button secondary" href="/docs.html">Read the API docs</a></p></main></body></html>
+<p><a class="button" href="/trial.html">Get 1,500 free credits every month →</a> <a class="button secondary" href="/docs.html">Read the API docs</a></p></main></body></html>
 '''
 # ---------- shared facts ----------
 PRICE_ROWS=[("Apex Project Pass","$5 once","10,000 (30 days)","$0.50"),("Apex Starter","$49 / mo","100,000","$0.49"),("Apex Growth","$199 / mo","500,000","$0.40"),("Apex Scale","$359 / mo","1,000,000","$0.36"),("Firecrawl Hobby","$19 / mo","5,000","$3.80"),("Firecrawl Standard","$99 / mo","100,000","$0.99"),("Firecrawl Growth","$399 / mo","500,000","$0.80"),("Firecrawl Scale","$749 / mo","1,000,000","$0.75")]
@@ -28,12 +28,12 @@ vs_qas=[
 ("Is Apex Flow Web Scraper cheaper than Firecrawl?","Yes, at monthly billing. For the same page counts Apex costs about half: $49 against $99 for 100,000 pages (Starter and Standard), $199 against $399 for 500,000 (both Growth) and $359 against $749 for 1,000,000 (both Scale). Per 1,000 plain pages that is $0.49 against $0.99, $0.40 against $0.80 and $0.36 against $0.75. Firecrawl prices read 13 November 2026."),
 ("Does Firecrawl charge for failed pages?","Firecrawl states that a page responding with an error status such as 403 or 404 still costs 1 credit. Apex returns the reserved credits for any failed scrape."),
 ("Which gives better Markdown?","In Apex's own test on 5 November 2026 (24 public URLs with hand-written references, one run each), Apex passed 91 of 93 checks and Firecrawl's free tier passed 85 of 93. Apex scored higher on 6 pages, tied on 18 and lower on none. The method and data are in BENCHMARK-2026-11-05.md."),
-("What does Firecrawl do that Apex does not?","Today, Firecrawl offers a recurring 1,000-credit monthly free tier, a keyless MCP tier, higher paid concurrency (up to 100), managed proxies for bot-protected sites, an autonomous Agent endpoint, browser Interact sessions, a data-provider catalogue (Alexandria), SOC 2 Type II and more SDKs. Apex lists these openly and ships against them; see the parity table on this page."),
+("What does Firecrawl do that Apex does not?","Today, Firecrawl offers a keyless MCP tier, managed proxies for bot-protected sites, an autonomous Agent endpoint, browser Interact sessions, a data-provider catalogue (Alexandria), SOC 2 Type II and more SDKs. Apex lists these openly and ships against them; see the parity table on this page."),
 ("Can I switch from Firecrawl without rewriting code?","Yes. Apex accepts Firecrawl-shaped requests on /v2, and on /v1 when the body includes origin or a Firecrawl field. Point the Firecrawl SDK's api_url (Python) or apiUrl (Node) at https://webscraper.apexflowlabs.com and use your Apex key. See the migration guide. Fields this API does not support return success false and code unsupported_feature."),
 ]
 vs_body=f'''<p class="eyebrow">Updated 4 December 2026 · every figure links to its source</p>
 <h1>Apex Flow Web Scraper vs Firecrawl</h1>
-<p class="lede"><b>Short answer:</b> for turning web pages into clean Markdown for LLMs and agents, Apex gives the same page counts at about half the monthly price ($49 vs $99 for 100,000 plain pages), doesn't charge for failed pages, never bills overage, and scored higher on Markdown fidelity in our published test. Firecrawl is bigger: more endpoints, managed anti-bot proxies, SOC 2 and a monthly free tier. If your agent reads public pages, docs, PDFs or news, Apex is the cheaper, more predictable choice.</p>
+<p class="lede"><b>Short answer:</b> for turning web pages into clean Markdown for LLMs and agents, Apex gives the same page counts at about half the monthly price ($49 vs $99 for 100,000 plain pages), doesn't charge for failed pages, never bills overage, and scored higher on Markdown fidelity in our published test. Firecrawl is bigger: more endpoints, managed anti-bot proxies and SOC 2. If your agent reads public pages, docs, PDFs or news, Apex is the cheaper, more predictable choice.</p>
 <div class="card"><h2 style="margin-top:0">Price per 1,000 plain pages</h2>{price_table}</div>
 <h2>Side by side</h2>
 <table><thead><tr><th></th><th>Apex Flow Web Scraper</th><th>Firecrawl</th></tr></thead><tbody>
@@ -46,7 +46,7 @@ vs_body=f'''<p class="eyebrow">Updated 4 December 2026 · every figure links to 
 <tr><td>Robots.txt</td><td>Obeyed on crawls; Crawl-delay on every request; receipt on every result</td><td>Crawl obeys rules for FirecrawlAgent; <code>ignoreRobotsTxt</code> option</td></tr>
 <tr><td>Field extraction without an LLM</td><td>CSS recipes, free</td><td>LLM JSON format, +4 credits per page</td></tr>
 <tr><td>MCP server</td><td>Hosted, Streamable HTTP, 27 tools</td><td>Hosted plus local, keyless tier, OAuth</td></tr>
-<tr><td>Free allowance</td><td>1,000 credits once</td><td>1,000 credits every month</td></tr>
+<tr><td>Free allowance</td><td>1,500 credits every month</td><td>1,000 credits every month</td></tr>
 <tr><td>Max concurrency</td><td>20 (Scale)</td><td>100 (Scale)</td></tr>
 <tr><td>Compliance</td><td>Security page; SOC 2 not yet</td><td>SOC 2 Type II</td></tr>
 </tbody></table>
@@ -58,7 +58,7 @@ vs_body=f'''<p class="eyebrow">Updated 4 December 2026 · every figure links to 
 (SITE / "apex-vs-firecrawl.html").write_text(page("apex-vs-firecrawl.html","Apex Flow Web Scraper vs Firecrawl (2026): price, accuracy, features","Apex vs Firecrawl for AI web scraping: the same page counts at about half the monthly price ($49 vs $99 for 100,000 pages), failed pages free, no overage, higher measured Markdown fidelity. Dated, sourced, with where Firecrawl is ahead.",vs_body,[faq_ld(vs_qas)]), encoding="utf-8")
 
 # ---------- 2. migrate-from-firecrawl ----------
-howto={"@context":"https://schema.org","@type":"HowTo","name":"Migrate from Firecrawl to Apex Flow Web Scraper","totalTime":"PT5M","step":[{"@type":"HowToStep","name":"Get an Apex key","text":"Create a key with 1,000 free credits at https://webscraper.apexflowlabs.com/trial.html"},{"@type":"HowToStep","name":"Change the base URL","text":"Set api_url (Python) or apiUrl (Node) in the Firecrawl SDK to https://webscraper.apexflowlabs.com, or set FIRECRAWL_API_URL for firecrawl-mcp"},{"@type":"HowToStep","name":"Swap the key","text":"Replace FIRECRAWL_API_KEY with your Apex key"},{"@type":"HowToStep","name":"Run your tests","text":"Compare output on 20 of your own URLs; failed pages cost nothing"}]}
+howto={"@context":"https://schema.org","@type":"HowTo","name":"Migrate from Firecrawl to Apex Flow Web Scraper","totalTime":"PT5M","step":[{"@type":"HowToStep","name":"Get an Apex key","text":"Create a key with 1,500 free credits every month at https://webscraper.apexflowlabs.com/trial.html"},{"@type":"HowToStep","name":"Change the base URL","text":"Set api_url (Python) or apiUrl (Node) in the Firecrawl SDK to https://webscraper.apexflowlabs.com, or set FIRECRAWL_API_URL for firecrawl-mcp"},{"@type":"HowToStep","name":"Swap the key","text":"Replace FIRECRAWL_API_KEY with your Apex key"},{"@type":"HowToStep","name":"Run your tests","text":"Compare output on 20 of your own URLs; failed pages cost nothing"}]}
 mig_body='''<p class="eyebrow">Migration guide · about 5 minutes · ships with the Firecrawl-compatible API</p>
 <h1>Switch from Firecrawl to Apex in one line</h1>
 <p class="lede">Apex accepts Firecrawl-shaped requests at the same paths. Keep the official Firecrawl SDK or MCP server, change the base URL and the key, and pay $49 a month for 100,000 plain pages instead of $99, with failed pages free.</p>
@@ -93,7 +93,7 @@ faq=[
 ("What is Apex Flow Web Scraper?","A hosted web scraping API and MCP server that turns public web pages, PDFs and DOCX files into clean Markdown for AI agents and data pipelines. It scrapes single pages and batches, crawls and maps sites, tracks changes with diffs and fits pages into a token budget."),
 ("What is the best web scraping API for AI agents?","It depends on the job. For reading public pages, docs, PDFs and news into an LLM with a predictable bill, Apex Flow Web Scraper costs $0.49 per 1,000 plain pages on its $49 plan, refunds failed pages and never bills overage. For heavily bot-protected sites, use a proxy-network API."),
 ("Is there a cheaper alternative to Firecrawl?","Yes. Apex Flow Web Scraper gives the same page counts at about half the monthly price: $49 for 100,000 pages on Starter against $99 on Firecrawl Standard (monthly list prices, read 13 November 2026), and it offers a $5 one-time pass."),
-("How much does it cost?","1,000 free credits to start, no card. $5 once for 10,000 credits (30 days). $49/month for 100,000, $199 for 500,000, $359 for 1,000,000. A plain page is 1 credit and a JavaScript-rendered page is 3. Failed scrapes are refunded."),
+("How much does it cost?","1,500 free credits every month to start, no card. $5 once for 10,000 credits (30 days). $49/month for 100,000, $199 for 500,000, $359 for 1,000,000. A plain page is 1 credit and a JavaScript-rendered page is 3. Failed scrapes are refunded."),
 ("Does it work with Claude, ChatGPT, Cursor and other agents?","Yes. Connect any Streamable HTTP MCP client to https://webscraper.apexflowlabs.com/v1/mcp with your key as a Bearer token. Setup pages exist for Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Cline, Codex, Gemini CLI, Zed, LM Studio, the OpenAI Agents SDK, LangChain, the Vercel AI SDK, Pydantic AI, Google ADK and Mastra."),
 ("Does it render JavaScript?","Yes. Use render auto or always. Rendered pages cost 3 credits and take about 4 to 5 seconds."),
 ("Can it read PDFs and Word files?","Yes. PDF, DOCX, RSS/Atom and JSON URLs come back as Markdown."),

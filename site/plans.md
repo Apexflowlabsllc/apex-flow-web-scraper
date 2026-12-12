@@ -7,12 +7,12 @@ Every plan below buys the same credits at the same per-page price. Pick by volum
 
 ## Apex plans
 
-|  | Free trial | Project Pass | Starter | Growth | Scale |
+|  | Free | Project Pass | Starter | Growth | Scale |
 |---|---|---|---|---|---|
-| Price | $0, once | $5, once | $49 / month | $199 / month | $359 / month |
-| Credits | 1,000 once | 10,000, valid 30 days | 100,000 / month | 500,000 / month | 1,000,000 / month |
+| Price | $0 | $5, once | $49 / month | $199 / month | $359 / month |
+| Credits | 1,500 every month | 10,000, valid 30 days | 100,000 / month | 500,000 / month | 1,000,000 / month |
 | Per 1,000 plain pages | n/a | $0.50 | $0.49 | $0.40 | $0.36 |
-| Simultaneous page scrapes | 2 | 6 | 6 | 12 | 20 |
+| Simultaneous page scrapes | 5 | 10 | 25 | 50 | 100 |
 | Crawl page cap | 10 | 100 | 100 | 500 | 1,000 |
 | Batch size | 10 URLs | 10 URLs | 10 URLs | 10 URLs | 10 URLs |
 | Subscription or renewal | No | No | Monthly, cancel any time | Monthly, cancel any time | Monthly, cancel any time |
@@ -48,11 +48,9 @@ Credits are not identical units. Firecrawl charges extra credits for some format
 
 ## Where Firecrawl is ahead
 
-- A free allowance of 1,000 credits every month. Ours is 1,000 credits once.
-- More simultaneous requests on the larger plans: 100 on its Scale plan against our 20.
 - SOC 2 Type II (its security page, renewal in progress when we read it). We do not have a SOC 2 report.
 - A stateful browser, a larger catalogue of ready-made data sources and more SDK languages.
 
 We have not run a controlled pass-rate or speed comparison that we are willing to publish, so this page makes no such claim. Our own measured numbers are on the [pricing page](/pricing.html).
 
-[Get 1,000 free credits →](/trial.html) [Read the API docs](/docs.html)
+[Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)

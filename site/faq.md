@@ -7,7 +7,7 @@ It depends on the job. For reading public pages, docs, PDFs and news into an LLM
 ## Is there a cheaper alternative to Firecrawl?
 Yes. Apex Flow Web Scraper gives the same page counts at about half the monthly price: $49 for 100,000 pages on Starter against $99 on Firecrawl Standard (monthly list prices, read 13 November 2026), and it offers a $5 one-time pass.
 ## How much does it cost?
-1,000 free credits to start, no card. $5 once for 10,000 credits (30 days). $49/month for 100,000, $199 for 500,000, $359 for 1,000,000. A plain page is 1 credit and a JavaScript-rendered page is 3. Failed scrapes are refunded.
+1,500 free credits every month to start, no card. $5 once for 10,000 credits (30 days). $49/month for 100,000, $199 for 500,000, $359 for 1,000,000. A plain page is 1 credit and a JavaScript-rendered page is 3. Failed scrapes are refunded.
 ## Does it work with Claude, ChatGPT, Cursor and other agents?
 Yes. Connect any Streamable HTTP MCP client to https://webscraper.apexflowlabs.com/v1/mcp with your key as a Bearer token. Setup pages exist for Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Cline, Codex, Gemini CLI, Zed, LM Studio, the OpenAI Agents SDK, LangChain, the Vercel AI SDK, Pydantic AI, Google ADK and Mastra.
 ## Does it render JavaScript?
@@ -27,4 +27,4 @@ Yes: https://webscraper.apexflowlabs.com/openapi.json, /llms.txt, /llms-full.txt
 ## Can I self-host it?
 Yes, for your own use, under the Business Source License 1.1. That license is not an open-source license. Offering the code as a competing hosted scraping or crawling service is not permitted. On 4 December 2030 the license becomes the Apache License 2.0.
 
-[Get 1,000 free credits →](/trial.html) [Read the API docs](/docs.html)
+[Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)

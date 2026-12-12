@@ -1,7 +1,7 @@
 Compared 13 November 2026
 # A ZenRows alternative with a one-time price.
 
-Apex Flow Web Scraper turns public web pages, PDFs and Word files into clean Markdown. Start with 1,000 free credits, or buy a $5 pass for 10,000 credits with no subscription. Here is how it differs from ZenRows, including where ZenRows is ahead.
+Apex Flow Web Scraper turns public web pages, PDFs and Word files into clean Markdown. Start with 1,500 free credits every month, or buy a $5 pass for 10,000 credits with no subscription. Here is how it differs from ZenRows, including where ZenRows is ahead.
 
 ## Price per 1,000 plain pages (monthly billing)
 
@@ -44,12 +44,12 @@ No, not per plain page. ZenRows' listed plans cost less per basic credit: $0.36 
 
 ## Where ZenRows is ahead
 
-- 5,000 free credits every month (ours are a one-time 1,000).
+- 5,000 free credits every month (ours are 1,500 every month).
 - Premium and residential proxies. We do not offer proxies.
-- 20 to 400 concurrent requests on its paid plans against our 6 to 20.
+- 20 to 400 concurrent requests on its paid plans against our 5 to 100.
 
 ## What we do not do
 
 We do not rotate proxies, disguise requests or solve CAPTCHAs. A site behind a bot wall stays refused on the live read, and you receive a dated archive copy instead. If your work depends on getting through bot walls at volume, ZenRows is the better fit.
 
-[Try 1,000 free credits →](/trial.html) [See every comparison](/compare.html)
+[Try 1,500 free credits every month →](/trial.html) [See every comparison](/compare.html)

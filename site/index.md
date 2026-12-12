@@ -6,7 +6,7 @@ Hosted web scraper API and MCP server. Public pages, PDFs and Word files in, cle
 Our own run on the live hosted API: 100-URL set v1.0, 95 scored, one attempt per URL, cache off, operator key. 88 of 95 read correctly. 98 credits charged, 1.11 credits per page that passed. 5 of 5 error-status URLs (404, 403, 500, missing page, unresolvable host) charged 0 credits. The 7 misses: 2 blocked sites, 2 PDFs over 100 pages, 1 wrong content, 1 empty feed, 1 that needed rendering. One empty JavaScript page was charged 3 credits. We publish no head-to-head pass rate or speed against any vendor. Older benchmark (5 Nov 2026): 92 of 94 fidelity checks, 26 of 30 URLs, 1.45 s median per URL.
 
 ## How it works
-1. Get a key: free access opens in your browser, 1,000 credits, no card. Plain pages also work with no key.
+1. Get a key: free access opens in your browser, 1,500 credits every month, no card. Plain pages also work with no key.
 2. Send a URL: POST /v1/scrape, or add https://webscraper.apexflowlabs.com/v1/mcp to your assistant.
 3. Use the Markdown, chunks or named fields, plus a receipt. Failed pages return their credits.
 
@@ -24,7 +24,7 @@ List price for 100,000 credits: $49 a month here, $99 Firecrawl Standard. Firecr
 ## Pricing (USD)
 | Plan | Price | Credits |
 |---|---|---|
-| Free trial | $0 once | 1,000 credits, no card |
+| Free trial | $0 once | 1,500 credits every month, no card |
 | Project Pass | $5 once | 10,000 credits, 30 days |
 | Starter | $49 a month | 100,000 credits a month |
 | Growth | $199 a month | 500,000 credits a month |
@@ -47,7 +47,7 @@ Robots.txt obeyed on crawls and maps; the robots result is recorded in every rec
 ## FAQ
 **What is Apex Flow Web Scraper?** A hosted API and MCP server that turns public web pages, PDFs and Word files into clean Markdown for developers and AI agents. It reads one page, a batch, or a whole site, and every reply carries a source receipt: content hash, final URL, HTTP status, robots.txt result and fetch time.
 
-**How much does it cost?** You start with 1,000 free credits, once, with no card. After that it is $5 once for 10,000 credits that last 30 days, or $49, $199 or $359 a month for 100,000, 500,000 or 1,000,000 credits. A plain page costs 1 credit and a rendered JavaScript page costs 3. Failed pages return their credits, and there are no automatic overage charges.
+**How much does it cost?** You start with 1,500 free credits every month, once, with no card. After that it is $5 once for 10,000 credits that last 30 days, or $49, $199 or $359 a month for 100,000, 500,000 or 1,000,000 credits. A plain page costs 1 credit and a rendered JavaScript page costs 3. Failed pages return their credits, and there are no automatic overage charges.
 
 **How does it compare with Firecrawl?** On list price a 100,000-credit plan is $49 here and $99 monthly ($83 annual) at Firecrawl, read from their pricing page on 11 December 2026. Firecrawl is ahead on a stateful browser, webhooks, SOC 2 Type II, SDK languages, concurrency at the top plan and a monthly free tier. We publish no head-to-head speed or pass-rate claim. The full list, with dates, is in the How we compare section.
 

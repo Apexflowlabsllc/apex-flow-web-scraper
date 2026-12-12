@@ -39,7 +39,7 @@ No. Glassdoor collects reports from employees; this is a survey of about 1.1 mil
 May 2024, the latest release. The government publishes a new year every spring and we update the table when it does.What does it cost?
 One credit an answer. A list of possible metro names, when your question matches more than one, is free.
 
-[Get 1,000 free credits →](/trial.html) [Read the package docs](/docs.html#packages)
+[Get 1,500 free credits every month →](/trial.html) [Read the package docs](/docs.html#packages)
 Apex Flow Web Scraper, by Apex Flow Labs.[Integrations](/integrations/)[Docs](/docs.html)[Compare](/compare.html)[Terms](/terms.html)[Privacy](/privacy.html)
 
 ## Explore the Apex Flow network

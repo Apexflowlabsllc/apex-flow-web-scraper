@@ -2,7 +2,7 @@ Updated 4 December 2026 · every figure links to its source
 
 # Apex Flow Web Scraper vs Firecrawl
 
-Short answer: for turning web pages into clean Markdown for LLMs and agents, Apex gives the same page counts at about half the monthly price ($49 vs $99 for 100,000 plain pages), doesn't charge for failed pages, never bills overage, and scored higher on Markdown fidelity in our published test. Firecrawl is bigger: more endpoints, managed anti-bot proxies, SOC 2 and a monthly free tier. If your agent reads public pages, docs, PDFs or news, Apex is the cheaper, more predictable choice.
+Short answer: for turning web pages into clean Markdown for LLMs and agents, Apex gives the same page counts at about half the monthly price ($49 vs $99 for 100,000 plain pages), doesn't charge for failed pages, never bills overage, and scored higher on Markdown fidelity in our published test. Firecrawl is bigger: more endpoints, managed anti-bot proxies and SOC 2. If your agent reads public pages, docs, PDFs or news, Apex is the cheaper, more predictable choice.
 
 ## Price per 1,000 plain pages
 
@@ -39,7 +39,7 @@ Field extraction without an LLM | CSS recipes, free | LLM JSON format, +4 credit
 
 MCP server | Hosted, Streamable HTTP, 27 tools | Hosted plus local, keyless tier, OAuth |
 
-Free allowance | 1,000 credits once | 1,000 credits every month |
+Free allowance | 1,500 credits every month | 1,000 credits every month |
 
 Max concurrency | 20 (Scale) | 100 (Scale) |
 
@@ -58,10 +58,10 @@ Firecrawl states that a page responding with an error status such as 403 or 404 
 ### Which gives better Markdown?
 In Apex's own test on 5 November 2026 (24 public URLs with hand-written references, one run each), Apex passed 91 of 93 checks and Firecrawl's free tier passed 85 of 93. Apex scored higher on 6 pages, tied on 18 and lower on none. The method and data are in BENCHMARK-2026-11-05.md.
 ### What does Firecrawl do that Apex does not?
-Today, Firecrawl offers a recurring 1,000-credit monthly free tier, a keyless MCP tier, higher paid concurrency (up to 100), managed proxies for bot-protected sites, an autonomous Agent endpoint, browser Interact sessions, a data-provider catalogue (Alexandria), SOC 2 Type II and more SDKs. Apex lists these openly and ships against them; see the parity table on this page.
+Today, Firecrawl offers a keyless MCP tier, managed proxies for bot-protected sites, an autonomous Agent endpoint, browser Interact sessions, a data-provider catalogue (Alexandria), SOC 2 Type II and more SDKs. Apex lists these openly and ships against them; see the parity table on this page.
 ### Can I switch from Firecrawl without rewriting code?
 Yes. Apex accepts Firecrawl-shaped requests on /v2, and on /v1 when the body includes origin or a Firecrawl field. Point the Firecrawl SDK's api_url (Python) or apiUrl (Node) at https://webscraper.apexflowlabs.com and use your Apex key. See the migration guide. Fields this API does not support return success false and code unsupported_feature.
 
 Sources: [Firecrawl pricing](https://www.firecrawl.dev/pricing), [Firecrawl llms.txt](https://www.firecrawl.dev/llms.txt), [Apex pricing.md](/pricing.md), [full comparison and method](/compare.html).
 
-[Get 1,000 free credits →](/trial.html) [Read the API docs](/docs.html)
+[Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)

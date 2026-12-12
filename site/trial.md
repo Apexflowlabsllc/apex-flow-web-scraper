@@ -1,4 +1,4 @@
-# Start with 1,000 free credits.
+# Start with 1,500 free credits every month.
 
 Use your one-time allowance for up to 1,000 plain pages or 333 JavaScript-rendered pages. A plain page uses one credit. A JavaScript-rendered page uses three.
 

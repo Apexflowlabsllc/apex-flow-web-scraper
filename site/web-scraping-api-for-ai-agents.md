@@ -23,4 +23,4 @@ claude mcp add --transport http apex https://webscraper.apexflowlabs.com/v1/mcp 
 
 Other clients: [24 setup guides](/integrations/). Coming from Firecrawl? [Change one URL](/migrate-from-firecrawl.html). Comparing? [Apex vs Firecrawl](/apex-vs-firecrawl.html).
 
-[Get 1,000 free credits →](/trial.html) [Read the API docs](/docs.html)
+[Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)

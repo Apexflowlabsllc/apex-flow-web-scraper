@@ -6,7 +6,7 @@ Import one file and every endpoint is described for you. Your assistant gets 27 
 
 -
 ### Get a key
-1,000 free credits, no card, no email. [Open the free trial](/trial.html), save the key, and put it in an environment variable named APEX_SCRAPER_API_KEY.
+1,500 free credits every month, no card, no email. [Open the free trial](/trial.html), save the key, and put it in an environment variable named APEX_SCRAPER_API_KEY.
 
 -
 ### Import this address wherever a tool accepts an OpenAPI 3.1 fileCopy
@@ -50,11 +50,11 @@ tracked_stores | List the stores your account tracks. No credits. |
 credit_balance | Remaining credits, plan, limits and where to add more. |
 
 ## QuestionsWhat does it cost?
-A plain page is 1 credit and a rendered page is 3. The free trial is 1,000 credits once, with no card. After that it is $5 once for 10,000 credits or $49 a month for 100,000. Failed pages return their credits and there are no automatic overage charges.Where do I get the key?
+A plain page is 1 credit and a rendered page is 3. The free plan is 1,500 credits every month, with no card. After that it is $5 once for 10,000 credits or $49 a month for 100,000. Failed pages return their credits and there are no automatic overage charges.Where do I get the key?
 At webscraper.apexflowlabs.com/trial.html. The key is shown once in your browser, so save it in a password manager and put it in an environment variable or your tool's secret store.What will it not do?
 It does not solve CAPTCHAs, rotate proxies or disguise requests. Crawls obey robots.txt and Crawl-delay. A page that refuses a live read comes back as a dated Internet Archive copy, labelled as such.
 
-[Get 1,000 free credits →](/trial.html) [Read the API docs](/docs.html)
+[Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)
 
 ## Other ways to connect
 [Claude Code](/integrations/claude-code.html)[Claude Desktop](/integrations/claude-desktop.html)[Cursor](/integrations/cursor.html)[VS Code and GitHub Copilot](/integrations/vs-code.html)[Windsurf (Devin Local)](/integrations/windsurf.html)[Cline](/integrations/cline.html)[Codex CLI](/integrations/codex.html)[Gemini CLI](/integrations/gemini-cli.html)[Zed](/integrations/zed.html)[LM Studio](/integrations/lm-studio.html)[Roo Code](/integrations/roo-code.html)[Warp](/integrations/warp.html)[Claude API](/integrations/claude-api.html)[OpenAI Responses API](/integrations/openai-responses.html)[OpenAI Agents SDK](/integrations/openai-agents.html)[LangChain and LangGraph](/integrations/langchain.html)[Vercel AI SDK](/integrations/vercel-ai-sdk.html)[Pydantic AI](/integrations/pydantic-ai.html)[Google Agent Development Kit](/integrations/google-adk.html)[Mastra](/integrations/mastra.html)[REST API: curl, Python, Node](/integrations/rest-api.html)[n8n, Make and Zapier](/integrations/automation.html)[Agent skill file](/integrations/agent-skill.html)

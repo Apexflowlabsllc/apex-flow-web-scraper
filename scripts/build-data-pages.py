@@ -66,7 +66,7 @@ def page(p):
 <h2>What comes back</h2><div class="tablewrap"><table><thead><tr><th>Field</th><th>Detail</th><th>Source</th></tr></thead><tbody>{rows}</tbody></table></div>
 <p>{p["endpoints"]} Every answer names its source and attribution.</p>
 <h2>Questions</h2>{faq}
-<p class="cta"><a class="button" href="/trial.html">Get 1,000 free credits →</a> <a class="button secondary" href="/docs.html#packages">Read the package docs</a></p>
+<p class="cta"><a class="button" href="/trial.html">Get 1,500 free credits every month →</a> <a class="button secondary" href="/docs.html#packages">Read the package docs</a></p>
 </main><footer><span>Apex Flow Web Scraper, by Apex Flow Labs.</span><a href="/integrations/">Integrations</a><a href="/docs.html">Docs</a><a href="/compare.html">Compare</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a></footer>
 <script src="/integrations/int.js" defer></script><script src="/assets/cursor.js" defer></script></body></html>
 '''

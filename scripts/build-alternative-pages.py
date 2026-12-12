@@ -33,7 +33,7 @@ PAGES = [
                ("ScraperAPI $299 plan", "$299 / mo", "3,000,000", "$0.10"), ("ScraperAPI $475 plan", "$475 / mo", "5,000,000", "$0.10")],
      "rendered": "ScraperAPI charges additional credits for rendered and protected pages; see its documentation for the multipliers.",
      "ahead": ["Managed proxy rotation and anti-bot handling. We do not offer proxies or solve challenges.",
-               "20 to 500 concurrent threads on its plans against our 6 to 20.", "A 7-day trial with 5,000 credits (ours is 1,000 credits, once)."],
+               "20 to 500 concurrent threads on its plans against our 5 to 100.", "A 7-day trial with 5,000 credits (ours is 1,500 credits every month)."],
      "cheaper": "At the entry tier the price is the same: $49 a month for 100,000 basic credits on both, $0.49 per 1,000. Above that ScraperAPI costs less per basic credit: $0.15 on its $149 plan against $0.40 on our $199 Growth, and $0.10 on its $299 plan against $0.36 on our $359 Scale."},
     {"slug": "scrapfly-alternative", "name": "Scrapfly", "url": "https://scrapfly.io/pricing",
      "plans": [("Scrapfly $30 plan", "$30 / mo", "200,000", "$0.15"), ("Scrapfly $100 plan", "$100 / mo", "1,000,000", "$0.10"),
@@ -46,8 +46,8 @@ PAGES = [
      "plans": [("ZenRows Build", "$16 / mo", "45,000", "$0.36"), ("ZenRows Launch", "$58 / mo", "250,000", "$0.23"),
                ("ZenRows Growth", "$166 / mo", "1,200,000", "$0.14"), ("ZenRows Scale", "$458 / mo", "5,000,000", "$0.09")],
      "rendered": "ZenRows' pricing page lists 5 credits with JavaScript rendering, 10 with premium proxies and 25 with both.",
-     "ahead": ["5,000 free credits every month (ours are a one-time 1,000).", "Premium and residential proxies. We do not offer proxies.",
-               "20 to 400 concurrent requests on its paid plans against our 6 to 20."],
+     "ahead": ["5,000 free credits every month (ours are 1,500 every month).", "Premium and residential proxies. We do not offer proxies.",
+               "20 to 400 concurrent requests on its paid plans against our 5 to 100."],
      "cheaper": "No, not per plain page. ZenRows' listed plans cost less per basic credit: $0.36 per 1,000 on ZenRows Build at $16 against $0.49 on our $49 Starter, and $0.14 on ZenRows Growth at $166 against $0.40 on our $199 Growth. ZenRows' free plan is also larger than ours."},
     {"slug": "apify-alternative", "name": "Apify", "url": "https://apify.com/pricing",
      "plans": [("Apify Free", "$0", "$5 of platform usage a month", "varies by Actor"), ("Apify Starter", "$19 / mo", "$19 of platform usage", "varies by Actor"),
@@ -87,7 +87,7 @@ def build(page):
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><meta name="description" content="{e(description)}"><link rel="canonical" href="{BASE}/{slug}.html"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:url" content="{BASE}/{slug}.html"><meta property="og:type" content="article"><link rel="stylesheet" href="/app.css">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script></head><body><nav><a href="/">APEX FLOW WEB SCRAPER</a><a href="/dashboard.html">Dashboard →</a></nav><main>
 <p class="eyebrow">Compared {READ}</p><h1>A {e(name)} alternative with a one-time price.</h1>
-<p class="lede">Apex Flow Web Scraper turns public web pages, PDFs and Word files into clean Markdown. Start with 1,000 free credits, or buy a $5 pass for 10,000 credits with no subscription. Here is how it differs from {e(name)}, including where {e(name)} is ahead.</p>
+<p class="lede">Apex Flow Web Scraper turns public web pages, PDFs and Word files into clean Markdown. Start with 1,500 free credits every month, or buy a $5 pass for 10,000 credits with no subscription. Here is how it differs from {e(name)}, including where {e(name)} is ahead.</p>
 <div class="card"><h2 style="margin-top:0">Price per 1,000 plain pages (monthly billing)</h2>
 <table><thead><tr><th>Plan</th><th>Price</th><th>Credits</th><th>Per 1,000</th></tr></thead><tbody>
 {rows(APEX)}{rows(page["plans"])}</tbody></table>
@@ -99,7 +99,7 @@ def build(page):
 <ul>{ahead}</ul>
 <h2>What we do not do</h2>
 <p>We do not rotate proxies, disguise requests or solve CAPTCHAs. A site behind a bot wall stays refused on the live read, and you receive a dated archive copy instead. If your work depends on getting through bot walls at volume, {e(name)} is the better fit.</p>
-<p><a class="button" href="/trial.html">Try 1,000 free credits →</a> <a class="button secondary" href="/compare.html">See every comparison</a></p></main></body></html>
+<p><a class="button" href="/trial.html">Try 1,500 free credits every month →</a> <a class="button secondary" href="/compare.html">See every comparison</a></p></main></body></html>
 """
 
 

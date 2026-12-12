@@ -184,7 +184,7 @@ async def mcp_document():
             "authentication": {
                 "bearer_methods_supported": ["header"],
                 "api_key": {
-                    "description": "Send your key as `Authorization: Bearer <key>`. Get 1,000 free credits, no card, at https://webscraper.apexflowlabs.com/trial.html",
+                    "description": "Send your key as `Authorization: Bearer <key>`. Get 1,500 free credits every month, no card, at https://webscraper.apexflowlabs.com/trial.html",
                     "required": True,
                 },
             },

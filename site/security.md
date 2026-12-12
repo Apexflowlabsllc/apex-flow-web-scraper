@@ -36,4 +36,4 @@ This page describes the hosted service. It is not a SOC 2 report. Apex Flow Labs
 
 The privacy policy is at [/privacy.html](/privacy.html). To report a vulnerability, see [/.well-known/security.txt](/.well-known/security.txt). For a security questionnaire, write to apexflowlabs@gmail.com; answers will say no wherever the answer is no. More on [Enterprise](/enterprise.html).
 
-[Get 1,000 free credits →](/trial.html) [Read the API docs](/docs.html)
+[Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)

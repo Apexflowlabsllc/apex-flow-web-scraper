@@ -23,7 +23,7 @@ G2 theme counts are G2's own automatic tagging of real reviews: the number is ho
 
 - A marketplace of ready-made scrapers for specific sites, far larger than our general reader and 7 data packages.
 - Scheduling, storage and custom code on one platform.
-- $5 of free platform usage every month; our trial is 1,000 credits once.
+- $5 of free platform usage every month; our trial is 1,500 credits every month.
 - Reviewers praise ease of use (170 reviews) and the range of Actors (155 reviews) on the same G2 page.
 
 ## Try it on your own pages
@@ -38,4 +38,4 @@ curl -X POST https://webscraper.apexflowlabs.com/v1/scrape -H "Authorization: Be
 
 Competitor facts expire. Pains and prices are from the sources and dates shown; check them before you decide. See also [every comparison](/compare.html) and [the other switch guides](/switch.html).
 
-[Get 1,000 free credits →](/trial.html) [Compare plans](/plans.html)
+[Get 1,500 free credits every month →](/trial.html) [Compare plans](/plans.html)

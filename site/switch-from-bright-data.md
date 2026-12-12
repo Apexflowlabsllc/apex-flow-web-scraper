@@ -38,4 +38,4 @@ curl -X POST https://webscraper.apexflowlabs.com/v1/scrape -H "Authorization: Be
 
 Competitor facts expire. Pains and prices are from the sources and dates shown; check them before you decide. See also [every comparison](/compare.html) and [the other switch guides](/switch.html).
 
-[Get 1,000 free credits →](/trial.html) [Compare plans](/plans.html)
+[Get 1,500 free credits every month →](/trial.html) [Compare plans](/plans.html)

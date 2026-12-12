@@ -1,7 +1,7 @@
 Compared 13 November 2026
 # A Firecrawl alternative with a one-time price.
 
-Apex Flow Web Scraper turns public web pages, PDFs and Word files into clean Markdown. Start with 1,000 free credits, or buy a $5 pass for 10,000 credits with no subscription. Here is how it differs from Firecrawl, including where Firecrawl is ahead.
+Apex Flow Web Scraper turns public web pages, PDFs and Word files into clean Markdown. Start with 1,500 free credits every month, or buy a $5 pass for 10,000 credits with no subscription. Here is how it differs from Firecrawl, including where Firecrawl is ahead.
 
 ## Price per 1,000 plain pages (monthly billing)
 
@@ -39,7 +39,7 @@ Firecrawl prices from their public pricing page on 13 November 2026 (yearly bill
 
 ## Where Firecrawl is ahead
 
-- 1,000 free credits every month (ours are a one-time 1,000).
+- 1,000 free credits every month (ours are 1,500 every month).
 - Higher concurrency on paid plans (up to 100 against our 20).
 - A larger ecosystem, more integrations and a much bigger team.
 
@@ -49,4 +49,4 @@ Firecrawl prices from their public pricing page on 13 November 2026 (yearly bill
 
 Already calling Firecrawl? [Change the base URL](/switch-from-firecrawl.html) and keep the same SDK calls.
 
-[Try 1,000 free credits →](/trial.html) [Read the API docs](/docs.html)
+[Try 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)

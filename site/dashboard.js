@@ -279,7 +279,7 @@ const PAGES={setup:setupPage,overview,data:dataPage,scrape:scrapePage,search:sea
 $('menu').onclick=()=>{const o=$('side').classList.toggle('open');$('menu').setAttribute('aria-expanded',o);if(o){const s=document.createElement('div');s.id='scrim';s.onclick=()=>{$('side').classList.remove('open');s.remove();};document.body.append(s);}else $('scrim')?.remove();};
 async function openDash(){try{await refresh();$('login').hidden=true;$('app').hidden=false;view();}catch(e){S.key='';$('loginmsg').textContent=e.status===401?'That key was not accepted.':e.message;$('login').hidden=false;}}
 $('login').onsubmit=e=>{e.preventDefault();S.key=$('key').value.trim();$('key').value='';openDash();};
-$('newkey').onclick=async e=>{e.preventDefault();const m=$('loginmsg');if(!confirm('Start a free trial with 1,000 credits? By continuing you accept the Terms at /terms.html.'))return;m.textContent='Creating your key…';
+$('newkey').onclick=async e=>{e.preventDefault();const m=$('loginmsg');if(!confirm('Start a free account with 1,500 credits every month? By continuing you accept the Terms at /terms.html.'))return;m.textContent='Creating your key…';
  try{const r=await fetch('/api/trial',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({terms:true})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Could not start a trial.');
   const c=await fetch('/api/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:d.session_id})});const k=await c.json();if(!k.key)throw new Error(k.error||'Key not ready. Try again.');S.key=k.key;openDash();}catch(err){m.textContent=err.message;}};
 (async()=>{const sid=new URLSearchParams(location.search).get('session_id');

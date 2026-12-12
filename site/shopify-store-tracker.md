@@ -40,4 +40,4 @@ Products come back ranked by the changes seen in the window, each with its price
 ## Price
 One credit per catalog page read (250 products a page). Reading the ranking, listing your stores and forgetting a store are free. The free trial tracks 3 stores; paid plans track 50.
 
-[Try 1,000 free credits →](/trial.html) [API docs](/docs.html#stores)
+[Try 1,500 free credits every month →](/trial.html) [API docs](/docs.html#stores)

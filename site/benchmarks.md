@@ -8,4 +8,4 @@ These numbers are from our own run. They are not a third-party leaderboard entry
 
 Method and tables: [BENCHMARK-2026-11-05.md](https://github.com/Apexflowlabsllc/apex-flow-web-scraper/blob/main/BENCHMARK-2026-11-05.md). Re-run that file when you want a newer number. This page should be updated in the same change.
 
-[Get 1,000 free credits →](/trial.html) [Read the API docs](/docs.html)
+[Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)

@@ -1,7 +1,7 @@
 Compared 13 November 2026
 # A ScraperAPI alternative with a one-time price.
 
-Apex Flow Web Scraper turns public web pages, PDFs and Word files into clean Markdown. Start with 1,000 free credits, or buy a $5 pass for 10,000 credits with no subscription. Here is how it differs from ScraperAPI, including where ScraperAPI is ahead.
+Apex Flow Web Scraper turns public web pages, PDFs and Word files into clean Markdown. Start with 1,500 free credits every month, or buy a $5 pass for 10,000 credits with no subscription. Here is how it differs from ScraperAPI, including where ScraperAPI is ahead.
 
 ## Price per 1,000 plain pages (monthly billing)
 
@@ -45,11 +45,11 @@ At the entry tier the price is the same: $49 a month for 100,000 basic credits o
 ## Where ScraperAPI is ahead
 
 - Managed proxy rotation and anti-bot handling. We do not offer proxies or solve challenges.
-- 20 to 500 concurrent threads on its plans against our 6 to 20.
-- A 7-day trial with 5,000 credits (ours is 1,000 credits, once).
+- 20 to 500 concurrent threads on its plans against our 5 to 100.
+- A 7-day trial with 5,000 credits (ours is 1,500 credits every month).
 
 ## What we do not do
 
 We do not rotate proxies, disguise requests or solve CAPTCHAs. A site behind a bot wall stays refused on the live read, and you receive a dated archive copy instead. If your work depends on getting through bot walls at volume, ScraperAPI is the better fit.
 
-[Try 1,000 free credits →](/trial.html) [See every comparison](/compare.html)
+[Try 1,500 free credits every month →](/trial.html) [See every comparison](/compare.html)

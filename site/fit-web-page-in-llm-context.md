@@ -16,4 +16,4 @@ For RAG, add "chunks": 800 to get chunks of about that many tokens. Each result 
 ## What it costs
 Plain page 1 credit, rendered page 3, failed pages refunded, no automatic overage. See [pricing](/pricing.md) and the [docs](/docs.html).
 
-[Try 1,000 free credits →](/trial.html)
+[Try 1,500 free credits every month →](/trial.html)

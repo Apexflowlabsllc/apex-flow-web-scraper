@@ -23,4 +23,4 @@ Run it from a scheduler of your choice and alert on changed. Pages you scrape ar
 - It does not solve CAPTCHAs or evade bot walls.
 - Credit cost per scrape applies: 1 plain, 3 rendered; failures are refunded.
 
-[Try 1,000 free credits →](/trial.html) [API docs](/docs.html)
+[Try 1,500 free credits every month →](/trial.html) [API docs](/docs.html)

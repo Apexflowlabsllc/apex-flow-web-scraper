@@ -1,6 +1,6 @@
 # Create a trial key without a browser
 
-An agent can mint a free Apex Flow Web Scraper key with two HTTP calls. No dashboard click is required. The published free trial is 1,000 credits once. A monthly refresh exists only when the operator sets `APEX_FREE_MONTHLY_CREDITS` to a positive number. Signup is limited per IP and per email (`APEX_SIGNUP_PER_IP_DAY`, default 3; `APEX_SIGNUP_PER_EMAIL` is one account per address).
+An agent can mint a free Apex Flow Web Scraper key with two HTTP calls. No dashboard click is required. The free plan is 1,500 credits every 30 days (set `APEX_FREE_MONTHLY=0` to disable the refresh). Signup is limited per IP and per email (`APEX_SIGNUP_PER_IP_DAY`, default 3; `APEX_SIGNUP_PER_EMAIL` is one account per address).
 
 ## 1. Ask for a code
 
