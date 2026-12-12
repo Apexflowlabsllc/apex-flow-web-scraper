@@ -2,6 +2,7 @@ name: Publish integration packages
 on: workflow_dispatch
 permissions:
   contents: read
+  id-token: write
 jobs:
   python:
     if: github.ref == 'refs/heads/main'
@@ -17,18 +18,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Build and upload
+      - name: Build
         working-directory: integrations/${{ matrix.package }}
-        env:
-          TWINE_USERNAME: __token__
-          TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
         run: |
           set -eu
           cp ../../LICENSE LICENSE
           python -m pip install --upgrade build twine
           python -m build
           python -m twine check dist/*
-          python -m twine upload dist/*
+      - name: Upload (PyPI trusted publishing)
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: integrations/${{ matrix.package }}/dist
   n8n:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
