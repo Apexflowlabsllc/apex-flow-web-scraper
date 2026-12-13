@@ -1,5 +1,5 @@
 Compared 13 November 2026
-# A Apify alternative with a one-time price.
+# An Apify alternative with a one-time price.
 
 Apex Flow Web Scraper turns public web pages, PDFs and Word files into clean Markdown. Start with 1,500 free credits every month, or buy a $5 pass for 10,000 credits with no subscription. Here is how it differs from Apify, including where Apify is ahead.
 

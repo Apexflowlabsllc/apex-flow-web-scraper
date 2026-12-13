@@ -1,5 +1,5 @@
 {
   "state": "unmonitored",
-  "detail": "An external uptime monitor is not connected in this repository. The owner attaches one and updates this file.",
+  "detail": "Historical uptime monitoring is not currently available. Live API health is shown above.",
   "updated": "2026-12-04"
 }

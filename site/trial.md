@@ -1,6 +1,6 @@
 # Start with 1,500 free credits every month.
 
-Use your one-time allowance for up to 1,000 plain pages or 333 JavaScript-rendered pages. A plain page uses one credit. A JavaScript-rendered page uses three.
+Your 1,500 monthly credits cover up to 1,500 plain pages or 500 JavaScript-rendered pages. A plain page uses one credit. A JavaScript-rendered page uses three.
 
 Getting a key in your browser requires JavaScript. [Read the API docs](/docs.html) or [contact support](mailto:apexflowlabs@gmail.com).
 ## Get a free API key

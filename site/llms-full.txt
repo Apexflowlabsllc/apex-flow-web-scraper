@@ -657,7 +657,6 @@ Firecrawl prices from their public pricing page on 13 November 2026 (yearly bill
 
 ## Where Firecrawl is ahead
 
-- 1,000 free credits every month (ours are 1,500 every month).
 - Higher concurrency on paid plans (up to 100 against our 20).
 - A larger ecosystem, more integrations and a much bigger team.
 

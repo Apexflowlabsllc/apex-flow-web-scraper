@@ -49,4 +49,4 @@ Product version 0.13.0 listed in the MCP registry.
 
 Hosted launch of the public API.
 
-[Get 1,000 free credits →](/trial.html) [Read the API docs](/docs.html)
+[Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)
