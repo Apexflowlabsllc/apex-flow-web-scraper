@@ -7,9 +7,10 @@ from urllib.parse import urlsplit
 from aiohttp import web
 
 from .billing import QuotaExceeded
-from .firecrawl_api import _box, _int, _links, _new_job, _own, _perform, _unknown, fc_error
+from .firecrawl_api import _box, _int, _new_job, _own, _perform, _unknown, fc_error
 from .hosted_search import search_credits
-from .policy import ScrapeError, check_url
+from .relevance import best_excerpt, candidate_count, planned_query, rank_results, relevance
+from .policy import ScrapeError, check_url, canonical_url
 from .product_facts import SEARCH_LIMIT
 
 
@@ -24,7 +25,9 @@ async def _collect(app, job, query, provider, max_urls):
     search_cost = search_credits(result_limit)
     billing.reserve(account, search_cost)
     try:
-        found = await provider(query, result_limit)
+        search_query = planned_query(query)
+        count = candidate_count(result_limit)
+        found = rank_results(search_query, await provider(search_query, count), count)
     except BaseException:
         billing.refund(account, search_cost)
         raise
@@ -33,19 +36,25 @@ async def _collect(app, job, query, provider, max_urls):
         return
     job["credits"] = search_cost
     _record(job, "search", "completed", "Read the configured web search provider's results.", 0)
-    queue = deque((row["url"], 1) for row in found[:result_limit] if isinstance(row, dict) and isinstance(row.get("url"), str))
+    queue = deque((row["url"], 1) for row in found)
     seen = set()
     while queue and len(seen) < max_urls:
         raw_url, depth = queue.popleft()
         try:
             url = check_url(raw_url)
+            key = canonical_url(url)
         except ScrapeError:
             continue
-        if url in seen:
+        if key in seen:
             continue
-        seen.add(url)
+        seen.add(key)
         job["currentDepth"] = depth
-        payload, failure = await _perform(app, account, {"url": url, "render": "never", "fallback": "none"}, depth == 1, 30_000)
+        try:
+            payload, failure = await _perform(app, account, {"url": url, "render": "never", "fallback": "none"},
+                                              False, 30_000, complete_document=True)
+        except (ScrapeError, ValueError):
+            _record(job, "scrape", "failed", url, depth)
+            continue
         if failure is not None:
             _record(job, "scrape", "failed", url, depth)
             if failure.status == 402:
@@ -53,18 +62,29 @@ async def _collect(app, job, query, provider, max_urls):
             continue
         result = payload["result"]
         source_url = result.get("url") or url
-        excerpt = (result.get("text") or result.get("markdown") or "")[:1200].strip()
+        excerpt = best_excerpt(result.get("text") or result.get("markdown") or "", search_query)
         job["credits"] += payload.get("credits_used") or 0
         job["sources"].append({"url": source_url, "title": result.get("title") or source_url, "description": excerpt})
         _record(job, "scrape", "completed", source_url, depth)
         if depth < job["maxDepth"]:
             host = urlsplit(source_url).hostname
-            for link in _links(result)[:max_urls]:
+            relevant = []
+            for link in (result.get("links") or [])[:2000]:
+                address = link.get("url") if isinstance(link, dict) else link
+                label = link.get("text", "") if isinstance(link, dict) else ""
                 try:
-                    if urlsplit(link).hostname == host:
-                        queue.append((link, depth + 1))
-                except ValueError:
+                    if not isinstance(address, str) or urlsplit(address).hostname != host:
+                        continue
+                    if canonical_url(check_url(address)) in seen:
+                        continue
+                    score = relevance(search_query, title=label, path=urlsplit(address).path)
+                    if score > 0:
+                        relevant.append((score, address))
+                except (ValueError, ScrapeError):
                     continue
+            for _, address in sorted(relevant, reverse=True)[:max_urls]:
+                queue.append((address, depth + 1))
+
 
 
 async def _run(app, job, query, provider, max_urls, seconds):

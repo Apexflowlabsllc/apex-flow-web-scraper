@@ -19,6 +19,7 @@ from aiohttp import web
 from .billing import QuotaExceeded
 from .hosted_crawl import PAGE_LIMITS, SKIP
 from .hosted_search import search_credits
+from .relevance import candidate_count, planned_query, rank_results, targeted_query
 from .policy import ScrapeError, check_url
 from .parity import async_batch_max
 from .product_facts import BATCH_URLS, CRAWL_DEPTH, MAP_LIMIT, SCRAPE_TIMEOUT_MS, SEARCH_LIMIT, SWITCH_URL
@@ -999,7 +1000,7 @@ async def handle_search(request, body, version):
                         "country", "lang", "timeout", "ignoreInvalidURLs", "categories", "includeDomains",
                         "excludeDomains", "highlights", "enterprise", "threatProtection", "toolDetail", "domainTools"})
         query = body.get("query")
-        if not isinstance(query, str) or not 1 <= len(query) <= 300:
+        if not isinstance(query, str) or not 1 <= len(query.strip()) <= 300:
             raise Unsupported("query must contain 1–300 characters.", "invalid_request")
         limit = _int(body, "limit", 1, SEARCH_LIMIT) or min(5, SEARCH_LIMIT)
         if "limit" not in body:
@@ -1056,9 +1057,13 @@ async def handle_search(request, body, version):
     try:
         async with asyncio.timeout(search_timeout / 1000 if search_timeout else None):
             for source in sources:
-                found = await _search_call(provider, query, limit, source)
+                search_query = planned_query(query) if source == "web" else query
+                count = candidate_count(limit) if source == "web" else limit
+                provider_query = (targeted_query(search_query, include=include, exclude=exclude, categories=categories)
+                                  if source == "web" else search_query)
+                found = await _search_call(provider, provider_query, count, source)
                 rows = []
-                for item in found or []:
+                for item in rank_results(search_query, found, count, source=source):
                     if not isinstance(item, dict) or not isinstance(item.get("url"), str):
                         continue
                     parsed = urlsplit(item["url"])
@@ -1076,9 +1081,7 @@ async def handle_search(request, body, version):
                     if item.get("image"):
                         row["image"] = item["image"]
                     rows.append(row)
-                    if len(rows) == limit:
-                        break
-                grouped[source] = rows
+                grouped[source] = rows[:limit]
     except TimeoutError:
         billing.refund(account, reserved)
         return fc_error(408, "Search exceeded the timeout. The search credits were returned.", "timeout")
@@ -1097,7 +1100,11 @@ async def handle_search(request, body, version):
             for row in rows:
                 options = dict(apex)
                 options["url"] = row["url"]
-                payload, failed = await _perform(app, account, options, True, timeout)
+                options["fallback"] = "none"
+                try:
+                    payload, failed = await _perform(app, account, options, False, timeout, complete_document=True)
+                except (ScrapeError, ValueError):
+                    continue
                 if failed is None:
                     doc = document_from_result(payload.get("result") or {}, formats, warnings, payload.get("change"), payload.get("credits_used"), row["url"], body["scrapeOptions"])
                     row.update({key: value for key, value in doc.items() if key != "metadata"})

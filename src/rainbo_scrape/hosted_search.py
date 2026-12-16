@@ -6,6 +6,8 @@ import aiohttp
 from aiohttp import web
 
 from .billing import QuotaExceeded
+from .policy import ScrapeError
+from .relevance import candidate_count, planned_query, rank_results
 
 # One credit covers one source query of up to 10 results. Each further 10 results on that
 # source is another credit. Scraping the results is billed separately, per page.
@@ -69,10 +71,11 @@ def install(h, app, provider=None, perform=None):
         query = body.get("query") if isinstance(body, dict) else None
         scrape = bool(body.get("scrape")) if isinstance(body, dict) else False
         sources = body.get("sources") or ["web"] if isinstance(body, dict) else ["web"]
-        if not isinstance(query, str) or not 1 <= len(query) <= 300 or set(body) - {"query", "limit", "scrape", "sources"}:
+        if not isinstance(query, str) or not 1 <= len(query.strip()) <= 300 or set(body) - {"query", "limit", "scrape", "sources"}:
             raise ValueError("Use query (1–300 characters) and optional limit, scrape, and sources")
-        if not isinstance(sources, list) or not sources or any(item not in {"web", "news", "images"} for item in sources):
+        if not isinstance(sources, list) or not sources or any(not isinstance(item, str) or item not in {"web", "news", "images"} for item in sources):
             raise ValueError("sources must list web, news, or images")
+        sources = list(dict.fromkeys(sources))
         if scrape and perform is None:
             raise ValueError("scrape is not available on this server")
         limit = body.get("limit", 10)
@@ -91,8 +94,10 @@ def install(h, app, provider=None, perform=None):
         grouped = {}
         try:
             for source in sources:
-                found = await (fetch(query, limit) if source == "web" else fetch(query, limit, source))
-                grouped[source] = list(found or [])
+                search_query = planned_query(query) if source == "web" else query
+                count = candidate_count(limit) if source == "web" else limit
+                found = await (fetch(search_query, count) if source == "web" else fetch(search_query, count, source))
+                grouped[source] = rank_results(search_query, found, limit, source=source)
         except BaseException:
             h.billing.refund(account, cost)
             raise
@@ -106,7 +111,12 @@ def install(h, app, provider=None, perform=None):
                 for row in rows:
                     if not row.get("url"):
                         continue
-                    response = await perform(account, {"url": row["url"], "render": "never", "outputs": ["markdown"]}, named=True)
+                    try:
+                        response = await perform(account, {"url": row["url"], "render": "never",
+                                                 "outputs": ["markdown"], "fallback": "none"}, named=False)
+                    except (ScrapeError, ValueError) as exc:
+                        row["error"] = str(exc)
+                        continue
                     page = json.loads(response.body)
                     if response.status == 200:
                         row["markdown"] = (page.get("result") or {}).get("markdown") or ""

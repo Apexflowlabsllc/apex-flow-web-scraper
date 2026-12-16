@@ -4,10 +4,10 @@ import difflib
 import hashlib
 import logging
 import json
-import re
 import time
 from aiohttp import web
 from .billing import QuotaExceeded
+from .relevance import saved_match
 from .discovery import site_map
 from .engine import Fetcher
 from .policy import check_url
@@ -163,11 +163,10 @@ def install(h, app):
         limit=body.get("limit",10)
         if isinstance(limit,bool) or not isinstance(limit,int) or not 1<=limit<=25:
             raise ValueError("limit must be 1–25")
-        words=re.findall(r'\w+',query.lower())[:12]
-        if not words:
+        expr=saved_match(query)
+        if not expr:
             raise ValueError("query needs at least one word")
-        expr=' OR '.join('"'+w+'"' for w in words)
-        rows=h.db.execute("SELECT url,title,snippet(saved_pages,3,'[',']','…',32) FROM saved_pages WHERE saved_pages MATCH ? AND account=? ORDER BY bm25(saved_pages) LIMIT ?",(expr,account,limit)).fetchall()
+        rows=h.db.execute("SELECT url,title,snippet(saved_pages,3,'[',']','…',32) FROM saved_pages WHERE saved_pages MATCH ? AND account=? ORDER BY bm25(saved_pages,0,0,5,1) LIMIT ?",(expr,account,limit)).fetchall()
         keep=h.billing.limits(account).get("saved_pages",100)
         return web.json_response({"results":[{"url":r[0],"title":r[1],"snippet":r[2]} for r in rows],"scope":f"Your latest {keep:,} successfully scraped URLs; not a web search engine.","credits_used":0})
 
