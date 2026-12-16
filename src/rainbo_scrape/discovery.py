@@ -3,12 +3,13 @@
 Unlike hosted /map endpoints that stop after a fixed number of sitemap files,
 this reads up to MAX_SITEMAPS files and reports whether it was truncated.
 """
-import re
+import heapq
 import zlib
 from urllib.parse import urljoin, urlsplit
 from defusedxml import ElementTree
 from .parser import parse
 from .policy import ScrapeError, canonical_url
+from .relevance import relevance
 
 MAX_SITEMAPS = 200
 MAX_XML = 20 * 1024 * 1024
@@ -56,6 +57,33 @@ async def site_map(fetcher, url, limit=5000, search=None, include_links=True, ma
         notes.append("robots.txt unavailable: " + exc.code)
     queue += [origin + "/sitemap.xml", origin + "/sitemap_index.xml"]
     truncated = False
+    # When searching, scan bounded sitemap files for matches rather than filtering
+    # an arbitrarily truncated prefix. Retain only the best K, so memory is bounded.
+    ranked = []
+    sequence = 0
+    def add(target, lastmod, source, title=""):
+        nonlocal sequence, truncated
+        if target in found:
+            return
+        row = {"url": target, "lastmod": lastmod, "source": source}
+        if not search:
+            if len(found) < limit:
+                found[target] = row
+            return
+        score = relevance(search, title=title, path=urlsplit(target).path)
+        if score <= 0:
+            return
+        sequence += 1
+        key = (score, -sequence, target)
+        if len(ranked) == limit:
+            truncated = True
+            if key <= ranked[0]:
+                return
+            _, _, removed = heapq.heappop(ranked)
+            del found[removed]
+        heapq.heappush(ranked, key)
+        found[target] = row
+
     while queue and len(seen_maps) < max_sitemaps:
         sitemap = queue.pop(0)
         if sitemap in seen_maps or urlsplit(sitemap).netloc.split(":")[0].split(".")[-2:] != parts.hostname.split(".")[-2:]:
@@ -74,28 +102,25 @@ async def site_map(fetcher, url, limit=5000, search=None, include_links=True, ma
                 target = canonical_url(urljoin(sitemap, loc))
             except ScrapeError:
                 continue
-            if target not in found:
-                found[target] = {"url": target, "lastmod": lastmod, "source": "sitemap"}
-            if len(found) >= limit:
+            if search and urlsplit(target).hostname != parts.hostname:
+                continue
+            add(target, lastmod, "sitemap")
+            if not search and len(found) >= limit:
                 truncated = True
                 queue.clear()
                 break
     if queue:
         truncated = True
-    if include_links and len(found) < limit:
+    if include_links and (search or len(found) < limit):
         try:
             page = await fetcher.get(start)
             if page["status"] == 200:
                 result = await parse(page["body"], page["url"], page["headers"].get("content-type", "text/html"))
                 for link in result.get("links", []):
-                    if urlsplit(link["url"]).netloc == parts.netloc and link["url"] not in found and len(found) < limit:
-                        found[link["url"]] = {"url": link["url"], "lastmod": None, "source": "link"}
+                    if urlsplit(link["url"]).netloc == parts.netloc:
+                        add(link["url"], None, "link", link.get("text", ""))
         except ScrapeError as exc:
             notes.append("start page links unavailable: " + exc.code)
-    urls = list(found.values())
-    if search:
-        words = re.findall(r"\w+", search.lower())
-        urls.sort(key=lambda u: -sum(w in u["url"].lower() for w in words))
-        urls = [u for u in urls if any(w in u["url"].lower() for w in words)] or urls
+    urls = [found[key[2]] for key in sorted(ranked, reverse=True)] if search else list(found.values())
     return {"start": start, "count": len(urls), "urls": urls[:limit], "sitemaps_read": len(seen_maps),
             "truncated": truncated, "notes": notes}

@@ -14,7 +14,9 @@ from aiohttp import web
 
 from .billing import QuotaExceeded
 from .hosted_search import search_credits
+from .relevance import best_excerpt, planned_query, rank_results
 from .product_facts import EXTRACT_CREDITS_PROPOSED
+from .policy import ScrapeError
 
 
 def _int_env(name, default):
@@ -140,9 +142,11 @@ async def _run(app, job, account, goal, urls, schema, cap, provider):
     billing = _box(app)["billing"]
     steps = job["steps"]
     spent = 0
+    discovered = not urls
     try:
         if not urls:
-            search_cost = search_credits(3, 1)
+            search_cost = search_credits(10, 1)
+            search_query = planned_query(goal)
             if spent + search_cost > cap:
                 job["status"] = "failed"
                 job["error"] = f"Search costs {search_cost} credits and maxCredits is {cap}. Pass urls, or raise the cap up to {max_cap()}."
@@ -156,7 +160,7 @@ async def _run(app, job, account, goal, urls, schema, cap, provider):
                 job["steps"] = steps
                 return
             try:
-                found = await provider(goal, 3)
+                found = await provider(search_query, 10)
             except asyncio.CancelledError:
                 billing.refund(account, search_cost)
                 raise
@@ -166,7 +170,7 @@ async def _run(app, job, account, goal, urls, schema, cap, provider):
                 job["error"] = "Search failed. The search credits were returned."
                 job["steps"] = steps
                 return
-            urls = [item["url"] for item in found or [] if isinstance(item, dict) and isinstance(item.get("url"), str)][:3]
+            urls = [item["url"] for item in rank_results(search_query, found, 10)]
             if not urls:
                 billing.refund(account, search_cost)
                 job["status"] = "failed"
@@ -175,21 +179,33 @@ async def _run(app, job, account, goal, urls, schema, cap, provider):
                 return
             spent += search_cost
             job["credits"] = spent
-            steps.append({"type": "search", "query": goal, "urls": urls, "credits": search_cost})
+            steps.append({"type": "search", "query": search_query, "urls": urls, "credits": search_cost})
         pages = []
         for url in urls:
+            # Try backup candidates when a higher-ranked page fails, but don't
+            # expand the original three-page successful-read budget.
+            if len(pages) >= (3 if discovered else 5):
+                break
             if spent + 1 > cap:
                 steps.append({"type": "scrape", "url": url, "skipped": "credit_cap"})
                 break
-            payload, failed = await _perform(app, account, {"url": url, "render": "never"}, True, 30000)
+            try:
+                payload, failed = await _perform(app, account, {"url": url, "render": "never",
+                    **({"fallback": "none"} if discovered else {})}, not discovered, 30000,
+                    complete_document=True)
+            except (ScrapeError, ValueError):
+                steps.append({"type": "scrape", "url": url, "ok": False})
+                continue
             if failed is not None:
                 steps.append({"type": "scrape", "url": url, "ok": False})
+                if failed.status == 402:
+                    break
                 continue
             used = int((payload or {}).get("credits_used") or 0)
             spent += used
             job["credits"] = spent
             result = (payload or {}).get("result") or {}
-            pages.append({"url": url, "title": result.get("title") or "", "markdown": (result.get("markdown") or "")[:4000]})
+            pages.append({"url": url, "title": result.get("title") or "", "markdown": best_excerpt(result.get("markdown") or result.get("text") or "", goal, 4000)})
             steps.append({"type": "scrape", "url": url, "ok": True, "credits": used})
         data = {"pages": pages}
         if schema and pages:
