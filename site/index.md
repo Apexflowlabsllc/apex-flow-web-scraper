@@ -38,6 +38,13 @@ curl https://webscraper.apexflowlabs.com/v1/scrape -H "Content-Type: application
 claude mcp add --transport http apex-scraper https://webscraper.apexflowlabs.com/v1/mcp
 ```
 
+## Build, Protect & Grow with Apex Flow
+Four other Apex Flow products, each on its own site.
+- [Apex Flow Digital](https://digital.apexflowlabs.com/?utm_source=webscraper.apexflowlabs.com&utm_medium=apex_network&utm_campaign=family_crosssell&utm_content=digital): Custom websites & 24/7 AI Front Desk
+- [Apex Flow Shield](https://shield.apexflowlabs.com/scan/?utm_source=webscraper.apexflowlabs.com&utm_medium=apex_network&utm_campaign=family_crosssell&utm_content=shield): Free website security scan & hardening
+- [Apex Flow AI Video](https://apexflowaivideogenerator.com/?utm_source=webscraper.apexflowlabs.com&utm_medium=apex_network&utm_campaign=family_crosssell&utm_content=ai): AI social & UGC video ads
+- [Apex Flow Pulse](https://pulse.apexflowlabs.com/?utm_source=webscraper.apexflowlabs.com&utm_medium=apex_network&utm_campaign=family_crosssell&utm_content=pulse): AI search visibility tracking
+
 ## More pages
 Pricing: /pricing.html. Plans: /plans.html. Compare: /compare.html. Status: /status.html (no uptime percentage or SLA published). Changelog: /changelog.html. Security: /security.html. Enterprise: /enterprise.html. Dashboard: /dashboard.html.
 
