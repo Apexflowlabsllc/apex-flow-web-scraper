@@ -2,7 +2,7 @@
 <meta name="description" content="Your Apex Flow Web Scraper dashboard: set up your agent, run pages, see credits, receipts and usage.">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="canonical" href="https://webscraper.apexflowlabs.com/dashboard.html">
 <link rel="alternate" type="text/markdown" href="/dashboard.md">
-<script>if(location.search.indexOf("demo=1")>-1)document.documentElement.className="demo"</script><link rel="stylesheet" href="dashboard.css"><script src="dashboard.js" defer></script></head>
+<script>if(location.search.indexOf("demo=1")>-1)document.documentElement.className="demo"</script><link rel="stylesheet" href="dashboard.css"><link rel="stylesheet" href="/cross-sell.css"><script src="dashboard.js" defer></script></head>
 <body>
 <noscript><p class="card" style="margin:20px">The dashboard needs JavaScript. If you already have a key, <a href="/docs.html">use the API directly</a>.</p></noscript>
 <form id="login" class="card" aria-labelledby="lt" role="main">
@@ -16,6 +16,17 @@
  <p class="small muted">No key yet? <a href="/trial.html" id="newkey">Get a free key (1,500 credits a month)</a> or <a href="/#pricing">see plans</a>.</p>
  <p id="loginmsg" class="small" role="status" aria-live="polite"></p>
 </form>
+<section class="af-ecosystem" aria-labelledby="apex-ecosystem-title">
+  <p class="af-ecosystem-kicker">The Apex Flow network</p>
+  <h2 id="apex-ecosystem-title">Build, Protect &amp; Grow with Apex Flow</h2>
+  <p class="af-ecosystem-lede">Four other Apex Flow products, each on its own site.</p>
+  <div class="af-ecosystem-grid">
+    <a class="af-ecosystem-card" href="https://digital.apexflowlabs.com/?utm_source=webscraper.apexflowlabs.com&amp;utm_medium=apex_network&amp;utm_campaign=family_crosssell&amp;utm_content=digital" rel="noopener"><span class="af-ecosystem-name">Apex Flow Digital</span><span class="af-ecosystem-offer">Custom websites &amp; 24/7 AI Front Desk</span><span class="af-ecosystem-go">Open Digital</span></a>
+    <a class="af-ecosystem-card" href="https://shield.apexflowlabs.com/scan/?utm_source=webscraper.apexflowlabs.com&amp;utm_medium=apex_network&amp;utm_campaign=family_crosssell&amp;utm_content=shield" rel="noopener"><span class="af-ecosystem-name">Apex Flow Shield</span><span class="af-ecosystem-offer">Free website security scan &amp; hardening</span><span class="af-ecosystem-go">Scan a site</span></a>
+    <a class="af-ecosystem-card" href="https://apexflowaivideogenerator.com/?utm_source=webscraper.apexflowlabs.com&amp;utm_medium=apex_network&amp;utm_campaign=family_crosssell&amp;utm_content=ai" rel="noopener"><span class="af-ecosystem-name">Apex Flow AI Video</span><span class="af-ecosystem-offer">AI social &amp; UGC video ads</span><span class="af-ecosystem-go">Open AI Video</span></a>
+    <a class="af-ecosystem-card" href="https://pulse.apexflowlabs.com/?utm_source=webscraper.apexflowlabs.com&amp;utm_medium=apex_network&amp;utm_campaign=family_crosssell&amp;utm_content=pulse" rel="noopener"><span class="af-ecosystem-name">Apex Flow Pulse</span><span class="af-ecosystem-offer">AI search visibility tracking</span><span class="af-ecosystem-go">Open Pulse</span></a>
+  </div>
+</section>
 <div id="app" hidden>
  <header id="top"><button class="btn sec sm" id="menu" aria-expanded="false" aria-controls="side">Menu</button><b>Apex Flow Web Scraper</b></header>
  <aside id="side" aria-label="Dashboard"></aside>
