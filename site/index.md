@@ -1,9 +1,9 @@
 # Apex Flow Web Scraper: read the public web, keep the receipt
 
-Hosted web scraper API and MCP server. Public pages, PDFs and Word files in, clean Markdown out. Every reply carries a source receipt (content hash, final URL, status, robots.txt result, fetch time). Keyless plain-page reads and keyless MCP. Failed pages cost nothing. Page dated 2026-12-11.
+Hosted web scraper API and MCP server. Public pages, PDFs and Word files in, clean Markdown out. Every reply carries a source receipt (content hash, final URL, status, robots.txt result, fetch time). Keyless plain-page reads and keyless MCP. Failed pages cost nothing. Page dated 2026-12-19.
 
-## Measured, with the misses (11 Dec 2026)
-Our own run on the live hosted API: 100-URL set v1.0, 95 scored, one attempt per URL, cache off, operator key. 88 of 95 read correctly. 98 credits charged, 1.11 credits per page that passed. 5 of 5 error-status URLs (404, 403, 500, missing page, unresolvable host) charged 0 credits. The 7 misses: 2 blocked sites, 2 PDFs over 100 pages, 1 wrong content, 1 empty feed, 1 that needed rendering. One empty JavaScript page was charged 3 credits. We publish no head-to-head pass rate or speed against any vendor. Older benchmark (5 Nov 2026): 92 of 94 fidelity checks, 26 of 30 URLs, 1.45 s median per URL.
+## Measured, with the misses (19 Dec 2026)
+19 December 2026, our own run on the live hosted API: 100-URL set v1.0, 95 scored, one attempt per URL, cache off. 92 of 95 read correctly (96.8%). Median 0.87 s per page, 95th percentile 6.9 s. 100 credits charged, 1.09 per page that passed. The 3 misses: 2 news sites that refused automated reads and 1 page whose content appears only after a long script delay. Sites that refuse, and the Internet Archive fallback, can take 10 to 25 seconds. We publish no head-to-head pass rate or speed against any vendor. Older benchmark (5 Nov 2026): 92 of 94 fidelity checks, 26 of 30 URLs, 1.45 s median per URL.
 
 ## How it works
 1. Get a key: free access opens in your browser, 1,500 credits every month, no card. Plain pages also work with no key.
