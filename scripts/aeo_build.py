@@ -95,7 +95,6 @@ SITEMAP = [
     ("/llms.txt", "site/llms.txt", "0.7"),
     ("/llms-full.txt", "site/llms-full.txt", "0.7"),
     ("/pricing.md", "site/pricing.md", "0.7"),
-    ("/agent-onboarding/SKILL.md", "site/agent-onboarding/SKILL.md", "0.7"),
 ]
 
 
