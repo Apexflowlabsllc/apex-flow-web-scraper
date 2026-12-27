@@ -87,6 +87,8 @@ SITEMAP = [
     ("/migrate-from-firecrawl.html", "site/migrate-from-firecrawl.html", "0.9"),
     ("/faq.html", "site/faq.html", "0.9"),
     ("/web-scraping-api-for-ai-agents.html", "site/web-scraping-api-for-ai-agents.html", "0.9"),
+    ("/best-ai-web-scrapers-for-ai-agents-2027.html", "site/best-ai-web-scrapers-for-ai-agents-2027.html", "0.9"),
+    ("/firecrawl-apify-browse-ai-alternatives-2027.html", "site/firecrawl-apify-browse-ai-alternatives-2027.html", "0.9"),
     ("/security.html", "site/security.html", "0.6"),
     ("/status.html", "site/status.html", "0.6"),
     ("/changelog.html", "site/changelog.html", "0.6"),

@@ -62,48 +62,71 @@ Firecrawl SDK: `from firecrawl import Firecrawl; Firecrawl(api_key=KEY, api_url=
 CLI: `rainbo-scrape fetch https://example.com`
 Python: `pip install apex-flow-web-scraper` (on PyPI). Hosted MCP over stdio: `uvx --from apex-flow-web-scraper apex-scraper-mcp` with APEX_SCRAPER_API_KEY set. Remote MCP needs no install: https://webscraper.apexflowlabs.com/v1/mcp. Node: `npm install apex-flow-web-scraper` (on npm, version 0.13.2, checked 2026-12-11); `import { Apex } from "apex-flow-web-scraper/hosted.mjs"`, or run `npx apex-flow-web-scraper` for MCP over stdio.
 
+## Official channels
+
+- YouTube: https://www.youtube.com/@ApexFlowWebScraper
+- Facebook: https://www.facebook.com/1479346898593125
+- Instagram: https://www.instagram.com/apexflow.webscraper/
+
+## Plans, status and switch guides
+- Pricing and what is billed: https://webscraper.apexflowlabs.com/pricing.html
+- Plan comparison: https://webscraper.apexflowlabs.com/plans.html
+- Live API health and uptime (unmonitored until a monitor is attached): https://webscraper.apexflowlabs.com/status.html
+- Security and enterprise checklist (no SOC 2): https://webscraper.apexflowlabs.com/security.html and https://webscraper.apexflowlabs.com/enterprise.html
+- Switch guides for Firecrawl, Apify, Bright Data, Zyte, Oxylabs, ScraperAPI, ScrapingBee and Scrapfly: https://webscraper.apexflowlabs.com/switch.html
+- Changelog: https://webscraper.apexflowlabs.com/changelog.html
+
+## 2027 comparison hubs
+- Best AI web scrapers for AI agents 2027: https://webscraper.apexflowlabs.com/best-ai-web-scrapers-for-ai-agents-2027.html
+- Firecrawl, Apify and Browse AI alternatives 2027: https://webscraper.apexflowlabs.com/firecrawl-apify-browse-ai-alternatives-2027.html
+- These hubs list verified Apex capabilities only. They do not invent competitor prices or unpublished benchmarks.
+
 
 ---
 Source: https://webscraper.apexflowlabs.com/pricing.md
 
-# Apex Flow Web Scraper: pricing (machine-readable)
+Pricing
+Pricing
 
-Generated from the billing tables in the repository. Hosted API: https://webscraper.apexflowlabs.com/v1. Firecrawl-compatible base URL: https://webscraper.apexflowlabs.com. Docs: https://webscraper.apexflowlabs.com/docs.html. Switch guide: https://webscraper.apexflowlabs.com/switch-from-firecrawl.html.
+# Pay for pages that came back.
 
-## Plans (USD)
-| Plan | Price | Credits | Notes |
+One credit table with three numbers that matter: a plain page is 1 credit, a rendered page is 3, and a page that returns an error status is 0. No per-site multipliers. No overage bill.
+
+## Start small, or do not subscribe at all
+
+| Plan | Price | Credits | Per 1,000 plain pages |
 |---|---|---|---|
-| Free trial | $0 once | 1,000 credits, one time | Limited daily capacity, one account per email. No card. |
-| Project Pass | $5 once | 10,000 credits, valid 30 days | No subscription, no renewal. |
-| Starter | $49 / month | 100,000 credits | Cancel any time in the dashboard. |
-| Growth | $199 / month | 500,000 credits |  |
-| Scale | $359 / month | 1,000,000 credits |  |
+| Free | $0 | 1,500 every month (one account per email, no card) | n/a |
+| Project Pass | $5, once | 10,000, valid 30 days, no renewal | $0.50 |
+| Starter | $49 / month | 100,000 | $0.49 |
+| Growth | $199 / month | 500,000 | $0.40 |
+| Scale | $359 / month | 1,000,000 | $0.36 |
 
-## Credit costs
-- Plain page: 1 credit. Data package answer (house prices by metro, NPR headlines, home, rent, pay, mortgage rates, company jobs): 1 credit. JavaScript-rendered page: 3 credits. AI schema extraction: 150 extra credits (paid plans only). CSS field extraction: free. Non-empty site map: 1 credit. Saved-page search: free. Web, news, and image search, when enabled by the operator: 1 credit per source for up to 10 results, then 1 more credit per source for each further 10. Scraping the results is extra and only when requested.
-- Failed scrapes return the reserved credits. No automatic overages: when credits run out, requests stop; you are never billed extra.
+Side-by-side limits and the Firecrawl list-price comparison are on the [plans page](/plans.html).
 
-## Proposal for the owner (not a published price change)
-The plan prices and the 150-credit extraction line above are unchanged. This branch bills schema extraction at 4 credits per page (2500 characters, cached by schema and page text, cache hit 0) so a cheap model call can fit that price. Treat 4 as the live charge only after the owner accepts it. Until then the published price remains 150 extra credits.
+## What we bill, and what we do not
 
-## Effective price per 1,000 plain pages
-- Starter $0.49. Growth $0.40. Scale $0.36. Project Pass $0.50.
+| Situation | Credits charged | Evidence |
+|---|---|---|
+| A page that returns content | 1 (plain) or 3 (rendered) | Billing tables in [pricing.md](/pricing.md). |
+| A URL that returns an error status (404, 403, 500) or cannot be reached | 0 | Measured 11 December 2026: 5 of 5 error URLs in our 100-URL test set were charged 0 credits. |
+| A scrape that fails before returning anything | Reserved credits are returned | Billing rule in [pricing.md](/pricing.md). |
+| Running out of credits | Requests stop; nothing is charged | No automatic overage on any plan. |
 
-## Limits
-- 256 KiB per response (longer documents come back in consecutive parts). Concurrent page scrapes: 2 on the trial, 6 on Pass and Starter, 12 on Growth, 20 on Scale. Batches of up to 10 URLs.
-- Crawl page caps: 10 on the trial, 100 on Pass and Starter, 500 on Growth, 1000 on Scale.
-- Crawls obey robots.txt and every request obeys Crawl-delay. A page you name is read even where robots.txt disallows it; a refused page returns a labelled archive copy. We do not solve CAPTCHAs, rotate proxies or disguise requests.
+**Empty reads.** A page whose content only appears after JavaScript runs can come back thin. In the same test run, one such page (`quotes.toscrape.com/js-delayed`) was rendered, returned without its content, and was still charged 3 credits. A rule that returns these at zero credits with a clear "render required" reply is built and is not live yet, so today we do not promise that empty reads are free.
 
-## Compared with Firecrawl (their public pricing page, read 13 November 2026)
-Firecrawl bills credits per page too. Their list: Free 1,000 credits a month; Hobby $19 monthly ($16 billed yearly) for 5,000; Standard $99 ($83 yearly) for 100,000; Growth $399 ($333 yearly) for 500,000; Scale $749 ($599 yearly) for 1,000,000; pay-as-you-go in $5 increments on paid plans. They charge 1 credit for a page that returns an error status such as 403 or 404. Their paid plans have higher concurrency (5, 25, 50, 100). Per 1,000 plain pages at monthly billing: Hobby $3.80, Standard $0.99, Growth $0.80, Scale $0.75. Credit definitions differ between vendors, so compare your own workload.
+## Credits per successful page, measured
 
-Same page counts at about half the monthly price: $49 vs $99 for 100,000 (Starter and Standard), $199 vs $399 for 500,000 (Growth), $359 vs $749 for 1,000,000 (Scale). Per 1,000 plain pages: Starter $0.49 vs Hobby $3.80 and Standard $0.99; Growth $0.40 vs $0.80; Scale $0.36 vs $0.75. Where they are ahead: a free allowance every month, higher concurrency, search at scale, more integrations and company size. See https://webscraper.apexflowlabs.com/compare.html.
+We ran the same 100 public URLs through the hosted API on 11 December 2026: one attempt per URL, fresh fetch, operator key. 95 URLs were scored (5 robots and login-wall URLs are reported separately). **88 of 95 passed our content check. The run charged 98 credits, which is 1.11 credits per page that passed.** That figure includes 3-credit renders on JavaScript pages and the 3 credits spent on the page that came back empty.
 
-## For agents
-- Hosted MCP tools and REST, including Firecrawl tool names on https://webscraper.apexflowlabs.com/v1/mcp. A human creates the account once at https://webscraper.apexflowlabs.com/trial.html; the key is then used as a Bearer token. To point Firecrawl code here, change the base URL to https://webscraper.apexflowlabs.com. Skill file: https://webscraper.apexflowlabs.com/agent-onboarding/SKILL.md.
+Seven URLs failed: two bot-wall refusals, two PDFs over our 100-page limit, one wrong-content page, one empty feed and the empty JavaScript page above. Operator keys have higher limits than a free trial key, so your numbers may differ. Run the same set yourself: the test harness and the per-URL results are in the repository.
 
-## Other scraping APIs (their public pricing pages, read 13 November 2026)
-Entry paid plans, per 1,000 basic credits: Scrapfly $0.15 ($30 a month); ScrapingBee $0.25 ($19 for 75,000) and $0.099 ($99 for 1,000,000); ScraperAPI $0.49 ($49 for 100,000) and $0.10 ($299 for 3,000,000). Apex: $0.49 on Starter ($49), $0.40 on Growth ($199), $0.36 on Scale ($359). Each vendor counts credits differently and charges several credits for rendered or protected pages, so compare your own workload.
+## What is not on this page
+
+- A cost estimate before you run a request and a per-request credit ceiling: planned, not live.
+- A claim that Apex passes more pages or answers faster than any other service. We have not run a comparison we are willing to publish.
+
+[Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html) [Compare plans](/plans.html)
 
 
 ---
@@ -371,12 +394,14 @@ The self-hosted edition reads pages you are signed in to through your own browse
 ### Open-web crawl
 Start from one URL. Crawl up to 1,000 linked public pages per job, with robots.txt, Crawl-delay and per-host pacing respected.
 
-[Home](/)[Docs](/docs.html)[Terms](/terms.html)[Privacy](/privacy.html)[Support](mailto:apexflowlabs@gmail.com)
+[Home](/)[Docs](/docs.html)[Terms](/terms.html)[Privacy](/privacy.html)[Support](/support.html)
 
 ## Explore the Apex Flow network
 Find your next store, studio, or tool from Apex Flow Labs.
 
 Follow Apex Flow Labs[YouTube](https://www.youtube.com/@apexflowlabs)[Facebook](https://www.facebook.com/718185281388990)[Instagram](https://www.instagram.com/apexflowlabz/)[Pinterest](https://www.pinterest.com/apexflowlabz/)
+
+[Apex Flow Labs](https://www.apexflowlabs.com/)[Apex Flow Pulse ↗](https://pulse.apexflowlabs.com/)[View Apex Flow Labs report ↗](https://www.apexflowlabs.com/pulse/apex-flow-labs/live)[Spiker Carpet & Tile CareSee how Spiker works↗](https://www.spikercarpetandtilecare.com/)[CardsCompare a sample trade↗](https://cards.apexflowlabs.com/preview.html)Explore 27 businessesCreative tools[AI Video](https://apexflowaivideogenerator.com/)[RAINBO](https://rainbo.apexflowlabs.com/)[Audio](https://audio.apexflowlabs.com/)[3D Studio](https://3d.apexflowlabs.com/)[Digital](https://digital.apexflowlabs.com/)[Web Scraper](https://webscraper.apexflowlabs.com/)Business tools[Store Autopilot](https://autopilot.apexflowlabs.com/)[Scheduler](https://scheduler.apexflowlabs.com/)[Pulse](https://pulse.apexflowlabs.com/)[Revenue](https://revenue.apexflowlabs.com/)[Shield](https://shield.apexflowlabs.com/)[Partner Cloud](https://partner-cloud.apexflowlabs.com/)[Affiliates](https://affiliates.apexflowlabs.com/)Shop & services[Beauty](https://beauty.apexflowlabs.com/)[Health](https://health.apexflowlabs.com/)[Coach](https://nutrition.apexflowlabs.com/)[Cards](https://cards.apexflowlabs.com/)[Pets](https://pets.apexflowlabs.com/)[Gear](https://gear.apexflowlabs.com/)[Spiker Carpet & Tile Care](https://www.spikercarpetandtilecare.com/)Books & learning[Kids](https://kids.apexflowlabs.com/)[Lukas Dean’s](https://lukasdeans.com/)[Publishing House](https://books.apexflowlabs.com/)[Academy](https://academy.apexflowlabs.com/)[Media](https://media.apexflowlabs.com/)[Press](https://press.apexflowlabs.com/)[Business directory](https://www.apexflowlabs.com/ecosystem)[Luke’s Arcade](https://www.apexflowlabs.com/embed/arcade)[Bug Out](https://www.apexflowlabs.com/bug-out)Official social accountsApex Flow AI[YouTube](https://www.youtube.com/@ApexFlowAI)[Facebook](https://www.facebook.com/1450832971449156)[Instagram](https://www.instagram.com/apexflow.aivideo/)Apex Flow 3D Studio[YouTube](https://www.youtube.com/@APEXFLOW3D)[Facebook](https://www.facebook.com/1543912295461667)[Instagram](https://www.instagram.com/apexflow3d/)Apex Flow Shield[YouTube](https://www.youtube.com/@ApexFlowShield)[Facebook](https://www.facebook.com/1426516877217608)[Instagram](https://www.instagram.com/apexflowshield/)Apex Flow Digital[YouTube](https://www.youtube.com/@ApexFlowDigitalOfficial)[Facebook](https://www.facebook.com/1143364688869069)[Instagram](https://www.instagram.com/digitalapex2026/)RAINBO[YouTube](https://www.youtube.com/@ApexFlowRAINBO)[Facebook](https://www.facebook.com/1485801514615347)[Instagram](https://www.instagram.com/apexflowrainboai/)Apex Flow Publishing House[YouTube](https://www.youtube.com/@ApexFlowPublishingHouse)[Facebook](https://www.facebook.com/1204899492712789)Apex Flow Beauty[YouTube](https://www.youtube.com/@ApexFlowBeauty)[Facebook](https://www.facebook.com/1190460610822302)[Instagram](https://www.instagram.com/apexflowbeauty/)[TikTok](https://www.tiktok.com/@apexflowbeauty)[Pinterest](https://www.pinterest.com/beauty3725/)Apex Flow Health[YouTube](https://www.youtube.com/@ApexFlowHealth)[Facebook](https://www.facebook.com/1457544514105776)[Instagram](https://www.instagram.com/apexflowhealth/)[TikTok](https://www.tiktok.com/@apexflowhealth)[Pinterest](https://www.pinterest.com/health0545/)Apex Flow Pets[YouTube](https://www.youtube.com/@ApexFlowPets)[Facebook](https://www.facebook.com/1326729130514501)[Instagram](https://www.instagram.com/apexflowpets/)[TikTok](https://www.tiktok.com/@apexflowpets)[Pinterest](https://www.pinterest.com/pets0332/)Apex Flow Academy[YouTube](https://www.youtube.com/@ApexFlowAcademy)[Facebook](https://www.facebook.com/1266608189871717)Apex Flow Gear[YouTube](https://www.youtube.com/@ApexFlowGear)Apex Flow Kids[YouTube](https://www.youtube.com/@ApexFlowKids)Apex Flow Media[YouTube](https://www.youtube.com/@ApexFlowMediaOfficial)Apex Flow Affiliates[YouTube](https://www.youtube.com/@ApexFlowAffiliates)Apex Flow Press[YouTube](https://www.youtube.com/@ApexFlowPress)Spiker Carpet & Tile Care[YouTube](https://www.youtube.com/@spikercarpetandtilecare7655)[Facebook](https://www.facebook.com/224676901063846)[Instagram](https://www.instagram.com/spikercarpetandtile.care/)[TikTok](https://www.tiktok.com/@spikercarpetandtilecare)Apex Flow Partner Cloud[YouTube](https://www.youtube.com/@ApexFlowPartnerCloud)Apex Flow Revenue[YouTube](https://www.youtube.com/@ApexFlowRevenue)Apex Flow Pulse[YouTube](https://www.youtube.com/@ApexFlowPulse)Apex Flow Scheduler[YouTube](https://www.youtube.com/@ApexFlowScheduler)Apex Flow Web Scraper[YouTube](https://www.youtube.com/@ApexFlowWebScraper)[Facebook](https://www.facebook.com/1479346898593125)[Instagram](https://www.instagram.com/apexflow.webscraper/)Lukas Dean’s[YouTube](https://www.youtube.com/@LukasDeans)Apex Flow Audio[YouTube](https://www.youtube.com/@ApexFlowAudio)[Facebook](https://www.facebook.com/1444122455455205)[Instagram](https://www.instagram.com/apexflowaudio/)Apex Flow Labs[YouTube](https://www.youtube.com/@apexflowlabs)[Facebook](https://www.facebook.com/718185281388990)[Instagram](https://www.instagram.com/apexflowlabz/)[Pinterest](https://www.pinterest.com/apexflowlabz/)Brian Spiker founded Apex Flow Labs. His separately operated business, [Spiker Carpet & Tile Care](https://www.spikercarpetandtilecare.com/), has served Galt and Lodi since 2013. [See Spiker’s Pulse report ↗](https://www.spikercarpetandtilecare.com/pulse)
 
 ---
 Source: https://webscraper.apexflowlabs.com/faq.html
@@ -407,10 +432,12 @@ Send max_tokens (200 to 60,000). Apex returns the page in parts that each fit th
 Every scrape reports new, unchanged or changed since your account's last read, and can return only the changed lines.
 ## Is there an OpenAPI spec and llms.txt?
 Yes: https://webscraper.apexflowlabs.com/openapi.json, /llms.txt, /llms-full.txt, /pricing.md and /SKILL.md.
+## Where are the 2027 comparison hubs?
+Read [Best AI web scrapers for AI agents 2027](/best-ai-web-scrapers-for-ai-agents-2027.html) and [Firecrawl, Apify and Browse AI alternatives 2027](/firecrawl-apify-browse-ai-alternatives-2027.html).
 ## Can I self-host it?
 Yes, for your own use, under the Business Source License 1.1. That license is not an open-source license. Offering the code as a competing hosted scraping or crawling service is not permitted. On 4 December 2030 the license becomes the Apache License 2.0.
 
-[Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)
+[Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)[Apex Flow Labs](https://www.apexflowlabs.com/)[Apex Flow Pulse ↗](https://pulse.apexflowlabs.com/)[View Apex Flow Labs report ↗](https://www.apexflowlabs.com/pulse/apex-flow-labs/live)[Spiker Carpet & Tile CareSee how Spiker works↗](https://www.spikercarpetandtilecare.com/)[CardsCompare a sample trade↗](https://cards.apexflowlabs.com/preview.html)Explore 27 businessesCreative tools[AI Video](https://apexflowaivideogenerator.com/)[RAINBO](https://rainbo.apexflowlabs.com/)[Audio](https://audio.apexflowlabs.com/)[3D Studio](https://3d.apexflowlabs.com/)[Digital](https://digital.apexflowlabs.com/)[Web Scraper](https://webscraper.apexflowlabs.com/)Business tools[Store Autopilot](https://autopilot.apexflowlabs.com/)[Scheduler](https://scheduler.apexflowlabs.com/)[Pulse](https://pulse.apexflowlabs.com/)[Revenue](https://revenue.apexflowlabs.com/)[Shield](https://shield.apexflowlabs.com/)[Partner Cloud](https://partner-cloud.apexflowlabs.com/)[Affiliates](https://affiliates.apexflowlabs.com/)Shop & services[Beauty](https://beauty.apexflowlabs.com/)[Health](https://health.apexflowlabs.com/)[Coach](https://nutrition.apexflowlabs.com/)[Cards](https://cards.apexflowlabs.com/)[Pets](https://pets.apexflowlabs.com/)[Gear](https://gear.apexflowlabs.com/)[Spiker Carpet & Tile Care](https://www.spikercarpetandtilecare.com/)Books & learning[Kids](https://kids.apexflowlabs.com/)[Lukas Dean’s](https://lukasdeans.com/)[Publishing House](https://books.apexflowlabs.com/)[Academy](https://academy.apexflowlabs.com/)[Media](https://media.apexflowlabs.com/)[Press](https://press.apexflowlabs.com/)[Business directory](https://www.apexflowlabs.com/ecosystem)[Luke’s Arcade](https://www.apexflowlabs.com/embed/arcade)[Bug Out](https://www.apexflowlabs.com/bug-out)Official social accountsApex Flow AI[YouTube](https://www.youtube.com/@ApexFlowAI)[Facebook](https://www.facebook.com/1450832971449156)[Instagram](https://www.instagram.com/apexflow.aivideo/)Apex Flow 3D Studio[YouTube](https://www.youtube.com/@APEXFLOW3D)[Facebook](https://www.facebook.com/1543912295461667)[Instagram](https://www.instagram.com/apexflow3d/)Apex Flow Shield[YouTube](https://www.youtube.com/@ApexFlowShield)[Facebook](https://www.facebook.com/1426516877217608)[Instagram](https://www.instagram.com/apexflowshield/)Apex Flow Digital[YouTube](https://www.youtube.com/@ApexFlowDigitalOfficial)[Facebook](https://www.facebook.com/1143364688869069)[Instagram](https://www.instagram.com/digitalapex2026/)RAINBO[YouTube](https://www.youtube.com/@ApexFlowRAINBO)[Facebook](https://www.facebook.com/1485801514615347)[Instagram](https://www.instagram.com/apexflowrainboai/)Apex Flow Publishing House[YouTube](https://www.youtube.com/@ApexFlowPublishingHouse)[Facebook](https://www.facebook.com/1204899492712789)Apex Flow Beauty[YouTube](https://www.youtube.com/@ApexFlowBeauty)[Facebook](https://www.facebook.com/1190460610822302)[Instagram](https://www.instagram.com/apexflowbeauty/)[TikTok](https://www.tiktok.com/@apexflowbeauty)[Pinterest](https://www.pinterest.com/beauty3725/)Apex Flow Health[YouTube](https://www.youtube.com/@ApexFlowHealth)[Facebook](https://www.facebook.com/1457544514105776)[Instagram](https://www.instagram.com/apexflowhealth/)[TikTok](https://www.tiktok.com/@apexflowhealth)[Pinterest](https://www.pinterest.com/health0545/)Apex Flow Pets[YouTube](https://www.youtube.com/@ApexFlowPets)[Facebook](https://www.facebook.com/1326729130514501)[Instagram](https://www.instagram.com/apexflowpets/)[TikTok](https://www.tiktok.com/@apexflowpets)[Pinterest](https://www.pinterest.com/pets0332/)Apex Flow Academy[YouTube](https://www.youtube.com/@ApexFlowAcademy)[Facebook](https://www.facebook.com/1266608189871717)Apex Flow Gear[YouTube](https://www.youtube.com/@ApexFlowGear)Apex Flow Kids[YouTube](https://www.youtube.com/@ApexFlowKids)Apex Flow Media[YouTube](https://www.youtube.com/@ApexFlowMediaOfficial)Apex Flow Affiliates[YouTube](https://www.youtube.com/@ApexFlowAffiliates)Apex Flow Press[YouTube](https://www.youtube.com/@ApexFlowPress)Spiker Carpet & Tile Care[YouTube](https://www.youtube.com/@spikercarpetandtilecare7655)[Facebook](https://www.facebook.com/224676901063846)[Instagram](https://www.instagram.com/spikercarpetandtile.care/)[TikTok](https://www.tiktok.com/@spikercarpetandtilecare)Apex Flow Partner Cloud[YouTube](https://www.youtube.com/@ApexFlowPartnerCloud)Apex Flow Revenue[YouTube](https://www.youtube.com/@ApexFlowRevenue)Apex Flow Pulse[YouTube](https://www.youtube.com/@ApexFlowPulse)Apex Flow Scheduler[YouTube](https://www.youtube.com/@ApexFlowScheduler)Apex Flow Web Scraper[YouTube](https://www.youtube.com/@ApexFlowWebScraper)[Facebook](https://www.facebook.com/1479346898593125)[Instagram](https://www.instagram.com/apexflow.webscraper/)Lukas Dean’s[YouTube](https://www.youtube.com/@LukasDeans)Apex Flow Audio[YouTube](https://www.youtube.com/@ApexFlowAudio)[Facebook](https://www.facebook.com/1444122455455205)[Instagram](https://www.instagram.com/apexflowaudio/)Apex Flow Labs[YouTube](https://www.youtube.com/@apexflowlabs)[Facebook](https://www.facebook.com/718185281388990)[Instagram](https://www.instagram.com/apexflowlabz/)[Pinterest](https://www.pinterest.com/apexflowlabz/)Brian Spiker founded Apex Flow Labs. His separately operated business, [Spiker Carpet & Tile Care](https://www.spikercarpetandtilecare.com/), has served Galt and Lodi since 2013. [See Spiker’s Pulse report ↗](https://www.spikercarpetandtilecare.com/pulse)
 
 ---
 Source: https://webscraper.apexflowlabs.com/apex-vs-firecrawl.html
@@ -481,7 +508,7 @@ Yes. Apex accepts Firecrawl-shaped requests on /v2, and on /v1 when the body inc
 
 Sources: [Firecrawl pricing](https://www.firecrawl.dev/pricing), [Firecrawl llms.txt](https://www.firecrawl.dev/llms.txt), [Apex pricing.md](/pricing.md), [full comparison and method](/compare.html).
 
-[Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)
+[Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)[Apex Flow Labs](https://www.apexflowlabs.com/)[Apex Flow Pulse ↗](https://pulse.apexflowlabs.com/)[View Apex Flow Labs report ↗](https://www.apexflowlabs.com/pulse/apex-flow-labs/live)[Spiker Carpet & Tile CareSee how Spiker works↗](https://www.spikercarpetandtilecare.com/)[CardsCompare a sample trade↗](https://cards.apexflowlabs.com/preview.html)Explore 27 businessesCreative tools[AI Video](https://apexflowaivideogenerator.com/)[RAINBO](https://rainbo.apexflowlabs.com/)[Audio](https://audio.apexflowlabs.com/)[3D Studio](https://3d.apexflowlabs.com/)[Digital](https://digital.apexflowlabs.com/)[Web Scraper](https://webscraper.apexflowlabs.com/)Business tools[Store Autopilot](https://autopilot.apexflowlabs.com/)[Scheduler](https://scheduler.apexflowlabs.com/)[Pulse](https://pulse.apexflowlabs.com/)[Revenue](https://revenue.apexflowlabs.com/)[Shield](https://shield.apexflowlabs.com/)[Partner Cloud](https://partner-cloud.apexflowlabs.com/)[Affiliates](https://affiliates.apexflowlabs.com/)Shop & services[Beauty](https://beauty.apexflowlabs.com/)[Health](https://health.apexflowlabs.com/)[Coach](https://nutrition.apexflowlabs.com/)[Cards](https://cards.apexflowlabs.com/)[Pets](https://pets.apexflowlabs.com/)[Gear](https://gear.apexflowlabs.com/)[Spiker Carpet & Tile Care](https://www.spikercarpetandtilecare.com/)Books & learning[Kids](https://kids.apexflowlabs.com/)[Lukas Dean’s](https://lukasdeans.com/)[Publishing House](https://books.apexflowlabs.com/)[Academy](https://academy.apexflowlabs.com/)[Media](https://media.apexflowlabs.com/)[Press](https://press.apexflowlabs.com/)[Business directory](https://www.apexflowlabs.com/ecosystem)[Luke’s Arcade](https://www.apexflowlabs.com/embed/arcade)[Bug Out](https://www.apexflowlabs.com/bug-out)Official social accountsApex Flow AI[YouTube](https://www.youtube.com/@ApexFlowAI)[Facebook](https://www.facebook.com/1450832971449156)[Instagram](https://www.instagram.com/apexflow.aivideo/)Apex Flow 3D Studio[YouTube](https://www.youtube.com/@APEXFLOW3D)[Facebook](https://www.facebook.com/1543912295461667)[Instagram](https://www.instagram.com/apexflow3d/)Apex Flow Shield[YouTube](https://www.youtube.com/@ApexFlowShield)[Facebook](https://www.facebook.com/1426516877217608)[Instagram](https://www.instagram.com/apexflowshield/)Apex Flow Digital[YouTube](https://www.youtube.com/@ApexFlowDigitalOfficial)[Facebook](https://www.facebook.com/1143364688869069)[Instagram](https://www.instagram.com/digitalapex2026/)RAINBO[YouTube](https://www.youtube.com/@ApexFlowRAINBO)[Facebook](https://www.facebook.com/1485801514615347)[Instagram](https://www.instagram.com/apexflowrainboai/)Apex Flow Publishing House[YouTube](https://www.youtube.com/@ApexFlowPublishingHouse)[Facebook](https://www.facebook.com/1204899492712789)Apex Flow Beauty[YouTube](https://www.youtube.com/@ApexFlowBeauty)[Facebook](https://www.facebook.com/1190460610822302)[Instagram](https://www.instagram.com/apexflowbeauty/)[TikTok](https://www.tiktok.com/@apexflowbeauty)[Pinterest](https://www.pinterest.com/beauty3725/)Apex Flow Health[YouTube](https://www.youtube.com/@ApexFlowHealth)[Facebook](https://www.facebook.com/1457544514105776)[Instagram](https://www.instagram.com/apexflowhealth/)[TikTok](https://www.tiktok.com/@apexflowhealth)[Pinterest](https://www.pinterest.com/health0545/)Apex Flow Pets[YouTube](https://www.youtube.com/@ApexFlowPets)[Facebook](https://www.facebook.com/1326729130514501)[Instagram](https://www.instagram.com/apexflowpets/)[TikTok](https://www.tiktok.com/@apexflowpets)[Pinterest](https://www.pinterest.com/pets0332/)Apex Flow Academy[YouTube](https://www.youtube.com/@ApexFlowAcademy)[Facebook](https://www.facebook.com/1266608189871717)Apex Flow Gear[YouTube](https://www.youtube.com/@ApexFlowGear)Apex Flow Kids[YouTube](https://www.youtube.com/@ApexFlowKids)Apex Flow Media[YouTube](https://www.youtube.com/@ApexFlowMediaOfficial)Apex Flow Affiliates[YouTube](https://www.youtube.com/@ApexFlowAffiliates)Apex Flow Press[YouTube](https://www.youtube.com/@ApexFlowPress)Spiker Carpet & Tile Care[YouTube](https://www.youtube.com/@spikercarpetandtilecare7655)[Facebook](https://www.facebook.com/224676901063846)[Instagram](https://www.instagram.com/spikercarpetandtile.care/)[TikTok](https://www.tiktok.com/@spikercarpetandtilecare)Apex Flow Partner Cloud[YouTube](https://www.youtube.com/@ApexFlowPartnerCloud)Apex Flow Revenue[YouTube](https://www.youtube.com/@ApexFlowRevenue)Apex Flow Pulse[YouTube](https://www.youtube.com/@ApexFlowPulse)Apex Flow Scheduler[YouTube](https://www.youtube.com/@ApexFlowScheduler)Apex Flow Web Scraper[YouTube](https://www.youtube.com/@ApexFlowWebScraper)[Facebook](https://www.facebook.com/1479346898593125)[Instagram](https://www.instagram.com/apexflow.webscraper/)Lukas Dean’s[YouTube](https://www.youtube.com/@LukasDeans)Apex Flow Audio[YouTube](https://www.youtube.com/@ApexFlowAudio)[Facebook](https://www.facebook.com/1444122455455205)[Instagram](https://www.instagram.com/apexflowaudio/)Apex Flow Labs[YouTube](https://www.youtube.com/@apexflowlabs)[Facebook](https://www.facebook.com/718185281388990)[Instagram](https://www.instagram.com/apexflowlabz/)[Pinterest](https://www.pinterest.com/apexflowlabz/)Brian Spiker founded Apex Flow Labs. His separately operated business, [Spiker Carpet & Tile Care](https://www.spikercarpetandtilecare.com/), has served Galt and Lodi since 2013. [See Spiker’s Pulse report ↗](https://www.spikercarpetandtilecare.com/pulse)
 
 ---
 Source: https://webscraper.apexflowlabs.com/migrate-from-firecrawl.html
@@ -538,7 +565,7 @@ html, rawHtml, summary, branding, audio, video, ignoreRobotsTxt, enhanced proxy,
 - Every scrape reports what changed since your last read.
 - Every result carries a receipt of how the page was read.
 
-[Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)
+[Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)[Apex Flow Labs](https://www.apexflowlabs.com/)[Apex Flow Pulse ↗](https://pulse.apexflowlabs.com/)[View Apex Flow Labs report ↗](https://www.apexflowlabs.com/pulse/apex-flow-labs/live)[Spiker Carpet & Tile CareSee how Spiker works↗](https://www.spikercarpetandtilecare.com/)[CardsCompare a sample trade↗](https://cards.apexflowlabs.com/preview.html)Explore 27 businessesCreative tools[AI Video](https://apexflowaivideogenerator.com/)[RAINBO](https://rainbo.apexflowlabs.com/)[Audio](https://audio.apexflowlabs.com/)[3D Studio](https://3d.apexflowlabs.com/)[Digital](https://digital.apexflowlabs.com/)[Web Scraper](https://webscraper.apexflowlabs.com/)Business tools[Store Autopilot](https://autopilot.apexflowlabs.com/)[Scheduler](https://scheduler.apexflowlabs.com/)[Pulse](https://pulse.apexflowlabs.com/)[Revenue](https://revenue.apexflowlabs.com/)[Shield](https://shield.apexflowlabs.com/)[Partner Cloud](https://partner-cloud.apexflowlabs.com/)[Affiliates](https://affiliates.apexflowlabs.com/)Shop & services[Beauty](https://beauty.apexflowlabs.com/)[Health](https://health.apexflowlabs.com/)[Coach](https://nutrition.apexflowlabs.com/)[Cards](https://cards.apexflowlabs.com/)[Pets](https://pets.apexflowlabs.com/)[Gear](https://gear.apexflowlabs.com/)[Spiker Carpet & Tile Care](https://www.spikercarpetandtilecare.com/)Books & learning[Kids](https://kids.apexflowlabs.com/)[Lukas Dean’s](https://lukasdeans.com/)[Publishing House](https://books.apexflowlabs.com/)[Academy](https://academy.apexflowlabs.com/)[Media](https://media.apexflowlabs.com/)[Press](https://press.apexflowlabs.com/)[Business directory](https://www.apexflowlabs.com/ecosystem)[Luke’s Arcade](https://www.apexflowlabs.com/embed/arcade)[Bug Out](https://www.apexflowlabs.com/bug-out)Official social accountsApex Flow AI[YouTube](https://www.youtube.com/@ApexFlowAI)[Facebook](https://www.facebook.com/1450832971449156)[Instagram](https://www.instagram.com/apexflow.aivideo/)Apex Flow 3D Studio[YouTube](https://www.youtube.com/@APEXFLOW3D)[Facebook](https://www.facebook.com/1543912295461667)[Instagram](https://www.instagram.com/apexflow3d/)Apex Flow Shield[YouTube](https://www.youtube.com/@ApexFlowShield)[Facebook](https://www.facebook.com/1426516877217608)[Instagram](https://www.instagram.com/apexflowshield/)Apex Flow Digital[YouTube](https://www.youtube.com/@ApexFlowDigitalOfficial)[Facebook](https://www.facebook.com/1143364688869069)[Instagram](https://www.instagram.com/digitalapex2026/)RAINBO[YouTube](https://www.youtube.com/@ApexFlowRAINBO)[Facebook](https://www.facebook.com/1485801514615347)[Instagram](https://www.instagram.com/apexflowrainboai/)Apex Flow Publishing House[YouTube](https://www.youtube.com/@ApexFlowPublishingHouse)[Facebook](https://www.facebook.com/1204899492712789)Apex Flow Beauty[YouTube](https://www.youtube.com/@ApexFlowBeauty)[Facebook](https://www.facebook.com/1190460610822302)[Instagram](https://www.instagram.com/apexflowbeauty/)[TikTok](https://www.tiktok.com/@apexflowbeauty)[Pinterest](https://www.pinterest.com/beauty3725/)Apex Flow Health[YouTube](https://www.youtube.com/@ApexFlowHealth)[Facebook](https://www.facebook.com/1457544514105776)[Instagram](https://www.instagram.com/apexflowhealth/)[TikTok](https://www.tiktok.com/@apexflowhealth)[Pinterest](https://www.pinterest.com/health0545/)Apex Flow Pets[YouTube](https://www.youtube.com/@ApexFlowPets)[Facebook](https://www.facebook.com/1326729130514501)[Instagram](https://www.instagram.com/apexflowpets/)[TikTok](https://www.tiktok.com/@apexflowpets)[Pinterest](https://www.pinterest.com/pets0332/)Apex Flow Academy[YouTube](https://www.youtube.com/@ApexFlowAcademy)[Facebook](https://www.facebook.com/1266608189871717)Apex Flow Gear[YouTube](https://www.youtube.com/@ApexFlowGear)Apex Flow Kids[YouTube](https://www.youtube.com/@ApexFlowKids)Apex Flow Media[YouTube](https://www.youtube.com/@ApexFlowMediaOfficial)Apex Flow Affiliates[YouTube](https://www.youtube.com/@ApexFlowAffiliates)Apex Flow Press[YouTube](https://www.youtube.com/@ApexFlowPress)Spiker Carpet & Tile Care[YouTube](https://www.youtube.com/@spikercarpetandtilecare7655)[Facebook](https://www.facebook.com/224676901063846)[Instagram](https://www.instagram.com/spikercarpetandtile.care/)[TikTok](https://www.tiktok.com/@spikercarpetandtilecare)Apex Flow Partner Cloud[YouTube](https://www.youtube.com/@ApexFlowPartnerCloud)Apex Flow Revenue[YouTube](https://www.youtube.com/@ApexFlowRevenue)Apex Flow Pulse[YouTube](https://www.youtube.com/@ApexFlowPulse)Apex Flow Scheduler[YouTube](https://www.youtube.com/@ApexFlowScheduler)Apex Flow Web Scraper[YouTube](https://www.youtube.com/@ApexFlowWebScraper)[Facebook](https://www.facebook.com/1479346898593125)[Instagram](https://www.instagram.com/apexflow.webscraper/)Lukas Dean’s[YouTube](https://www.youtube.com/@LukasDeans)Apex Flow Audio[YouTube](https://www.youtube.com/@ApexFlowAudio)[Facebook](https://www.facebook.com/1444122455455205)[Instagram](https://www.instagram.com/apexflowaudio/)Apex Flow Labs[YouTube](https://www.youtube.com/@apexflowlabs)[Facebook](https://www.facebook.com/718185281388990)[Instagram](https://www.instagram.com/apexflowlabz/)[Pinterest](https://www.pinterest.com/apexflowlabz/)Brian Spiker founded Apex Flow Labs. His separately operated business, [Spiker Carpet & Tile Care](https://www.spikercarpetandtilecare.com/), has served Galt and Lodi since 2013. [See Spiker’s Pulse report ↗](https://www.spikercarpetandtilecare.com/pulse)
 
 ---
 Source: https://webscraper.apexflowlabs.com/web-scraping-api-for-ai-agents.html
@@ -568,7 +595,7 @@ claude mcp add --transport http apex https://webscraper.apexflowlabs.com/v1/mcp 
 
 Other clients: [24 setup guides](/integrations/). Coming from Firecrawl? [Change one URL](/migrate-from-firecrawl.html). Comparing? [Apex vs Firecrawl](/apex-vs-firecrawl.html).
 
-[Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)
+[Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)[Apex Flow Labs](https://www.apexflowlabs.com/)[Apex Flow Pulse ↗](https://pulse.apexflowlabs.com/)[View Apex Flow Labs report ↗](https://www.apexflowlabs.com/pulse/apex-flow-labs/live)[Spiker Carpet & Tile CareSee how Spiker works↗](https://www.spikercarpetandtilecare.com/)[CardsCompare a sample trade↗](https://cards.apexflowlabs.com/preview.html)Explore 27 businessesCreative tools[AI Video](https://apexflowaivideogenerator.com/)[RAINBO](https://rainbo.apexflowlabs.com/)[Audio](https://audio.apexflowlabs.com/)[3D Studio](https://3d.apexflowlabs.com/)[Digital](https://digital.apexflowlabs.com/)[Web Scraper](https://webscraper.apexflowlabs.com/)Business tools[Store Autopilot](https://autopilot.apexflowlabs.com/)[Scheduler](https://scheduler.apexflowlabs.com/)[Pulse](https://pulse.apexflowlabs.com/)[Revenue](https://revenue.apexflowlabs.com/)[Shield](https://shield.apexflowlabs.com/)[Partner Cloud](https://partner-cloud.apexflowlabs.com/)[Affiliates](https://affiliates.apexflowlabs.com/)Shop & services[Beauty](https://beauty.apexflowlabs.com/)[Health](https://health.apexflowlabs.com/)[Coach](https://nutrition.apexflowlabs.com/)[Cards](https://cards.apexflowlabs.com/)[Pets](https://pets.apexflowlabs.com/)[Gear](https://gear.apexflowlabs.com/)[Spiker Carpet & Tile Care](https://www.spikercarpetandtilecare.com/)Books & learning[Kids](https://kids.apexflowlabs.com/)[Lukas Dean’s](https://lukasdeans.com/)[Publishing House](https://books.apexflowlabs.com/)[Academy](https://academy.apexflowlabs.com/)[Media](https://media.apexflowlabs.com/)[Press](https://press.apexflowlabs.com/)[Business directory](https://www.apexflowlabs.com/ecosystem)[Luke’s Arcade](https://www.apexflowlabs.com/embed/arcade)[Bug Out](https://www.apexflowlabs.com/bug-out)Official social accountsApex Flow AI[YouTube](https://www.youtube.com/@ApexFlowAI)[Facebook](https://www.facebook.com/1450832971449156)[Instagram](https://www.instagram.com/apexflow.aivideo/)Apex Flow 3D Studio[YouTube](https://www.youtube.com/@APEXFLOW3D)[Facebook](https://www.facebook.com/1543912295461667)[Instagram](https://www.instagram.com/apexflow3d/)Apex Flow Shield[YouTube](https://www.youtube.com/@ApexFlowShield)[Facebook](https://www.facebook.com/1426516877217608)[Instagram](https://www.instagram.com/apexflowshield/)Apex Flow Digital[YouTube](https://www.youtube.com/@ApexFlowDigitalOfficial)[Facebook](https://www.facebook.com/1143364688869069)[Instagram](https://www.instagram.com/digitalapex2026/)RAINBO[YouTube](https://www.youtube.com/@ApexFlowRAINBO)[Facebook](https://www.facebook.com/1485801514615347)[Instagram](https://www.instagram.com/apexflowrainboai/)Apex Flow Publishing House[YouTube](https://www.youtube.com/@ApexFlowPublishingHouse)[Facebook](https://www.facebook.com/1204899492712789)Apex Flow Beauty[YouTube](https://www.youtube.com/@ApexFlowBeauty)[Facebook](https://www.facebook.com/1190460610822302)[Instagram](https://www.instagram.com/apexflowbeauty/)[TikTok](https://www.tiktok.com/@apexflowbeauty)[Pinterest](https://www.pinterest.com/beauty3725/)Apex Flow Health[YouTube](https://www.youtube.com/@ApexFlowHealth)[Facebook](https://www.facebook.com/1457544514105776)[Instagram](https://www.instagram.com/apexflowhealth/)[TikTok](https://www.tiktok.com/@apexflowhealth)[Pinterest](https://www.pinterest.com/health0545/)Apex Flow Pets[YouTube](https://www.youtube.com/@ApexFlowPets)[Facebook](https://www.facebook.com/1326729130514501)[Instagram](https://www.instagram.com/apexflowpets/)[TikTok](https://www.tiktok.com/@apexflowpets)[Pinterest](https://www.pinterest.com/pets0332/)Apex Flow Academy[YouTube](https://www.youtube.com/@ApexFlowAcademy)[Facebook](https://www.facebook.com/1266608189871717)Apex Flow Gear[YouTube](https://www.youtube.com/@ApexFlowGear)Apex Flow Kids[YouTube](https://www.youtube.com/@ApexFlowKids)Apex Flow Media[YouTube](https://www.youtube.com/@ApexFlowMediaOfficial)Apex Flow Affiliates[YouTube](https://www.youtube.com/@ApexFlowAffiliates)Apex Flow Press[YouTube](https://www.youtube.com/@ApexFlowPress)Spiker Carpet & Tile Care[YouTube](https://www.youtube.com/@spikercarpetandtilecare7655)[Facebook](https://www.facebook.com/224676901063846)[Instagram](https://www.instagram.com/spikercarpetandtile.care/)[TikTok](https://www.tiktok.com/@spikercarpetandtilecare)Apex Flow Partner Cloud[YouTube](https://www.youtube.com/@ApexFlowPartnerCloud)Apex Flow Revenue[YouTube](https://www.youtube.com/@ApexFlowRevenue)Apex Flow Pulse[YouTube](https://www.youtube.com/@ApexFlowPulse)Apex Flow Scheduler[YouTube](https://www.youtube.com/@ApexFlowScheduler)Apex Flow Web Scraper[YouTube](https://www.youtube.com/@ApexFlowWebScraper)[Facebook](https://www.facebook.com/1479346898593125)[Instagram](https://www.instagram.com/apexflow.webscraper/)Lukas Dean’s[YouTube](https://www.youtube.com/@LukasDeans)Apex Flow Audio[YouTube](https://www.youtube.com/@ApexFlowAudio)[Facebook](https://www.facebook.com/1444122455455205)[Instagram](https://www.instagram.com/apexflowaudio/)Apex Flow Labs[YouTube](https://www.youtube.com/@apexflowlabs)[Facebook](https://www.facebook.com/718185281388990)[Instagram](https://www.instagram.com/apexflowlabz/)[Pinterest](https://www.pinterest.com/apexflowlabz/)Brian Spiker founded Apex Flow Labs. His separately operated business, [Spiker Carpet & Tile Care](https://www.spikercarpetandtilecare.com/), has served Galt and Lodi since 2013. [See Spiker’s Pulse report ↗](https://www.spikercarpetandtilecare.com/pulse)
 
 ---
 Source: https://webscraper.apexflowlabs.com/compare.html
@@ -606,12 +633,16 @@ Start with public sources you actually need, compare the returned content, and c
 ## Price check, 13 November 2026
 We re-read Firecrawl's public pricing page. Per 1,000 plain pages at monthly billing: Firecrawl Hobby $3.80, Standard $0.99, Growth $0.80, Scale $0.75; Apex Starter $0.49, Growth $0.40, Scale $0.36. Both have a monthly free allowance (ours 1,500 credits, Firecrawl 1,000), our concurrency matches or beats Firecrawl's at every tier (5 to 100), and we add a one-time $5 pass and no overage. [Full dated comparison](/firecrawl-alternative.html).
 ## Dated price comparisons, one per service
-Each page lists that service's public prices as read on 13 November 2026, where we cost less, and where they are ahead: [Firecrawl](/firecrawl-alternative.html) · [ScrapingBee](/scrapingbee-alternative.html) · [ScraperAPI](/scraperapi-alternative.html) · [Scrapfly](/scrapfly-alternative.html) · [ZenRows](/zenrows-alternative.html) · [Apify](/apify-alternative.html).[Home](/)[Docs](/docs.html)[Terms](/terms.html)[Privacy](/privacy.html)[Support](mailto:apexflowlabs@gmail.com)
+Each page lists that service's public prices as read on 13 November 2026, where we cost less, and where they are ahead: [Firecrawl](/firecrawl-alternative.html) · [ScrapingBee](/scrapingbee-alternative.html) · [ScraperAPI](/scraperapi-alternative.html) · [Scrapfly](/scrapfly-alternative.html) · [ZenRows](/zenrows-alternative.html) · [Apify](/apify-alternative.html).
+## 2027 answer-first hubs
+Question-led comparisons for agents: [Best AI web scrapers for AI agents 2027](/best-ai-web-scrapers-for-ai-agents-2027.html) and [Firecrawl, Apify and Browse AI alternatives 2027](/firecrawl-apify-browse-ai-alternatives-2027.html). Those pages list verified Apex capabilities and omit competitor prices that this repository has not dated.[Home](/)[Docs](/docs.html)[Terms](/terms.html)[Privacy](/privacy.html)[Support](/support.html)
 
 ## Explore the Apex Flow network
 Find your next store, studio, or tool from Apex Flow Labs.
 
 Follow Apex Flow Labs[YouTube](https://www.youtube.com/@apexflowlabs)[Facebook](https://www.facebook.com/718185281388990)[Instagram](https://www.instagram.com/apexflowlabz/)[Pinterest](https://www.pinterest.com/apexflowlabz/)
+
+[Apex Flow Labs](https://www.apexflowlabs.com/)[Apex Flow Pulse ↗](https://pulse.apexflowlabs.com/)[View Apex Flow Labs report ↗](https://www.apexflowlabs.com/pulse/apex-flow-labs/live)[Spiker Carpet & Tile CareSee how Spiker works↗](https://www.spikercarpetandtilecare.com/)[CardsCompare a sample trade↗](https://cards.apexflowlabs.com/preview.html)Explore 27 businessesCreative tools[AI Video](https://apexflowaivideogenerator.com/)[RAINBO](https://rainbo.apexflowlabs.com/)[Audio](https://audio.apexflowlabs.com/)[3D Studio](https://3d.apexflowlabs.com/)[Digital](https://digital.apexflowlabs.com/)[Web Scraper](https://webscraper.apexflowlabs.com/)Business tools[Store Autopilot](https://autopilot.apexflowlabs.com/)[Scheduler](https://scheduler.apexflowlabs.com/)[Pulse](https://pulse.apexflowlabs.com/)[Revenue](https://revenue.apexflowlabs.com/)[Shield](https://shield.apexflowlabs.com/)[Partner Cloud](https://partner-cloud.apexflowlabs.com/)[Affiliates](https://affiliates.apexflowlabs.com/)Shop & services[Beauty](https://beauty.apexflowlabs.com/)[Health](https://health.apexflowlabs.com/)[Coach](https://nutrition.apexflowlabs.com/)[Cards](https://cards.apexflowlabs.com/)[Pets](https://pets.apexflowlabs.com/)[Gear](https://gear.apexflowlabs.com/)[Spiker Carpet & Tile Care](https://www.spikercarpetandtilecare.com/)Books & learning[Kids](https://kids.apexflowlabs.com/)[Lukas Dean’s](https://lukasdeans.com/)[Publishing House](https://books.apexflowlabs.com/)[Academy](https://academy.apexflowlabs.com/)[Media](https://media.apexflowlabs.com/)[Press](https://press.apexflowlabs.com/)[Business directory](https://www.apexflowlabs.com/ecosystem)[Luke’s Arcade](https://www.apexflowlabs.com/embed/arcade)[Bug Out](https://www.apexflowlabs.com/bug-out)Official social accountsApex Flow AI[YouTube](https://www.youtube.com/@ApexFlowAI)[Facebook](https://www.facebook.com/1450832971449156)[Instagram](https://www.instagram.com/apexflow.aivideo/)Apex Flow 3D Studio[YouTube](https://www.youtube.com/@APEXFLOW3D)[Facebook](https://www.facebook.com/1543912295461667)[Instagram](https://www.instagram.com/apexflow3d/)Apex Flow Shield[YouTube](https://www.youtube.com/@ApexFlowShield)[Facebook](https://www.facebook.com/1426516877217608)[Instagram](https://www.instagram.com/apexflowshield/)Apex Flow Digital[YouTube](https://www.youtube.com/@ApexFlowDigitalOfficial)[Facebook](https://www.facebook.com/1143364688869069)[Instagram](https://www.instagram.com/digitalapex2026/)RAINBO[YouTube](https://www.youtube.com/@ApexFlowRAINBO)[Facebook](https://www.facebook.com/1485801514615347)[Instagram](https://www.instagram.com/apexflowrainboai/)Apex Flow Publishing House[YouTube](https://www.youtube.com/@ApexFlowPublishingHouse)[Facebook](https://www.facebook.com/1204899492712789)Apex Flow Beauty[YouTube](https://www.youtube.com/@ApexFlowBeauty)[Facebook](https://www.facebook.com/1190460610822302)[Instagram](https://www.instagram.com/apexflowbeauty/)[TikTok](https://www.tiktok.com/@apexflowbeauty)[Pinterest](https://www.pinterest.com/beauty3725/)Apex Flow Health[YouTube](https://www.youtube.com/@ApexFlowHealth)[Facebook](https://www.facebook.com/1457544514105776)[Instagram](https://www.instagram.com/apexflowhealth/)[TikTok](https://www.tiktok.com/@apexflowhealth)[Pinterest](https://www.pinterest.com/health0545/)Apex Flow Pets[YouTube](https://www.youtube.com/@ApexFlowPets)[Facebook](https://www.facebook.com/1326729130514501)[Instagram](https://www.instagram.com/apexflowpets/)[TikTok](https://www.tiktok.com/@apexflowpets)[Pinterest](https://www.pinterest.com/pets0332/)Apex Flow Academy[YouTube](https://www.youtube.com/@ApexFlowAcademy)[Facebook](https://www.facebook.com/1266608189871717)Apex Flow Gear[YouTube](https://www.youtube.com/@ApexFlowGear)Apex Flow Kids[YouTube](https://www.youtube.com/@ApexFlowKids)Apex Flow Media[YouTube](https://www.youtube.com/@ApexFlowMediaOfficial)Apex Flow Affiliates[YouTube](https://www.youtube.com/@ApexFlowAffiliates)Apex Flow Press[YouTube](https://www.youtube.com/@ApexFlowPress)Spiker Carpet & Tile Care[YouTube](https://www.youtube.com/@spikercarpetandtilecare7655)[Facebook](https://www.facebook.com/224676901063846)[Instagram](https://www.instagram.com/spikercarpetandtile.care/)[TikTok](https://www.tiktok.com/@spikercarpetandtilecare)Apex Flow Partner Cloud[YouTube](https://www.youtube.com/@ApexFlowPartnerCloud)Apex Flow Revenue[YouTube](https://www.youtube.com/@ApexFlowRevenue)Apex Flow Pulse[YouTube](https://www.youtube.com/@ApexFlowPulse)Apex Flow Scheduler[YouTube](https://www.youtube.com/@ApexFlowScheduler)Apex Flow Web Scraper[YouTube](https://www.youtube.com/@ApexFlowWebScraper)[Facebook](https://www.facebook.com/1479346898593125)[Instagram](https://www.instagram.com/apexflow.webscraper/)Lukas Dean’s[YouTube](https://www.youtube.com/@LukasDeans)Apex Flow Audio[YouTube](https://www.youtube.com/@ApexFlowAudio)[Facebook](https://www.facebook.com/1444122455455205)[Instagram](https://www.instagram.com/apexflowaudio/)Apex Flow Labs[YouTube](https://www.youtube.com/@apexflowlabs)[Facebook](https://www.facebook.com/718185281388990)[Instagram](https://www.instagram.com/apexflowlabz/)[Pinterest](https://www.pinterest.com/apexflowlabz/)Brian Spiker founded Apex Flow Labs. His separately operated business, [Spiker Carpet & Tile Care](https://www.spikercarpetandtilecare.com/), has served Galt and Lodi since 2013. [See Spiker’s Pulse report ↗](https://www.spikercarpetandtilecare.com/pulse)
 
 ---
 Source: https://webscraper.apexflowlabs.com/firecrawl-alternative.html
@@ -666,7 +697,227 @@ Firecrawl prices from their public pricing page on 13 November 2026 (yearly bill
 
 Already calling Firecrawl? [Change the base URL](/switch-from-firecrawl.html) and keep the same SDK calls.
 
-[Try 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)
+[Try 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)[Apex Flow Labs](https://www.apexflowlabs.com/)[Apex Flow Pulse ↗](https://pulse.apexflowlabs.com/)[View Apex Flow Labs report ↗](https://www.apexflowlabs.com/pulse/apex-flow-labs/live)[Spiker Carpet & Tile CareSee how Spiker works↗](https://www.spikercarpetandtilecare.com/)[CardsCompare a sample trade↗](https://cards.apexflowlabs.com/preview.html)Explore 27 businessesCreative tools[AI Video](https://apexflowaivideogenerator.com/)[RAINBO](https://rainbo.apexflowlabs.com/)[Audio](https://audio.apexflowlabs.com/)[3D Studio](https://3d.apexflowlabs.com/)[Digital](https://digital.apexflowlabs.com/)[Web Scraper](https://webscraper.apexflowlabs.com/)Business tools[Store Autopilot](https://autopilot.apexflowlabs.com/)[Scheduler](https://scheduler.apexflowlabs.com/)[Pulse](https://pulse.apexflowlabs.com/)[Revenue](https://revenue.apexflowlabs.com/)[Shield](https://shield.apexflowlabs.com/)[Partner Cloud](https://partner-cloud.apexflowlabs.com/)[Affiliates](https://affiliates.apexflowlabs.com/)Shop & services[Beauty](https://beauty.apexflowlabs.com/)[Health](https://health.apexflowlabs.com/)[Coach](https://nutrition.apexflowlabs.com/)[Cards](https://cards.apexflowlabs.com/)[Pets](https://pets.apexflowlabs.com/)[Gear](https://gear.apexflowlabs.com/)[Spiker Carpet & Tile Care](https://www.spikercarpetandtilecare.com/)Books & learning[Kids](https://kids.apexflowlabs.com/)[Lukas Dean’s](https://lukasdeans.com/)[Publishing House](https://books.apexflowlabs.com/)[Academy](https://academy.apexflowlabs.com/)[Media](https://media.apexflowlabs.com/)[Press](https://press.apexflowlabs.com/)[Business directory](https://www.apexflowlabs.com/ecosystem)[Luke’s Arcade](https://www.apexflowlabs.com/embed/arcade)[Bug Out](https://www.apexflowlabs.com/bug-out)Official social accountsApex Flow AI[YouTube](https://www.youtube.com/@ApexFlowAI)[Facebook](https://www.facebook.com/1450832971449156)[Instagram](https://www.instagram.com/apexflow.aivideo/)Apex Flow 3D Studio[YouTube](https://www.youtube.com/@APEXFLOW3D)[Facebook](https://www.facebook.com/1543912295461667)[Instagram](https://www.instagram.com/apexflow3d/)Apex Flow Shield[YouTube](https://www.youtube.com/@ApexFlowShield)[Facebook](https://www.facebook.com/1426516877217608)[Instagram](https://www.instagram.com/apexflowshield/)Apex Flow Digital[YouTube](https://www.youtube.com/@ApexFlowDigitalOfficial)[Facebook](https://www.facebook.com/1143364688869069)[Instagram](https://www.instagram.com/digitalapex2026/)RAINBO[YouTube](https://www.youtube.com/@ApexFlowRAINBO)[Facebook](https://www.facebook.com/1485801514615347)[Instagram](https://www.instagram.com/apexflowrainboai/)Apex Flow Publishing House[YouTube](https://www.youtube.com/@ApexFlowPublishingHouse)[Facebook](https://www.facebook.com/1204899492712789)Apex Flow Beauty[YouTube](https://www.youtube.com/@ApexFlowBeauty)[Facebook](https://www.facebook.com/1190460610822302)[Instagram](https://www.instagram.com/apexflowbeauty/)[TikTok](https://www.tiktok.com/@apexflowbeauty)[Pinterest](https://www.pinterest.com/beauty3725/)Apex Flow Health[YouTube](https://www.youtube.com/@ApexFlowHealth)[Facebook](https://www.facebook.com/1457544514105776)[Instagram](https://www.instagram.com/apexflowhealth/)[TikTok](https://www.tiktok.com/@apexflowhealth)[Pinterest](https://www.pinterest.com/health0545/)Apex Flow Pets[YouTube](https://www.youtube.com/@ApexFlowPets)[Facebook](https://www.facebook.com/1326729130514501)[Instagram](https://www.instagram.com/apexflowpets/)[TikTok](https://www.tiktok.com/@apexflowpets)[Pinterest](https://www.pinterest.com/pets0332/)Apex Flow Academy[YouTube](https://www.youtube.com/@ApexFlowAcademy)[Facebook](https://www.facebook.com/1266608189871717)Apex Flow Gear[YouTube](https://www.youtube.com/@ApexFlowGear)Apex Flow Kids[YouTube](https://www.youtube.com/@ApexFlowKids)Apex Flow Media[YouTube](https://www.youtube.com/@ApexFlowMediaOfficial)Apex Flow Affiliates[YouTube](https://www.youtube.com/@ApexFlowAffiliates)Apex Flow Press[YouTube](https://www.youtube.com/@ApexFlowPress)Spiker Carpet & Tile Care[YouTube](https://www.youtube.com/@spikercarpetandtilecare7655)[Facebook](https://www.facebook.com/224676901063846)[Instagram](https://www.instagram.com/spikercarpetandtile.care/)[TikTok](https://www.tiktok.com/@spikercarpetandtilecare)Apex Flow Partner Cloud[YouTube](https://www.youtube.com/@ApexFlowPartnerCloud)Apex Flow Revenue[YouTube](https://www.youtube.com/@ApexFlowRevenue)Apex Flow Pulse[YouTube](https://www.youtube.com/@ApexFlowPulse)Apex Flow Scheduler[YouTube](https://www.youtube.com/@ApexFlowScheduler)Apex Flow Web Scraper[YouTube](https://www.youtube.com/@ApexFlowWebScraper)[Facebook](https://www.facebook.com/1479346898593125)[Instagram](https://www.instagram.com/apexflow.webscraper/)Lukas Dean’s[YouTube](https://www.youtube.com/@LukasDeans)Apex Flow Audio[YouTube](https://www.youtube.com/@ApexFlowAudio)[Facebook](https://www.facebook.com/1444122455455205)[Instagram](https://www.instagram.com/apexflowaudio/)Apex Flow Labs[YouTube](https://www.youtube.com/@apexflowlabs)[Facebook](https://www.facebook.com/718185281388990)[Instagram](https://www.instagram.com/apexflowlabz/)[Pinterest](https://www.pinterest.com/apexflowlabz/)Brian Spiker founded Apex Flow Labs. His separately operated business, [Spiker Carpet & Tile Care](https://www.spikercarpetandtilecare.com/), has served Galt and Lodi since 2013. [See Spiker’s Pulse report ↗](https://www.spikercarpetandtilecare.com/pulse)
+
+---
+Source: https://webscraper.apexflowlabs.com/best-ai-web-scrapers-for-ai-agents-2027.html
+
+2027 answer-first hub · updated 27 December 2026
+
+# Best AI web scrapers for AI agents 2027
+
+Direct answers first, then a feature table of capabilities already in this repository. Competitor prices are omitted unless this site already published a dated figure.
+
+## What is the best AI web scraper for AI agents in 2027?
+There is no single winner for every website. For agents that need clean Markdown, crawl, map, saved-page search and change tracking, Apex Flow Web Scraper is built for that loop. It offers a Firecrawl-compatible API, remote MCP, a Python SDK, and 1,500 free credits every month. Use a proxy-network scraper when a site blocks automated reads.
+## Which scraper features matter most for AI agents in 2027?
+Agents need Markdown that keeps headings, tables and code; a tool they can call over MCP or HTTP; crawl and map for a whole site; search over pages they already read; and a change signal so they skip unchanged pages. Apex ships those features, plus a source receipt on every reply and token-budget reads for long pages.
+## Does Apex Flow Web Scraper replace a Firecrawl integration?
+Yes, for the Firecrawl shapes this API already accepts. Keep the Firecrawl SDK, change the base URL to https://webscraper.apexflowlabs.com, and send an Apex key. /v2/scrape, crawl, map, search and batch speak Firecrawl shapes. Fields this service does not support return an error instead of being ignored. CAPTCHA solving and stealth proxies are not offered.
+## How do AI agents call Apex over MCP?
+Connect a Streamable HTTP MCP client to https://webscraper.apexflowlabs.com/v1/mcp and send the Apex key as Authorization Bearer. The same server lists Apex tools and firecrawl_scrape, firecrawl_crawl, firecrawl_map, firecrawl_search and firecrawl_batch_scrape. Setup pages cover Claude Code, Cursor, Codex, VS Code and other clients.
+## How much does Apex Flow Web Scraper cost in 2027?
+The published free plan is 1,500 credits every month, with no card. After that it is $5 once for 10,000 credits, or $49, $199 or $359 a month for 100,000, 500,000 or 1,000,000 credits. A plain page is 1 credit and a rendered page is 3. Failed pages cost nothing. There is no automatic overage.
+
+## Which verified Apex capabilities should I compare?
+
+Compare the capabilities already implemented here: Firecrawl-compatible API, remote MCP, Markdown, crawl, map, saved-page search, change tracking, Python SDK, and 1,500 free credits every month. Ask the same questions of any other product. This table does not invent competitor prices. Read each vendor's current pricing page before you buy, and test your own URLs.
+
+On a small screen, swipe the table sideways to see every column.
+
+Capability already in this repository | Apex Flow Web Scraper | What to verify on another product |
+
+Firecrawl-compatible API | Yes. Point a Firecrawl SDK at https://webscraper.apexflowlabs.com. /v2 speaks Firecrawl shapes. | Ask whether the other product accepts Firecrawl request shapes or needs a rewrite. |
+
+Remote MCP server | Yes. Streamable HTTP at https://webscraper.apexflowlabs.com/v1/mcp, with Apex tools and firecrawl_* aliases. | Ask whether agents can call a hosted MCP URL with a bearer key. |
+
+Markdown | Yes. Public pages, PDFs and DOCX files return clean Markdown. | Ask whether the default output is Markdown an LLM can cite. |
+
+Crawl | Yes. Durable crawl jobs with robots.txt and Crawl-delay. | Ask whether a whole-site crawl is one job with a page cap. |
+
+Map | Yes. Site maps from robots.txt, sitemaps and start-page links. | Ask whether URL discovery is a first-class endpoint. |
+
+Search | Yes. Account-scoped search over pages that account already read. Open-web search runs only when the operator has configured a provider. | Ask whether search covers the open web, saved pages, or both. |
+
+Change tracking | Yes. Every Apex scrape reports new, unchanged or changed, and can return a diff. | Ask whether change status is on every read or a separate monitor product. |
+
+Python SDK | Yes. pip install apex-flow-web-scraper and from rainbo_scrape.hosted_client import Apex. | Ask whether a maintained Python client is published. |
+
+Free credits | Published free plan: 1,500 credits every month, no card, at [/trial.html](/trial.html). | Read the other vendor's current pricing page. This hub does not invent their prices. |
+
+Apex prices on this page are the published plans: $5 once for 10,000 credits, then $49 / $199 / $359 a month for 100,000 / 500,000 / 1,000,000 credits. A plain page is 1 credit. A rendered page is 3. Failed pages return their credits. There is no automatic overage. Firecrawl list prices already published on this site were read on 13 November 2026 and 11 December 2026; re-read firecrawl.dev/pricing before you buy. Apify and Browse AI prices are not listed here.
+
+## What does Apex ship that most scrapers still leave out?
+
+Most scrapers stop at HTML or a proxy. Apex adds a source receipt with hashes, change status on every scrape, Firecrawl-compatible routes, remote MCP with firecrawl aliases, token-budget reads, labelled archive fallback, agent-ready errors, and machine-readable llms.txt, OpenAPI, SKILL.md and mcp.json. Those items are implemented in this repository and on the hosted API.
+
+- A source receipt on every reply. Requested and final URL, HTTP status, fetch time, robots.txt result, rendered flag, and SHA-256 of source and content.
+
+- Change status on every scrape. new, unchanged or changed, plus an optional diff of the changed lines.
+
+- Two protocols, one key. Native Apex JSON, Firecrawl-compatible /v2, and MCP tools that include firecrawl_* aliases.
+
+- Token-budget reads. max_tokens splits a long page into parts that fit a model context window.
+
+- A labelled archive copy when the live site refuses. The Internet Archive capture time is included. Send "fallback":"none" for the error instead. This service does not solve CAPTCHAs or rotate proxies.
+
+- Agent-ready errors. Stable code, retryable, retry_after, hint, and buy_url when credits run out.
+
+- Machine-readable product files. [llms.txt](/llms.txt), [llms-full.txt](/llms-full.txt), [OpenAPI 3.1](/openapi.json), [pricing.md](/pricing.md), [SKILL.md](/SKILL.md) and [mcp.json](/.well-known/mcp.json).
+
+- Open-data packages and Shopify store watch. Housing, rent, pay, jobs, mortgage rates and NPR headlines at 1 credit an answer. Store watch snapshots a public Shopify catalog and reports what changed.
+
+## How do I start in one copy-paste?
+
+Create a free key at webscraper.apexflowlabs.com/trial.html, set APEX_SCRAPER_API_KEY, then call the Python SDK, curl, a Firecrawl SDK with the Apex base URL, or remote MCP. A plain page costs 1 credit. The published free plan is 1,500 credits every month. Copy the snippets below; they match the current docs and OpenAPI file.
+
+### Python SDK
+
+from rainbo_scrape.hosted_client import Apex   # pip install apex-flow-web-scraper
+apex = Apex()                                   # reads APEX_SCRAPER_API_KEY
+page = apex.scrape("https://example.com", outputs=["markdown"], max_tokens=4000)
+print(page["result"]["markdown"][:500])
+
+### curl
+
+curl https://webscraper.apexflowlabs.com/v1/scrape \
+  -H "Authorization: Bearer $APEX_SCRAPER_API_KEY" -H "Content-Type: application/json" \
+  -d '{"url":"https://example.com","render":"never","outputs":["markdown"]}'
+
+### Firecrawl SDK, one URL change
+
+from firecrawl import Firecrawl
+Firecrawl(api_key=key, api_url="https://webscraper.apexflowlabs.com").scrape("https://example.com", formats=["markdown"])
+
+### Remote MCP
+
+claude mcp add --transport http apex https://webscraper.apexflowlabs.com/v1/mcp --header "Authorization: Bearer $APEX_SCRAPER_API_KEY"
+
+More clients: [integration guides](/integrations/). Switch notes: [Firecrawl](/switch-from-firecrawl.html) and [Apify](/switch-from-apify.html).
+
+Related: [Firecrawl, Apify and Browse AI alternatives 2027](/firecrawl-apify-browse-ai-alternatives-2027.html) · [API for AI agents](/web-scraping-api-for-ai-agents.html) · [dated comparisons](/compare.html) · [FAQ](/faq.html).
+
+[Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)
+
+---
+Source: https://webscraper.apexflowlabs.com/firecrawl-apify-browse-ai-alternatives-2027.html
+
+2027 answer-first hub · updated 27 December 2026
+
+# Firecrawl, Apify and Browse AI alternatives 2027
+
+Use this page when you are choosing among Firecrawl, Apify, Browse AI and Apex Flow Web Scraper. Answers stay inside verified product facts. No invented competitor prices or unverified benchmarks.
+
+## What are the best Firecrawl, Apify and Browse AI alternatives in 2027?
+Pick by job. Firecrawl is an LLM-oriented scrape and crawl API. Apify is a marketplace of Actors for specific sites. Browse AI, from its public site, is a no-code robot builder that extracts tables and monitors pages. Apex is the alternative when an agent needs Markdown, a Firecrawl-compatible API, remote MCP, crawl, map, search, change tracking and a Python SDK.
+## When is Apex a better fit than Firecrawl?
+Use Apex when you want Firecrawl-shaped calls with a different bill: failed pages return credits, there is no automatic overage, and a $5 pass buys 10,000 credits with no subscription. Dated Firecrawl list prices on this site were read in November and December 2026. Firecrawl remains ahead on managed anti-bot proxies, SOC 2 Type II, and a larger catalog.
+## When is Apex a better fit than Apify?
+Use Apex to read public pages into Markdown for an agent, with crawl, map, change tracking and MCP on one key. Use Apify when you need a ready-made Actor for a specific site, or a platform for custom code and storage. Apify bills platform usage and each Actor sets its own price, so this page lists no per-page Apify figure.
+## When is Apex a better fit than Browse AI?
+Use Browse AI when a person wants a no-code robot that proposes table columns, runs on a schedule and sends rows to Sheets or Zapier. Use Apex when a developer or agent needs an API, Python SDK, Markdown, crawl, map and MCP. Browse AI public pages describe residential proxies and CAPTCHA handling. Apex does not offer those.
+## Can I switch from Firecrawl without rewriting my agent?
+Yes. Change the Firecrawl SDK api_url or apiUrl to https://webscraper.apexflowlabs.com and replace the Firecrawl key with an Apex key. The remote MCP server also lists firecrawl_scrape and the other firecrawl_* aliases. Unsupported Firecrawl fields return success false and code unsupported_feature. Test twenty of your own URLs before you move production traffic.
+
+## How do the four products differ by job?
+
+Firecrawl is an LLM scrape and crawl API. Apify is an Actor marketplace. Browse AI is a no-code robot builder for tables and monitoring. Apex is for developers and agents that want Markdown, a Firecrawl-compatible base URL, remote MCP, crawl, map, search and change tracking. Match the product to the job, then verify prices on each vendor site.
+
+On a small screen, swipe the table sideways to see every column.
+
+Job | Apex Flow Web Scraper | Firecrawl | Apify | Browse AI |
+
+Primary buyer | Developers and AI agents | Developers building LLM pipelines | Teams that want Actors or custom crawlers | People who want no-code robots |
+
+Default output | Clean Markdown plus a source receipt | Markdown and other scrape formats | Depends on the Actor | Structured tables |
+
+Agent access | REST, Python SDK, remote MCP | REST, SDKs, MCP | API and Actor runs | API, webhooks, and MCP as described on browse.ai |
+
+Firecrawl-compatible base URL | Yes, on this host | Native Firecrawl API | Not a Firecrawl drop-in | Not a Firecrawl drop-in |
+
+Change tracking | On every Apex scrape | Available as Firecrawl change tracking and monitors | Depends on the Actor or schedule | Monitoring is a core Browse AI workflow |
+
+Bot walls | No CAPTCHA solving or proxy rotation. Labelled archive copy when the live read is refused. | Offers managed proxies on its cloud product | Proxy options depend on the Actor and plan | Public pages describe residential proxies and CAPTCHA handling |
+
+Prices on this page | Published Apex plans only | See the dated Firecrawl tables on /compare.html | Not listed. Read apify.com/pricing | Not listed. Read browse.ai/pricing |
+
+Firecrawl, Apify and Browse AI descriptions above are category facts from those products' public pages and from comparison pages already in this repository. They are not a benchmark. Re-read each vendor before you buy.
+
+On a small screen, swipe the table sideways to see every column.
+
+Capability already in this repository | Apex Flow Web Scraper | What to verify on another product |
+
+Firecrawl-compatible API | Yes. Point a Firecrawl SDK at https://webscraper.apexflowlabs.com. /v2 speaks Firecrawl shapes. | Ask whether the other product accepts Firecrawl request shapes or needs a rewrite. |
+
+Remote MCP server | Yes. Streamable HTTP at https://webscraper.apexflowlabs.com/v1/mcp, with Apex tools and firecrawl_* aliases. | Ask whether agents can call a hosted MCP URL with a bearer key. |
+
+Markdown | Yes. Public pages, PDFs and DOCX files return clean Markdown. | Ask whether the default output is Markdown an LLM can cite. |
+
+Crawl | Yes. Durable crawl jobs with robots.txt and Crawl-delay. | Ask whether a whole-site crawl is one job with a page cap. |
+
+Map | Yes. Site maps from robots.txt, sitemaps and start-page links. | Ask whether URL discovery is a first-class endpoint. |
+
+Search | Yes. Account-scoped search over pages that account already read. Open-web search runs only when the operator has configured a provider. | Ask whether search covers the open web, saved pages, or both. |
+
+Change tracking | Yes. Every Apex scrape reports new, unchanged or changed, and can return a diff. | Ask whether change status is on every read or a separate monitor product. |
+
+Python SDK | Yes. pip install apex-flow-web-scraper and from rainbo_scrape.hosted_client import Apex. | Ask whether a maintained Python client is published. |
+
+Free credits | Published free plan: 1,500 credits every month, no card, at [/trial.html](/trial.html). | Read the other vendor's current pricing page. This hub does not invent their prices. |
+
+Apex prices on this page are the published plans: $5 once for 10,000 credits, then $49 / $199 / $359 a month for 100,000 / 500,000 / 1,000,000 credits. A plain page is 1 credit. A rendered page is 3. Failed pages return their credits. There is no automatic overage. Firecrawl list prices already published on this site were read on 13 November 2026 and 11 December 2026; re-read firecrawl.dev/pricing before you buy. Apify and Browse AI prices are not listed here.
+
+## What does Apex ship that most scrapers still leave out?
+
+The switch is useful when you want agent-native output rather than a new dashboard. Apex returns Markdown plus a receipt, reports whether a page changed, accepts Firecrawl-shaped requests, and exposes the same work over remote MCP. It also publishes llms.txt and OpenAPI so another agent can discover the product. It does not claim to beat every rival on bot-protected sites.
+
+- A source receipt on every reply. Requested and final URL, HTTP status, fetch time, robots.txt result, rendered flag, and SHA-256 of source and content.
+
+- Change status on every scrape. new, unchanged or changed, plus an optional diff of the changed lines.
+
+- Two protocols, one key. Native Apex JSON, Firecrawl-compatible /v2, and MCP tools that include firecrawl_* aliases.
+
+- Token-budget reads. max_tokens splits a long page into parts that fit a model context window.
+
+- A labelled archive copy when the live site refuses. The Internet Archive capture time is included. Send "fallback":"none" for the error instead. This service does not solve CAPTCHAs or rotate proxies.
+
+- Agent-ready errors. Stable code, retryable, retry_after, hint, and buy_url when credits run out.
+
+- Machine-readable product files. [llms.txt](/llms.txt), [llms-full.txt](/llms-full.txt), [OpenAPI 3.1](/openapi.json), [pricing.md](/pricing.md), [SKILL.md](/SKILL.md) and [mcp.json](/.well-known/mcp.json).
+
+- Open-data packages and Shopify store watch. Housing, rent, pay, jobs, mortgage rates and NPR headlines at 1 credit an answer. Store watch snapshots a public Shopify catalog and reports what changed.
+
+## How do I start in one copy-paste?
+
+Start with the same four snippets used on the agent hub: Python SDK, curl, Firecrawl SDK with the Apex base URL, and remote MCP. Keep your current Firecrawl client if you already have one. Get a key at /trial.html. Then compare Markdown, crawl coverage and credit use on twenty of your own URLs before you switch production traffic.
+
+### Python SDK
+
+from rainbo_scrape.hosted_client import Apex   # pip install apex-flow-web-scraper
+apex = Apex()                                   # reads APEX_SCRAPER_API_KEY
+page = apex.scrape("https://example.com", outputs=["markdown"], max_tokens=4000)
+print(page["result"]["markdown"][:500])
+
+### curl
+
+curl https://webscraper.apexflowlabs.com/v1/scrape \
+  -H "Authorization: Bearer $APEX_SCRAPER_API_KEY" -H "Content-Type: application/json" \
+  -d '{"url":"https://example.com","render":"never","outputs":["markdown"]}'
+
+### Firecrawl SDK, one URL change
+
+from firecrawl import Firecrawl
+Firecrawl(api_key=key, api_url="https://webscraper.apexflowlabs.com").scrape("https://example.com", formats=["markdown"])
+
+### Remote MCP
+
+claude mcp add --transport http apex https://webscraper.apexflowlabs.com/v1/mcp --header "Authorization: Bearer $APEX_SCRAPER_API_KEY"
+
+More clients: [integration guides](/integrations/). Switch notes: [Firecrawl](/switch-from-firecrawl.html) and [Apify](/switch-from-apify.html).
+
+Related: [Best AI web scrapers for AI agents 2027](/best-ai-web-scrapers-for-ai-agents-2027.html) · [Firecrawl alternative](/firecrawl-alternative.html) · [Apify alternative](/apify-alternative.html) · [switch guides](/switch.html).
+
+[Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)
 
 ---
 Source: https://webscraper.apexflowlabs.com/fit-web-page-in-llm-context.html
@@ -689,7 +940,7 @@ For RAG, add "chunks": 800 to get chunks of about that many tokens. Each result 
 ## What it costs
 Plain page 1 credit, rendered page 3, failed pages refunded, no automatic overage. See [pricing](/pricing.md) and the [docs](/docs.html).
 
-[Try 1,500 free credits every month →](/trial.html)
+[Try 1,500 free credits every month →](/trial.html)[Apex Flow Labs](https://www.apexflowlabs.com/)[Apex Flow Pulse ↗](https://pulse.apexflowlabs.com/)[View Apex Flow Labs report ↗](https://www.apexflowlabs.com/pulse/apex-flow-labs/live)[Spiker Carpet & Tile CareSee how Spiker works↗](https://www.spikercarpetandtilecare.com/)[CardsCompare a sample trade↗](https://cards.apexflowlabs.com/preview.html)Explore 27 businessesCreative tools[AI Video](https://apexflowaivideogenerator.com/)[RAINBO](https://rainbo.apexflowlabs.com/)[Audio](https://audio.apexflowlabs.com/)[3D Studio](https://3d.apexflowlabs.com/)[Digital](https://digital.apexflowlabs.com/)[Web Scraper](https://webscraper.apexflowlabs.com/)Business tools[Store Autopilot](https://autopilot.apexflowlabs.com/)[Scheduler](https://scheduler.apexflowlabs.com/)[Pulse](https://pulse.apexflowlabs.com/)[Revenue](https://revenue.apexflowlabs.com/)[Shield](https://shield.apexflowlabs.com/)[Partner Cloud](https://partner-cloud.apexflowlabs.com/)[Affiliates](https://affiliates.apexflowlabs.com/)Shop & services[Beauty](https://beauty.apexflowlabs.com/)[Health](https://health.apexflowlabs.com/)[Coach](https://nutrition.apexflowlabs.com/)[Cards](https://cards.apexflowlabs.com/)[Pets](https://pets.apexflowlabs.com/)[Gear](https://gear.apexflowlabs.com/)[Spiker Carpet & Tile Care](https://www.spikercarpetandtilecare.com/)Books & learning[Kids](https://kids.apexflowlabs.com/)[Lukas Dean’s](https://lukasdeans.com/)[Publishing House](https://books.apexflowlabs.com/)[Academy](https://academy.apexflowlabs.com/)[Media](https://media.apexflowlabs.com/)[Press](https://press.apexflowlabs.com/)[Business directory](https://www.apexflowlabs.com/ecosystem)[Luke’s Arcade](https://www.apexflowlabs.com/embed/arcade)[Bug Out](https://www.apexflowlabs.com/bug-out)Official social accountsApex Flow AI[YouTube](https://www.youtube.com/@ApexFlowAI)[Facebook](https://www.facebook.com/1450832971449156)[Instagram](https://www.instagram.com/apexflow.aivideo/)Apex Flow 3D Studio[YouTube](https://www.youtube.com/@APEXFLOW3D)[Facebook](https://www.facebook.com/1543912295461667)[Instagram](https://www.instagram.com/apexflow3d/)Apex Flow Shield[YouTube](https://www.youtube.com/@ApexFlowShield)[Facebook](https://www.facebook.com/1426516877217608)[Instagram](https://www.instagram.com/apexflowshield/)Apex Flow Digital[YouTube](https://www.youtube.com/@ApexFlowDigitalOfficial)[Facebook](https://www.facebook.com/1143364688869069)[Instagram](https://www.instagram.com/digitalapex2026/)RAINBO[YouTube](https://www.youtube.com/@ApexFlowRAINBO)[Facebook](https://www.facebook.com/1485801514615347)[Instagram](https://www.instagram.com/apexflowrainboai/)Apex Flow Publishing House[YouTube](https://www.youtube.com/@ApexFlowPublishingHouse)[Facebook](https://www.facebook.com/1204899492712789)Apex Flow Beauty[YouTube](https://www.youtube.com/@ApexFlowBeauty)[Facebook](https://www.facebook.com/1190460610822302)[Instagram](https://www.instagram.com/apexflowbeauty/)[TikTok](https://www.tiktok.com/@apexflowbeauty)[Pinterest](https://www.pinterest.com/beauty3725/)Apex Flow Health[YouTube](https://www.youtube.com/@ApexFlowHealth)[Facebook](https://www.facebook.com/1457544514105776)[Instagram](https://www.instagram.com/apexflowhealth/)[TikTok](https://www.tiktok.com/@apexflowhealth)[Pinterest](https://www.pinterest.com/health0545/)Apex Flow Pets[YouTube](https://www.youtube.com/@ApexFlowPets)[Facebook](https://www.facebook.com/1326729130514501)[Instagram](https://www.instagram.com/apexflowpets/)[TikTok](https://www.tiktok.com/@apexflowpets)[Pinterest](https://www.pinterest.com/pets0332/)Apex Flow Academy[YouTube](https://www.youtube.com/@ApexFlowAcademy)[Facebook](https://www.facebook.com/1266608189871717)Apex Flow Gear[YouTube](https://www.youtube.com/@ApexFlowGear)Apex Flow Kids[YouTube](https://www.youtube.com/@ApexFlowKids)Apex Flow Media[YouTube](https://www.youtube.com/@ApexFlowMediaOfficial)Apex Flow Affiliates[YouTube](https://www.youtube.com/@ApexFlowAffiliates)Apex Flow Press[YouTube](https://www.youtube.com/@ApexFlowPress)Spiker Carpet & Tile Care[YouTube](https://www.youtube.com/@spikercarpetandtilecare7655)[Facebook](https://www.facebook.com/224676901063846)[Instagram](https://www.instagram.com/spikercarpetandtile.care/)[TikTok](https://www.tiktok.com/@spikercarpetandtilecare)Apex Flow Partner Cloud[YouTube](https://www.youtube.com/@ApexFlowPartnerCloud)Apex Flow Revenue[YouTube](https://www.youtube.com/@ApexFlowRevenue)Apex Flow Pulse[YouTube](https://www.youtube.com/@ApexFlowPulse)Apex Flow Scheduler[YouTube](https://www.youtube.com/@ApexFlowScheduler)Apex Flow Web Scraper[YouTube](https://www.youtube.com/@ApexFlowWebScraper)[Facebook](https://www.facebook.com/1479346898593125)[Instagram](https://www.instagram.com/apexflow.webscraper/)Lukas Dean’s[YouTube](https://www.youtube.com/@LukasDeans)Apex Flow Audio[YouTube](https://www.youtube.com/@ApexFlowAudio)[Facebook](https://www.facebook.com/1444122455455205)[Instagram](https://www.instagram.com/apexflowaudio/)Apex Flow Labs[YouTube](https://www.youtube.com/@apexflowlabs)[Facebook](https://www.facebook.com/718185281388990)[Instagram](https://www.instagram.com/apexflowlabz/)[Pinterest](https://www.pinterest.com/apexflowlabz/)Brian Spiker founded Apex Flow Labs. His separately operated business, [Spiker Carpet & Tile Care](https://www.spikercarpetandtilecare.com/), has served Galt and Lodi since 2013. [See Spiker’s Pulse report ↗](https://www.spikercarpetandtilecare.com/pulse)
 
 ---
 Source: https://webscraper.apexflowlabs.com/track-web-page-changes-api.html
@@ -719,7 +970,7 @@ Run it from a scheduler of your choice and alert on changed. Pages you scrape ar
 - It does not solve CAPTCHAs or evade bot walls.
 - Credit cost per scrape applies: 1 plain, 3 rendered; failures are refunded.
 
-[Try 1,500 free credits every month →](/trial.html) [API docs](/docs.html)
+[Try 1,500 free credits every month →](/trial.html) [API docs](/docs.html)[Apex Flow Labs](https://www.apexflowlabs.com/)[Apex Flow Pulse ↗](https://pulse.apexflowlabs.com/)[View Apex Flow Labs report ↗](https://www.apexflowlabs.com/pulse/apex-flow-labs/live)[Spiker Carpet & Tile CareSee how Spiker works↗](https://www.spikercarpetandtilecare.com/)[CardsCompare a sample trade↗](https://cards.apexflowlabs.com/preview.html)Explore 27 businessesCreative tools[AI Video](https://apexflowaivideogenerator.com/)[RAINBO](https://rainbo.apexflowlabs.com/)[Audio](https://audio.apexflowlabs.com/)[3D Studio](https://3d.apexflowlabs.com/)[Digital](https://digital.apexflowlabs.com/)[Web Scraper](https://webscraper.apexflowlabs.com/)Business tools[Store Autopilot](https://autopilot.apexflowlabs.com/)[Scheduler](https://scheduler.apexflowlabs.com/)[Pulse](https://pulse.apexflowlabs.com/)[Revenue](https://revenue.apexflowlabs.com/)[Shield](https://shield.apexflowlabs.com/)[Partner Cloud](https://partner-cloud.apexflowlabs.com/)[Affiliates](https://affiliates.apexflowlabs.com/)Shop & services[Beauty](https://beauty.apexflowlabs.com/)[Health](https://health.apexflowlabs.com/)[Coach](https://nutrition.apexflowlabs.com/)[Cards](https://cards.apexflowlabs.com/)[Pets](https://pets.apexflowlabs.com/)[Gear](https://gear.apexflowlabs.com/)[Spiker Carpet & Tile Care](https://www.spikercarpetandtilecare.com/)Books & learning[Kids](https://kids.apexflowlabs.com/)[Lukas Dean’s](https://lukasdeans.com/)[Publishing House](https://books.apexflowlabs.com/)[Academy](https://academy.apexflowlabs.com/)[Media](https://media.apexflowlabs.com/)[Press](https://press.apexflowlabs.com/)[Business directory](https://www.apexflowlabs.com/ecosystem)[Luke’s Arcade](https://www.apexflowlabs.com/embed/arcade)[Bug Out](https://www.apexflowlabs.com/bug-out)Official social accountsApex Flow AI[YouTube](https://www.youtube.com/@ApexFlowAI)[Facebook](https://www.facebook.com/1450832971449156)[Instagram](https://www.instagram.com/apexflow.aivideo/)Apex Flow 3D Studio[YouTube](https://www.youtube.com/@APEXFLOW3D)[Facebook](https://www.facebook.com/1543912295461667)[Instagram](https://www.instagram.com/apexflow3d/)Apex Flow Shield[YouTube](https://www.youtube.com/@ApexFlowShield)[Facebook](https://www.facebook.com/1426516877217608)[Instagram](https://www.instagram.com/apexflowshield/)Apex Flow Digital[YouTube](https://www.youtube.com/@ApexFlowDigitalOfficial)[Facebook](https://www.facebook.com/1143364688869069)[Instagram](https://www.instagram.com/digitalapex2026/)RAINBO[YouTube](https://www.youtube.com/@ApexFlowRAINBO)[Facebook](https://www.facebook.com/1485801514615347)[Instagram](https://www.instagram.com/apexflowrainboai/)Apex Flow Publishing House[YouTube](https://www.youtube.com/@ApexFlowPublishingHouse)[Facebook](https://www.facebook.com/1204899492712789)Apex Flow Beauty[YouTube](https://www.youtube.com/@ApexFlowBeauty)[Facebook](https://www.facebook.com/1190460610822302)[Instagram](https://www.instagram.com/apexflowbeauty/)[TikTok](https://www.tiktok.com/@apexflowbeauty)[Pinterest](https://www.pinterest.com/beauty3725/)Apex Flow Health[YouTube](https://www.youtube.com/@ApexFlowHealth)[Facebook](https://www.facebook.com/1457544514105776)[Instagram](https://www.instagram.com/apexflowhealth/)[TikTok](https://www.tiktok.com/@apexflowhealth)[Pinterest](https://www.pinterest.com/health0545/)Apex Flow Pets[YouTube](https://www.youtube.com/@ApexFlowPets)[Facebook](https://www.facebook.com/1326729130514501)[Instagram](https://www.instagram.com/apexflowpets/)[TikTok](https://www.tiktok.com/@apexflowpets)[Pinterest](https://www.pinterest.com/pets0332/)Apex Flow Academy[YouTube](https://www.youtube.com/@ApexFlowAcademy)[Facebook](https://www.facebook.com/1266608189871717)Apex Flow Gear[YouTube](https://www.youtube.com/@ApexFlowGear)Apex Flow Kids[YouTube](https://www.youtube.com/@ApexFlowKids)Apex Flow Media[YouTube](https://www.youtube.com/@ApexFlowMediaOfficial)Apex Flow Affiliates[YouTube](https://www.youtube.com/@ApexFlowAffiliates)Apex Flow Press[YouTube](https://www.youtube.com/@ApexFlowPress)Spiker Carpet & Tile Care[YouTube](https://www.youtube.com/@spikercarpetandtilecare7655)[Facebook](https://www.facebook.com/224676901063846)[Instagram](https://www.instagram.com/spikercarpetandtile.care/)[TikTok](https://www.tiktok.com/@spikercarpetandtilecare)Apex Flow Partner Cloud[YouTube](https://www.youtube.com/@ApexFlowPartnerCloud)Apex Flow Revenue[YouTube](https://www.youtube.com/@ApexFlowRevenue)Apex Flow Pulse[YouTube](https://www.youtube.com/@ApexFlowPulse)Apex Flow Scheduler[YouTube](https://www.youtube.com/@ApexFlowScheduler)Apex Flow Web Scraper[YouTube](https://www.youtube.com/@ApexFlowWebScraper)[Facebook](https://www.facebook.com/1479346898593125)[Instagram](https://www.instagram.com/apexflow.webscraper/)Lukas Dean’s[YouTube](https://www.youtube.com/@LukasDeans)Apex Flow Audio[YouTube](https://www.youtube.com/@ApexFlowAudio)[Facebook](https://www.facebook.com/1444122455455205)[Instagram](https://www.instagram.com/apexflowaudio/)Apex Flow Labs[YouTube](https://www.youtube.com/@apexflowlabs)[Facebook](https://www.facebook.com/718185281388990)[Instagram](https://www.instagram.com/apexflowlabz/)[Pinterest](https://www.pinterest.com/apexflowlabz/)Brian Spiker founded Apex Flow Labs. His separately operated business, [Spiker Carpet & Tile Care](https://www.spikercarpetandtilecare.com/), has served Galt and Lodi since 2013. [See Spiker’s Pulse report ↗](https://www.spikercarpetandtilecare.com/pulse)
 
 ---
 Source: https://webscraper.apexflowlabs.com/integrations/
@@ -767,68 +1018,146 @@ Find your next store, studio, or tool from Apex Flow Labs.
 
 Follow Apex Flow Labs[YouTube](https://www.youtube.com/@apexflowlabs)[Facebook](https://www.facebook.com/718185281388990)[Instagram](https://www.instagram.com/apexflowlabz/)[Pinterest](https://www.pinterest.com/apexflowlabz/)
 
+[Apex Flow Labs](https://www.apexflowlabs.com/)[Apex Flow Pulse ↗](https://pulse.apexflowlabs.com/)[View Apex Flow Labs report ↗](https://www.apexflowlabs.com/pulse/apex-flow-labs/live)[Spiker Carpet & Tile CareSee how Spiker works↗](https://www.spikercarpetandtilecare.com/)[CardsCompare a sample trade↗](https://cards.apexflowlabs.com/preview.html)Explore 27 businessesCreative tools[AI Video](https://apexflowaivideogenerator.com/)[RAINBO](https://rainbo.apexflowlabs.com/)[Audio](https://audio.apexflowlabs.com/)[3D Studio](https://3d.apexflowlabs.com/)[Digital](https://digital.apexflowlabs.com/)[Web Scraper](https://webscraper.apexflowlabs.com/)Business tools[Store Autopilot](https://autopilot.apexflowlabs.com/)[Scheduler](https://scheduler.apexflowlabs.com/)[Pulse](https://pulse.apexflowlabs.com/)[Revenue](https://revenue.apexflowlabs.com/)[Shield](https://shield.apexflowlabs.com/)[Partner Cloud](https://partner-cloud.apexflowlabs.com/)[Affiliates](https://affiliates.apexflowlabs.com/)Shop & services[Beauty](https://beauty.apexflowlabs.com/)[Health](https://health.apexflowlabs.com/)[Coach](https://nutrition.apexflowlabs.com/)[Cards](https://cards.apexflowlabs.com/)[Pets](https://pets.apexflowlabs.com/)[Gear](https://gear.apexflowlabs.com/)[Spiker Carpet & Tile Care](https://www.spikercarpetandtilecare.com/)Books & learning[Kids](https://kids.apexflowlabs.com/)[Lukas Dean’s](https://lukasdeans.com/)[Publishing House](https://books.apexflowlabs.com/)[Academy](https://academy.apexflowlabs.com/)[Media](https://media.apexflowlabs.com/)[Press](https://press.apexflowlabs.com/)[Business directory](https://www.apexflowlabs.com/ecosystem)[Luke’s Arcade](https://www.apexflowlabs.com/embed/arcade)[Bug Out](https://www.apexflowlabs.com/bug-out)Official social accountsApex Flow AI[YouTube](https://www.youtube.com/@ApexFlowAI)[Facebook](https://www.facebook.com/1450832971449156)[Instagram](https://www.instagram.com/apexflow.aivideo/)Apex Flow 3D Studio[YouTube](https://www.youtube.com/@APEXFLOW3D)[Facebook](https://www.facebook.com/1543912295461667)[Instagram](https://www.instagram.com/apexflow3d/)Apex Flow Shield[YouTube](https://www.youtube.com/@ApexFlowShield)[Facebook](https://www.facebook.com/1426516877217608)[Instagram](https://www.instagram.com/apexflowshield/)Apex Flow Digital[YouTube](https://www.youtube.com/@ApexFlowDigitalOfficial)[Facebook](https://www.facebook.com/1143364688869069)[Instagram](https://www.instagram.com/digitalapex2026/)RAINBO[YouTube](https://www.youtube.com/@ApexFlowRAINBO)[Facebook](https://www.facebook.com/1485801514615347)[Instagram](https://www.instagram.com/apexflowrainboai/)Apex Flow Publishing House[YouTube](https://www.youtube.com/@ApexFlowPublishingHouse)[Facebook](https://www.facebook.com/1204899492712789)Apex Flow Beauty[YouTube](https://www.youtube.com/@ApexFlowBeauty)[Facebook](https://www.facebook.com/1190460610822302)[Instagram](https://www.instagram.com/apexflowbeauty/)[TikTok](https://www.tiktok.com/@apexflowbeauty)[Pinterest](https://www.pinterest.com/beauty3725/)Apex Flow Health[YouTube](https://www.youtube.com/@ApexFlowHealth)[Facebook](https://www.facebook.com/1457544514105776)[Instagram](https://www.instagram.com/apexflowhealth/)[TikTok](https://www.tiktok.com/@apexflowhealth)[Pinterest](https://www.pinterest.com/health0545/)Apex Flow Pets[YouTube](https://www.youtube.com/@ApexFlowPets)[Facebook](https://www.facebook.com/1326729130514501)[Instagram](https://www.instagram.com/apexflowpets/)[TikTok](https://www.tiktok.com/@apexflowpets)[Pinterest](https://www.pinterest.com/pets0332/)Apex Flow Academy[YouTube](https://www.youtube.com/@ApexFlowAcademy)[Facebook](https://www.facebook.com/1266608189871717)Apex Flow Gear[YouTube](https://www.youtube.com/@ApexFlowGear)Apex Flow Kids[YouTube](https://www.youtube.com/@ApexFlowKids)Apex Flow Media[YouTube](https://www.youtube.com/@ApexFlowMediaOfficial)Apex Flow Affiliates[YouTube](https://www.youtube.com/@ApexFlowAffiliates)Apex Flow Press[YouTube](https://www.youtube.com/@ApexFlowPress)Spiker Carpet & Tile Care[YouTube](https://www.youtube.com/@spikercarpetandtilecare7655)[Facebook](https://www.facebook.com/224676901063846)[Instagram](https://www.instagram.com/spikercarpetandtile.care/)[TikTok](https://www.tiktok.com/@spikercarpetandtilecare)Apex Flow Partner Cloud[YouTube](https://www.youtube.com/@ApexFlowPartnerCloud)Apex Flow Revenue[YouTube](https://www.youtube.com/@ApexFlowRevenue)Apex Flow Pulse[YouTube](https://www.youtube.com/@ApexFlowPulse)Apex Flow Scheduler[YouTube](https://www.youtube.com/@ApexFlowScheduler)Apex Flow Web Scraper[YouTube](https://www.youtube.com/@ApexFlowWebScraper)[Facebook](https://www.facebook.com/1479346898593125)[Instagram](https://www.instagram.com/apexflow.webscraper/)Lukas Dean’s[YouTube](https://www.youtube.com/@LukasDeans)Apex Flow Audio[YouTube](https://www.youtube.com/@ApexFlowAudio)[Facebook](https://www.facebook.com/1444122455455205)[Instagram](https://www.instagram.com/apexflowaudio/)Apex Flow Labs[YouTube](https://www.youtube.com/@apexflowlabs)[Facebook](https://www.facebook.com/718185281388990)[Instagram](https://www.instagram.com/apexflowlabz/)[Pinterest](https://www.pinterest.com/apexflowlabz/)Brian Spiker founded Apex Flow Labs. His separately operated business, [Spiker Carpet & Tile Care](https://www.spikercarpetandtilecare.com/), has served Galt and Lodi since 2013. [See Spiker’s Pulse report ↗](https://www.spikercarpetandtilecare.com/pulse)
+
 ---
 Source: https://webscraper.apexflowlabs.com/changelog.html
 
 Changelog
+
 # Changelog
 
-RSS: [/changelog.xml](/changelog.xml). Entries describe source that is merged or open. They are not a claim that production has been redeployed.
+RSS: [/changelog.xml](/changelog.xml). Entries describe source that is merged. A release step goes live only after it is deployed and checked on the live API; do not read an entry as a deploy log.
+
+## 12 December 2026: release steps 1 to 4
+
+Four steps, each its own release, in this order.
+
+## Step 1: render_required
+
+- On the keyless tier, a page whose content only appears after JavaScript runs returns a clear render_required reply at 0 credits instead of a thin 200, so you can retry with rendering (3 credits).
+- Additive: no existing reply changes shape.
+
+## Step 2: strict robots and platform notices
+
+- Robots.txt handling follows RFC 9309 by default. The earlier operator override is off; the refusal code is renamed from robots_denied to blocked_by_robots.
+- Platform notices: for sites that block automated reads, the reply says so and points to an official API or a labelled archive copy where one exists. We still do not evade blocks.
+
+## Step 3: actions, webhooks, typed extraction, pagination, OCR
+
+- Browser actions on scrape.
+- Signed webhooks for crawl and batch events, with redelivery.
+- Typed extraction against a JSON schema.
+- Pagination and scroll_until_stable for infinite pages.
+- PDF text extraction with OCR for scanned pages. Browser-bound pieces are verified on the live box after deploy, not before.
+
+## Step 4: 19 open-data packages
+
+- 19 new packages at 1 credit each, each reply with source URLs, licence and fetch time: SEC EDGAR (company lookup, filings, annual facts, insider forms), USGS earthquakes, National Weather Service alerts and forecasts, openFDA (recalls, drug labels, adverse events), World Bank indicators, Crossref papers, Wikidata entities, ECB exchange rates, US Treasury (rates, debt, exchange), USAspending agency totals and BLS economic series.
+- GET /v1/packages lists them next to the seven existing packages.
+
+Not part of these four steps: platform connectors and bring-your-own platform keys (step 5), a cost estimate endpoint, per-key spend caps and a monthly free allowance.
 
 ## 4 December 2026
 
 - Source-available Business Source License 1.1 replaces MIT.
-
-- Firecrawl-compatible /v1 and /v2 for scrape, crawl, map, batch and search, in the open pull requests. Unsupported fields return an error.
-
+- Firecrawl-compatible /v1 and /v2 for scrape, crawl, map, batch and search. Unsupported fields return an error.
 - Web search, cheaper schema extraction (proposed, not a published price change), browser actions, crawl webhooks and monitors.
-
 - Machine-readable site files: robots.txt names AI crawlers, sitemap lastmod dates, llms-full.txt, /.well-known/mcp.json, /SKILL.md, and Markdown mirrors.
 
 ## 22 November 2026
+
 Product version 0.13.0 listed in the MCP registry.
 
 ## 6 November 2026
+
 Hosted launch of the public API.
 
 [Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)
+[Apex Flow Labs](https://www.apexflowlabs.com/)[Apex Flow Pulse ↗](https://pulse.apexflowlabs.com/)[View Apex Flow Labs report ↗](https://www.apexflowlabs.com/pulse/apex-flow-labs/live)[Spiker Carpet & Tile CareSee how Spiker works↗](https://www.spikercarpetandtilecare.com/)[CardsCompare a sample trade↗](https://cards.apexflowlabs.com/preview.html)Explore 27 businessesCreative tools[AI Video](https://apexflowaivideogenerator.com/)[RAINBO](https://rainbo.apexflowlabs.com/)[Audio](https://audio.apexflowlabs.com/)[3D Studio](https://3d.apexflowlabs.com/)[Digital](https://digital.apexflowlabs.com/)[Web Scraper](https://webscraper.apexflowlabs.com/)Business tools[Store Autopilot](https://autopilot.apexflowlabs.com/)[Scheduler](https://scheduler.apexflowlabs.com/)[Pulse](https://pulse.apexflowlabs.com/)[Revenue](https://revenue.apexflowlabs.com/)[Shield](https://shield.apexflowlabs.com/)[Partner Cloud](https://partner-cloud.apexflowlabs.com/)[Affiliates](https://affiliates.apexflowlabs.com/)Shop & services[Beauty](https://beauty.apexflowlabs.com/)[Health](https://health.apexflowlabs.com/)[Coach](https://nutrition.apexflowlabs.com/)[Cards](https://cards.apexflowlabs.com/)[Pets](https://pets.apexflowlabs.com/)[Gear](https://gear.apexflowlabs.com/)[Spiker Carpet & Tile Care](https://www.spikercarpetandtilecare.com/)Books & learning[Kids](https://kids.apexflowlabs.com/)[Lukas Dean’s](https://lukasdeans.com/)[Publishing House](https://books.apexflowlabs.com/)[Academy](https://academy.apexflowlabs.com/)[Media](https://media.apexflowlabs.com/)[Press](https://press.apexflowlabs.com/)[Business directory](https://www.apexflowlabs.com/ecosystem)[Luke’s Arcade](https://www.apexflowlabs.com/embed/arcade)[Bug Out](https://www.apexflowlabs.com/bug-out)Official social accountsApex Flow AI[YouTube](https://www.youtube.com/@ApexFlowAI)[Facebook](https://www.facebook.com/1450832971449156)[Instagram](https://www.instagram.com/apexflow.aivideo/)Apex Flow 3D Studio[YouTube](https://www.youtube.com/@APEXFLOW3D)[Facebook](https://www.facebook.com/1543912295461667)[Instagram](https://www.instagram.com/apexflow3d/)Apex Flow Shield[YouTube](https://www.youtube.com/@ApexFlowShield)[Facebook](https://www.facebook.com/1426516877217608)[Instagram](https://www.instagram.com/apexflowshield/)Apex Flow Digital[YouTube](https://www.youtube.com/@ApexFlowDigitalOfficial)[Facebook](https://www.facebook.com/1143364688869069)[Instagram](https://www.instagram.com/digitalapex2026/)RAINBO[YouTube](https://www.youtube.com/@ApexFlowRAINBO)[Facebook](https://www.facebook.com/1485801514615347)[Instagram](https://www.instagram.com/apexflowrainboai/)Apex Flow Publishing House[YouTube](https://www.youtube.com/@ApexFlowPublishingHouse)[Facebook](https://www.facebook.com/1204899492712789)Apex Flow Beauty[YouTube](https://www.youtube.com/@ApexFlowBeauty)[Facebook](https://www.facebook.com/1190460610822302)[Instagram](https://www.instagram.com/apexflowbeauty/)[TikTok](https://www.tiktok.com/@apexflowbeauty)[Pinterest](https://www.pinterest.com/beauty3725/)Apex Flow Health[YouTube](https://www.youtube.com/@ApexFlowHealth)[Facebook](https://www.facebook.com/1457544514105776)[Instagram](https://www.instagram.com/apexflowhealth/)[TikTok](https://www.tiktok.com/@apexflowhealth)[Pinterest](https://www.pinterest.com/health0545/)Apex Flow Pets[YouTube](https://www.youtube.com/@ApexFlowPets)[Facebook](https://www.facebook.com/1326729130514501)[Instagram](https://www.instagram.com/apexflowpets/)[TikTok](https://www.tiktok.com/@apexflowpets)[Pinterest](https://www.pinterest.com/pets0332/)Apex Flow Academy[YouTube](https://www.youtube.com/@ApexFlowAcademy)[Facebook](https://www.facebook.com/1266608189871717)Apex Flow Gear[YouTube](https://www.youtube.com/@ApexFlowGear)Apex Flow Kids[YouTube](https://www.youtube.com/@ApexFlowKids)Apex Flow Media[YouTube](https://www.youtube.com/@ApexFlowMediaOfficial)Apex Flow Affiliates[YouTube](https://www.youtube.com/@ApexFlowAffiliates)Apex Flow Press[YouTube](https://www.youtube.com/@ApexFlowPress)Spiker Carpet & Tile Care[YouTube](https://www.youtube.com/@spikercarpetandtilecare7655)[Facebook](https://www.facebook.com/224676901063846)[Instagram](https://www.instagram.com/spikercarpetandtile.care/)[TikTok](https://www.tiktok.com/@spikercarpetandtilecare)Apex Flow Partner Cloud[YouTube](https://www.youtube.com/@ApexFlowPartnerCloud)Apex Flow Revenue[YouTube](https://www.youtube.com/@ApexFlowRevenue)Apex Flow Pulse[YouTube](https://www.youtube.com/@ApexFlowPulse)Apex Flow Scheduler[YouTube](https://www.youtube.com/@ApexFlowScheduler)Apex Flow Web Scraper[YouTube](https://www.youtube.com/@ApexFlowWebScraper)[Facebook](https://www.facebook.com/1479346898593125)[Instagram](https://www.instagram.com/apexflow.webscraper/)Lukas Dean’s[YouTube](https://www.youtube.com/@LukasDeans)Apex Flow Audio[YouTube](https://www.youtube.com/@ApexFlowAudio)[Facebook](https://www.facebook.com/1444122455455205)[Instagram](https://www.instagram.com/apexflowaudio/)Apex Flow Labs[YouTube](https://www.youtube.com/@apexflowlabs)[Facebook](https://www.facebook.com/718185281388990)[Instagram](https://www.instagram.com/apexflowlabz/)[Pinterest](https://www.pinterest.com/apexflowlabz/)Brian Spiker founded Apex Flow Labs. His separately operated business, [Spiker Carpet & Tile Care](https://www.spikercarpetandtilecare.com/), has served Galt and Lodi since 2013. [See Spiker’s Pulse report ↗](https://www.spikercarpetandtilecare.com/pulse)
 
 ---
 Source: https://webscraper.apexflowlabs.com/status.html
 
 Status
-# Service status
 
-No external uptime monitor is connected in this repository. The page reads [status.json](/status.json), which the owner updates from a monitor of their choice.
+# Is the API up right now?
 
-Until that monitor is attached, this page does not claim an uptime percentage.
+The box below is a live reading: your browser asks /api/status and shows exactly what came back. Nothing on this page is cached or typed by hand.
 
-Loading status.json…
+API health, read from your browser just now
+
+Checking…
+
+Answer from /api/status | waiting |
+
+Round trip from your browser | waiting |
+
+Version | waiting |
+
+Checked at | waiting |
+
+Check again
+
+Uptime history
+
+Loading…
+
+This page reads [/api/status](/api/status) and [/status.json](/status.json) with JavaScript. Open either link to see the raw answer.
+
+## What the reading covers
+
+- /api/status answers {"ok": true, "checkout": ..., "version": ...} after the service runs one query against its account database. It proves the service process and its database are answering.
+- It does not test a scrape, a search or a rendered page. A passing reading is not proof that every route works.
+- A reading from one browser at one moment is not a monitor. If the box says unreachable, that can be your network.
+
+## Uptime history
+
+There is no external uptime monitor attached to this service, so we publish no uptime percentage, no incident history and no service-level agreement. The history box reads [status.json](/status.json). When an external monitor is attached and its numbers are written there, they appear in that box with the monitor named. Until then it says unmonitored.
+
+Security and procurement facts are on [Security](/security.html) and [Enterprise](/enterprise.html).
 
 [Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)
+[Apex Flow Labs](https://www.apexflowlabs.com/)[Apex Flow Pulse ↗](https://pulse.apexflowlabs.com/)[View Apex Flow Labs report ↗](https://www.apexflowlabs.com/pulse/apex-flow-labs/live)[Spiker Carpet & Tile CareSee how Spiker works↗](https://www.spikercarpetandtilecare.com/)[CardsCompare a sample trade↗](https://cards.apexflowlabs.com/preview.html)Explore 27 businessesCreative tools[AI Video](https://apexflowaivideogenerator.com/)[RAINBO](https://rainbo.apexflowlabs.com/)[Audio](https://audio.apexflowlabs.com/)[3D Studio](https://3d.apexflowlabs.com/)[Digital](https://digital.apexflowlabs.com/)[Web Scraper](https://webscraper.apexflowlabs.com/)Business tools[Store Autopilot](https://autopilot.apexflowlabs.com/)[Scheduler](https://scheduler.apexflowlabs.com/)[Pulse](https://pulse.apexflowlabs.com/)[Revenue](https://revenue.apexflowlabs.com/)[Shield](https://shield.apexflowlabs.com/)[Partner Cloud](https://partner-cloud.apexflowlabs.com/)[Affiliates](https://affiliates.apexflowlabs.com/)Shop & services[Beauty](https://beauty.apexflowlabs.com/)[Health](https://health.apexflowlabs.com/)[Coach](https://nutrition.apexflowlabs.com/)[Cards](https://cards.apexflowlabs.com/)[Pets](https://pets.apexflowlabs.com/)[Gear](https://gear.apexflowlabs.com/)[Spiker Carpet & Tile Care](https://www.spikercarpetandtilecare.com/)Books & learning[Kids](https://kids.apexflowlabs.com/)[Lukas Dean’s](https://lukasdeans.com/)[Publishing House](https://books.apexflowlabs.com/)[Academy](https://academy.apexflowlabs.com/)[Media](https://media.apexflowlabs.com/)[Press](https://press.apexflowlabs.com/)[Business directory](https://www.apexflowlabs.com/ecosystem)[Luke’s Arcade](https://www.apexflowlabs.com/embed/arcade)[Bug Out](https://www.apexflowlabs.com/bug-out)Official social accountsApex Flow AI[YouTube](https://www.youtube.com/@ApexFlowAI)[Facebook](https://www.facebook.com/1450832971449156)[Instagram](https://www.instagram.com/apexflow.aivideo/)Apex Flow 3D Studio[YouTube](https://www.youtube.com/@APEXFLOW3D)[Facebook](https://www.facebook.com/1543912295461667)[Instagram](https://www.instagram.com/apexflow3d/)Apex Flow Shield[YouTube](https://www.youtube.com/@ApexFlowShield)[Facebook](https://www.facebook.com/1426516877217608)[Instagram](https://www.instagram.com/apexflowshield/)Apex Flow Digital[YouTube](https://www.youtube.com/@ApexFlowDigitalOfficial)[Facebook](https://www.facebook.com/1143364688869069)[Instagram](https://www.instagram.com/digitalapex2026/)RAINBO[YouTube](https://www.youtube.com/@ApexFlowRAINBO)[Facebook](https://www.facebook.com/1485801514615347)[Instagram](https://www.instagram.com/apexflowrainboai/)Apex Flow Publishing House[YouTube](https://www.youtube.com/@ApexFlowPublishingHouse)[Facebook](https://www.facebook.com/1204899492712789)Apex Flow Beauty[YouTube](https://www.youtube.com/@ApexFlowBeauty)[Facebook](https://www.facebook.com/1190460610822302)[Instagram](https://www.instagram.com/apexflowbeauty/)[TikTok](https://www.tiktok.com/@apexflowbeauty)[Pinterest](https://www.pinterest.com/beauty3725/)Apex Flow Health[YouTube](https://www.youtube.com/@ApexFlowHealth)[Facebook](https://www.facebook.com/1457544514105776)[Instagram](https://www.instagram.com/apexflowhealth/)[TikTok](https://www.tiktok.com/@apexflowhealth)[Pinterest](https://www.pinterest.com/health0545/)Apex Flow Pets[YouTube](https://www.youtube.com/@ApexFlowPets)[Facebook](https://www.facebook.com/1326729130514501)[Instagram](https://www.instagram.com/apexflowpets/)[TikTok](https://www.tiktok.com/@apexflowpets)[Pinterest](https://www.pinterest.com/pets0332/)Apex Flow Academy[YouTube](https://www.youtube.com/@ApexFlowAcademy)[Facebook](https://www.facebook.com/1266608189871717)Apex Flow Gear[YouTube](https://www.youtube.com/@ApexFlowGear)Apex Flow Kids[YouTube](https://www.youtube.com/@ApexFlowKids)Apex Flow Media[YouTube](https://www.youtube.com/@ApexFlowMediaOfficial)Apex Flow Affiliates[YouTube](https://www.youtube.com/@ApexFlowAffiliates)Apex Flow Press[YouTube](https://www.youtube.com/@ApexFlowPress)Spiker Carpet & Tile Care[YouTube](https://www.youtube.com/@spikercarpetandtilecare7655)[Facebook](https://www.facebook.com/224676901063846)[Instagram](https://www.instagram.com/spikercarpetandtile.care/)[TikTok](https://www.tiktok.com/@spikercarpetandtilecare)Apex Flow Partner Cloud[YouTube](https://www.youtube.com/@ApexFlowPartnerCloud)Apex Flow Revenue[YouTube](https://www.youtube.com/@ApexFlowRevenue)Apex Flow Pulse[YouTube](https://www.youtube.com/@ApexFlowPulse)Apex Flow Scheduler[YouTube](https://www.youtube.com/@ApexFlowScheduler)Apex Flow Web Scraper[YouTube](https://www.youtube.com/@ApexFlowWebScraper)[Facebook](https://www.facebook.com/1479346898593125)[Instagram](https://www.instagram.com/apexflow.webscraper/)Lukas Dean’s[YouTube](https://www.youtube.com/@LukasDeans)Apex Flow Audio[YouTube](https://www.youtube.com/@ApexFlowAudio)[Facebook](https://www.facebook.com/1444122455455205)[Instagram](https://www.instagram.com/apexflowaudio/)Apex Flow Labs[YouTube](https://www.youtube.com/@apexflowlabs)[Facebook](https://www.facebook.com/718185281388990)[Instagram](https://www.instagram.com/apexflowlabz/)[Pinterest](https://www.pinterest.com/apexflowlabz/)Brian Spiker founded Apex Flow Labs. His separately operated business, [Spiker Carpet & Tile Care](https://www.spikercarpetandtilecare.com/), has served Galt and Lodi since 2013. [See Spiker’s Pulse report ↗](https://www.spikercarpetandtilecare.com/pulse)
 
 ---
 Source: https://webscraper.apexflowlabs.com/security.html
 
-Trust · 4 December 2026
+Trust · 12 December 2026
+
 # Security
 
-This page describes the hosted service. It is not a SOC 2 report. Apex Flow Labs has not completed a SOC 2 audit.
+This page describes the hosted service. It is not a SOC 2 report. Apex Flow Labs has not completed a SOC 2 audit and holds no security certification.
 
-## Keys and accounts
-API keys are stored as hashes. The service can show a key again only after a checkout or browser credential check. The direct free trial stores no email.
+## What we can state
 
-## Page content
-The service fetches the public URL you submit and keeps the text needed to return the result and to report what changed since your last read. Page text is data, not instructions to the model. We do not solve CAPTCHAs, rotate proxies, or disguise the crawler.
+Topic | Fact |
+API keys | Stored as hashes. The service can show a key again only after a checkout or browser credential check. |
+Card data | Card numbers stay with Stripe; the scraper service does not receive or store a full card number. |
+Free trial | The direct free trial stores no email. |
+Dashboard | Keeps your API key in the open tab's memory and does not save it to browser storage. |
+Page content | We fetch the public URL you submit and keep the text needed to return the result and to report what changed since your last read. Page text is data, not instructions to the model. |
+Crawler behaviour | Crawls and maps obey robots.txt and crawl-delay. A page you name in a single scrape is read on your request and the receipt says what robots.txt said. We do not solve CAPTCHAs, rotate proxies or disguise requests. |
+Receipts | Every reply carries a receipt: content hash, final URL, HTTP status, robots.txt result and fetch time. |
+Retention | Usage rows record the time, account, kind and credit count. Change tracking keeps the previous copy for that account and URL. Send fallback: none when you do not want an archive copy. |
+Self-hosting | The source is published under the Business Source License 1.1, with a change date of 2030-12-04 to Apache-2.0. Running it for yourself is allowed; offering it as a competing hosted scraping service is not. |
 
-## Retention
-Usage rows record the time, account, kind and credit count. Change tracking keeps the previous copy for that account and URL. Send fallback none when you do not want an archive copy. There is no separate zero-data-retention flag yet.
+## What we do not have
+
+- No SOC 2 report and no other certification.
+- No zero-data-retention flag.
+- No service-level agreement and no uptime history: see [Status](/status.html).
+- No SSO or SAML.
+- No data processing agreement template published yet.
 
 ## Sub-processors
-- Stripe, for paid checkout. Card numbers stay with Stripe.
+
+- Vercel delivers the website and API gateway; DigitalOcean hosts the extraction service and its account database.
+- Stripe, for paid checkout and invoices.
 - DeepSeek and OpenRouter, only when a paid request asks for model extraction.
 - Brave Search, only when the operator has set a web-search key and a request uses web search.
 
-The privacy policy is at [/privacy.html](/privacy.html).
+The privacy policy is at [/privacy.html](/privacy.html). To report a vulnerability, see [/.well-known/security.txt](/.well-known/security.txt). For a security questionnaire, write to apexflowlabs@gmail.com; answers will say no wherever the answer is no. More on [Enterprise](/enterprise.html).
 
 [Get 1,500 free credits every month →](/trial.html) [Read the API docs](/docs.html)
+[Apex Flow Labs](https://www.apexflowlabs.com/)[Apex Flow Pulse ↗](https://pulse.apexflowlabs.com/)[View Apex Flow Labs report ↗](https://www.apexflowlabs.com/pulse/apex-flow-labs/live)[Spiker Carpet & Tile CareSee how Spiker works↗](https://www.spikercarpetandtilecare.com/)[CardsCompare a sample trade↗](https://cards.apexflowlabs.com/preview.html)Explore 27 businessesCreative tools[AI Video](https://apexflowaivideogenerator.com/)[RAINBO](https://rainbo.apexflowlabs.com/)[Audio](https://audio.apexflowlabs.com/)[3D Studio](https://3d.apexflowlabs.com/)[Digital](https://digital.apexflowlabs.com/)[Web Scraper](https://webscraper.apexflowlabs.com/)Business tools[Store Autopilot](https://autopilot.apexflowlabs.com/)[Scheduler](https://scheduler.apexflowlabs.com/)[Pulse](https://pulse.apexflowlabs.com/)[Revenue](https://revenue.apexflowlabs.com/)[Shield](https://shield.apexflowlabs.com/)[Partner Cloud](https://partner-cloud.apexflowlabs.com/)[Affiliates](https://affiliates.apexflowlabs.com/)Shop & services[Beauty](https://beauty.apexflowlabs.com/)[Health](https://health.apexflowlabs.com/)[Coach](https://nutrition.apexflowlabs.com/)[Cards](https://cards.apexflowlabs.com/)[Pets](https://pets.apexflowlabs.com/)[Gear](https://gear.apexflowlabs.com/)[Spiker Carpet & Tile Care](https://www.spikercarpetandtilecare.com/)Books & learning[Kids](https://kids.apexflowlabs.com/)[Lukas Dean’s](https://lukasdeans.com/)[Publishing House](https://books.apexflowlabs.com/)[Academy](https://academy.apexflowlabs.com/)[Media](https://media.apexflowlabs.com/)[Press](https://press.apexflowlabs.com/)[Business directory](https://www.apexflowlabs.com/ecosystem)[Luke’s Arcade](https://www.apexflowlabs.com/embed/arcade)[Bug Out](https://www.apexflowlabs.com/bug-out)Official social accountsApex Flow AI[YouTube](https://www.youtube.com/@ApexFlowAI)[Facebook](https://www.facebook.com/1450832971449156)[Instagram](https://www.instagram.com/apexflow.aivideo/)Apex Flow 3D Studio[YouTube](https://www.youtube.com/@APEXFLOW3D)[Facebook](https://www.facebook.com/1543912295461667)[Instagram](https://www.instagram.com/apexflow3d/)Apex Flow Shield[YouTube](https://www.youtube.com/@ApexFlowShield)[Facebook](https://www.facebook.com/1426516877217608)[Instagram](https://www.instagram.com/apexflowshield/)Apex Flow Digital[YouTube](https://www.youtube.com/@ApexFlowDigitalOfficial)[Facebook](https://www.facebook.com/1143364688869069)[Instagram](https://www.instagram.com/digitalapex2026/)RAINBO[YouTube](https://www.youtube.com/@ApexFlowRAINBO)[Facebook](https://www.facebook.com/1485801514615347)[Instagram](https://www.instagram.com/apexflowrainboai/)Apex Flow Publishing House[YouTube](https://www.youtube.com/@ApexFlowPublishingHouse)[Facebook](https://www.facebook.com/1204899492712789)Apex Flow Beauty[YouTube](https://www.youtube.com/@ApexFlowBeauty)[Facebook](https://www.facebook.com/1190460610822302)[Instagram](https://www.instagram.com/apexflowbeauty/)[TikTok](https://www.tiktok.com/@apexflowbeauty)[Pinterest](https://www.pinterest.com/beauty3725/)Apex Flow Health[YouTube](https://www.youtube.com/@ApexFlowHealth)[Facebook](https://www.facebook.com/1457544514105776)[Instagram](https://www.instagram.com/apexflowhealth/)[TikTok](https://www.tiktok.com/@apexflowhealth)[Pinterest](https://www.pinterest.com/health0545/)Apex Flow Pets[YouTube](https://www.youtube.com/@ApexFlowPets)[Facebook](https://www.facebook.com/1326729130514501)[Instagram](https://www.instagram.com/apexflowpets/)[TikTok](https://www.tiktok.com/@apexflowpets)[Pinterest](https://www.pinterest.com/pets0332/)Apex Flow Academy[YouTube](https://www.youtube.com/@ApexFlowAcademy)[Facebook](https://www.facebook.com/1266608189871717)Apex Flow Gear[YouTube](https://www.youtube.com/@ApexFlowGear)Apex Flow Kids[YouTube](https://www.youtube.com/@ApexFlowKids)Apex Flow Media[YouTube](https://www.youtube.com/@ApexFlowMediaOfficial)Apex Flow Affiliates[YouTube](https://www.youtube.com/@ApexFlowAffiliates)Apex Flow Press[YouTube](https://www.youtube.com/@ApexFlowPress)Spiker Carpet & Tile Care[YouTube](https://www.youtube.com/@spikercarpetandtilecare7655)[Facebook](https://www.facebook.com/224676901063846)[Instagram](https://www.instagram.com/spikercarpetandtile.care/)[TikTok](https://www.tiktok.com/@spikercarpetandtilecare)Apex Flow Partner Cloud[YouTube](https://www.youtube.com/@ApexFlowPartnerCloud)Apex Flow Revenue[YouTube](https://www.youtube.com/@ApexFlowRevenue)Apex Flow Pulse[YouTube](https://www.youtube.com/@ApexFlowPulse)Apex Flow Scheduler[YouTube](https://www.youtube.com/@ApexFlowScheduler)Apex Flow Web Scraper[YouTube](https://www.youtube.com/@ApexFlowWebScraper)[Facebook](https://www.facebook.com/1479346898593125)[Instagram](https://www.instagram.com/apexflow.webscraper/)Lukas Dean’s[YouTube](https://www.youtube.com/@LukasDeans)Apex Flow Audio[YouTube](https://www.youtube.com/@ApexFlowAudio)[Facebook](https://www.facebook.com/1444122455455205)[Instagram](https://www.instagram.com/apexflowaudio/)Apex Flow Labs[YouTube](https://www.youtube.com/@apexflowlabs)[Facebook](https://www.facebook.com/718185281388990)[Instagram](https://www.instagram.com/apexflowlabz/)[Pinterest](https://www.pinterest.com/apexflowlabz/)Brian Spiker founded Apex Flow Labs. His separately operated business, [Spiker Carpet & Tile Care](https://www.spikercarpetandtilecare.com/), has served Galt and Lodi since 2013. [See Spiker’s Pulse report ↗](https://www.spikercarpetandtilecare.com/pulse)
