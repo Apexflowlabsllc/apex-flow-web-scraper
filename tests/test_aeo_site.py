@@ -22,7 +22,9 @@ def test_sitemap_dates_every_url_including_the_new_pages():
     mods = re.findall(r"<lastmod>(\d{4}-\d{2}-\d{2})</lastmod>", text)
     assert len(locs) >= 51 and len(locs) == len(mods)
     for slug in ("/faq.html", "/apex-vs-firecrawl.html", "/migrate-from-firecrawl.html",
-                 "/web-scraping-api-for-ai-agents.html", "/llms-full.txt"):
+                 "/web-scraping-api-for-ai-agents.html", "/llms-full.txt",
+                 "/best-ai-web-scrapers-for-ai-agents-2027.html",
+                 "/firecrawl-apify-browse-ai-alternatives-2027.html"):
         assert "https://webscraper.apexflowlabs.com" + slug in locs
     assert "SHIP-GATE" not in (SITE / "apex-vs-firecrawl.html").read_text(encoding="utf-8")
     assert "SHIP-GATE" not in (SITE / "migrate-from-firecrawl.html").read_text(encoding="utf-8")
@@ -40,7 +42,8 @@ def test_markdown_mirror_and_mcp_card_and_skill_copy():
     vercel = (SITE / "vercel.json").read_text(encoding="utf-8")
     assert '"/SKILL.md"' in vercel and "text/markdown" in vercel and '"/faq"' in vercel
     assert '"/v2/:path*"' in vercel and "159.223.109.53" in vercel
-    for path in ("/apex-vs-firecrawl", "/migrate-from-firecrawl", "/security", "/benchmarks", "/switch-from-firecrawl"):
+    for path in ("/apex-vs-firecrawl", "/migrate-from-firecrawl", "/security", "/benchmarks", "/switch-from-firecrawl",
+                 "/best-ai-web-scrapers-for-ai-agents-2027", "/firecrawl-apify-browse-ai-alternatives-2027"):
         assert path in vercel
         assert path + ".html" in vercel
 

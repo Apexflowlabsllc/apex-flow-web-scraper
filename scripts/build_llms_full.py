@@ -11,6 +11,7 @@ import sys
 PAGES = [
     "docs.html", "faq.html", "apex-vs-firecrawl.html", "migrate-from-firecrawl.html",
     "web-scraping-api-for-ai-agents.html", "compare.html", "firecrawl-alternative.html",
+    "best-ai-web-scrapers-for-ai-agents-2027.html", "firecrawl-apify-browse-ai-alternatives-2027.html",
     "fit-web-page-in-llm-context.html", "track-web-page-changes-api.html", "integrations/index.html",
     "changelog.html", "status.html", "security.html",
 ]

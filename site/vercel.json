@@ -18,6 +18,8 @@
   ],
   "rewrites": [
     {"source":"/apex-vs-firecrawl","destination":"/apex-vs-firecrawl.html"},
+    {"source":"/best-ai-web-scrapers-for-ai-agents-2027","destination":"/best-ai-web-scrapers-for-ai-agents-2027.html"},
+    {"source":"/firecrawl-apify-browse-ai-alternatives-2027","destination":"/firecrawl-apify-browse-ai-alternatives-2027.html"},
     {"source":"/migrate-from-firecrawl","destination":"/migrate-from-firecrawl.html"},
     {"source":"/privacy","destination":"/privacy.html"},
     {"source":"/app/privacy","destination":"/privacy.html"},

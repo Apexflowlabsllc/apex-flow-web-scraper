@@ -67,3 +67,8 @@ Python: `pip install apex-flow-web-scraper` (on PyPI). Hosted MCP over stdio: `u
 - Security and enterprise checklist (no SOC 2): https://webscraper.apexflowlabs.com/security.html and https://webscraper.apexflowlabs.com/enterprise.html
 - Switch guides for Firecrawl, Apify, Bright Data, Zyte, Oxylabs, ScraperAPI, ScrapingBee and Scrapfly: https://webscraper.apexflowlabs.com/switch.html
 - Changelog: https://webscraper.apexflowlabs.com/changelog.html
+
+## 2027 comparison hubs
+- Best AI web scrapers for AI agents 2027: https://webscraper.apexflowlabs.com/best-ai-web-scrapers-for-ai-agents-2027.html
+- Firecrawl, Apify and Browse AI alternatives 2027: https://webscraper.apexflowlabs.com/firecrawl-apify-browse-ai-alternatives-2027.html
+- These hubs list verified Apex capabilities only. They do not invent competitor prices or unpublished benchmarks.
